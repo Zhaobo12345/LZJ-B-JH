@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 合同详情（V2）</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="css/contract-detail.css">
+    <style>
+        /* 微信原生胶囊占位：由微信客户端实际渲染，开发者不可自定义 */
+        .nav-bar .native-capsule {
+            display: inline-flex; align-items: center; justify-content: space-between;
+            min-width: 56px; height: 28px; padding: 0 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.6);
+            font-size: 12px; line-height: 1; user-select: none; box-sizing: border-box;
+        }
+        .nav-bar .native-capsule .nc-left,
+        .nav-bar .native-capsule .nc-right {
+            display: inline-flex; align-items: center; justify-content: center;
+            flex: 1; min-width: 16px;
+        }
+        .nav-bar .native-capsule .nc-right { font-size: 10px; }
+        .nav-bar .native-capsule .nc-divider {
+            width: 1px; height: 14px; background: rgba(0, 0, 0, 0.1); margin: 0 4px;
+        }
+
+        /* ===== V2 详情页：四个模块自上而下 ===== */
+        .v2-tip {
+            font-size: 12px; color: var(--text-tertiary, #8C8C8C); line-height: 1.55;
+            background: var(--bg-secondary, #F5F5F5); border-radius: 6px;
+            padding: 8px 10px; margin: 6px 0 10px;
+        }
+        .v2-field {
+            display: flex; align-items: center; gap: 10px; min-height: 42px;
+            border-bottom: 1px solid var(--border-color, #E8E8E8);
+        }
+        .v2-field:last-of-type { border-bottom: none; }
+        .v2-field .lb {
+            width: 84px; flex-shrink: 0; font-size: 13px; color: var(--text-secondary, #595959);
+        }
+        .v2-input {
+            flex: 1; min-width: 0; min-height: 38px; padding: 0 8px;
+            border: 1px solid transparent; border-radius: 6px; background: transparent;
+            color: var(--text-primary, #262626); font-size: 14px;
+        }
+        .v2-input:focus {
+            border-color: var(--primary-color, #1890FF); background: #FFFFFF; outline: none;
+        }
+        .v2-input[readonly] { color: var(--text-tertiary, #8C8C8C); }
+        textarea.v2-input { min-height: 68px; padding: 8px; resize: vertical; }
+        .v2-save-btn {
+            width: 100%; min-height: 42px; margin-top: 10px; border: none; border-radius: 8px;
+            background: var(--primary-color, #1890FF); color: #FFFFFF;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .v2-save-btn.ghost {
+            background: #FFFFFF; color: var(--primary-color, #1890FF);
+            border: 1px solid var(--primary-color, #1890FF);
+        }
+        .v2-upload {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; min-height: 88px; border: 1px dashed var(--primary-color, #1890FF);
+            border-radius: 8px; background: #F7FBFF; cursor: pointer;
+        }
+        .v2-upload .ic { font-size: 26px; }
+        .v2-upload .tx { font-size: 14px; font-weight: 600; color: var(--primary-color, #1890FF); }
+        .v2-upload .ht { font-size: 12px; color: var(--text-tertiary, #8C8C8C); }
+        .v2-file {
+            display: flex; align-items: center; gap: 10px; padding: 10px;
+            background: var(--bg-secondary, #F5F5F5); border-radius: 8px; margin-top: 10px;
+        }
+        .v2-file .fi { font-size: 24px; }
+        .v2-file .fb { flex: 1; min-width: 0; }
+        .v2-file .fname { font-size: 14px; color: var(--text-primary, #262626); }
+        .v2-file .fmeta { font-size: 12px; color: var(--text-tertiary, #8C8C8C); margin-top: 2px; }
+        .v2-file .del {
+            width: 28px; height: 28px; border-radius: 50%; background: #FF4D4F;
+            color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+            font-size: 15px; cursor: pointer; flex-shrink: 0;
+        }
+        .v2-file .op {
+            width: 30px; height: 30px; border-radius: 6px; background: #FFFFFF;
+            color: var(--primary-color, #1890FF); display: flex; align-items: center;
+            justify-content: center; font-size: 15px; cursor: pointer; flex-shrink: 0;
+        }
+        /* ===== V2 详情页四模块 Tab ===== */
+        .v2-tabs { position: sticky; top: 0; }
+        .v2-tabs .section-tab { padding: 12px 4px; font-size: 14px; }
+        .v2-tab-panel { padding-top: 2px; }
+
+        .stage-order-tag {
+            display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 4px;
+            font-size: 11px; background: #E6F7FF; color: #1890FF;
+        }
+    </style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+<div class="phone-frame">
+    <div class="status-bar">
+        <div class="time">9:41</div>
+        <div class="icons">📶 🔋</div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="back" onclick="location.href='contract-list-v2.html'">← 返回</div>
+        <div class="title centered">合同详情</div>
+        <div class="actions">
+            <div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容">
+                <span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-content page-content--full">
+        <div class="section-tabs v2-tabs">
+            <div class="section-tab active" onclick="switchV2Tab(this,0)">基本信息</div>
+            <div class="section-tab" onclick="switchV2Tab(this,1)">签约后附件</div>
+            <div class="section-tab" onclick="switchV2Tab(this,2)">其他附件</div>
+            <div class="section-tab" onclick="switchV2Tab(this,3)">阶段任务</div>
+        </div>
+
+        <div class="v2-tab-panel" id="v2Panel1">
+        <!-- 模块 1：合同基本信息（可直接编辑） -->
+        <div class="card">
+            <div class="card-title"><span>📋 合同基本信息</span></div>
+            <div class="v2-tip">以下字段可直接修改，修改后点击底部按钮保存。</div>
+            <div class="v2-field"><div class="lb">合同名称</div><input class="v2-input" id="fName" value="基础施工合同"></div>
+            <div class="v2-field"><div class="lb">合同类型</div><input class="v2-input" value="基础施工合同" readonly></div>
+            <div class="v2-field"><div class="lb">合同编号</div><input class="v2-input" value="HT-2024-0810" readonly></div>
+            <div class="v2-field"><div class="lb">合同金额</div><input class="v2-input" id="fAmount" value="¥ 95,000.00"></div>
+            <div class="v2-field"><div class="lb">甲方</div><input class="v2-input" id="fPartyA" value="陈庄（工长）"></div>
+            <div class="v2-field"><div class="lb">乙方</div><input class="v2-input" id="fPartyB" value="张三"></div>
+            <div class="v2-field"><div class="lb">合同工期</div><input class="v2-input" id="fDuration" value="2024-01-10 至 2024-06-30"></div>
+            <div class="v2-field"><div class="lb">备注</div><textarea class="v2-input" id="fRemark" placeholder="填写合同补充说明（选填）">按施工图纸及工艺标准执行</textarea></div>
+            <button class="v2-save-btn" onclick="saveBasic()">保存基本信息</button>
+        </div>
+
+        </div>
+        <div class="v2-tab-panel" id="v2Panel2" style="display:none;">
+        <!-- 模块 2：签约后附件 -->
+        <div class="card">
+            <div class="card-title">
+                <span>📝 签约后附件</span>
+                <span class="more" onclick="document.getElementById('signedFileInput').click()">+ 上传</span>
+            </div>
+            <div class="v2-tip">仅用于维护线下签约后的最终合同附件，支持 PDF / JPG / PNG，单个文件不超过 10MB。</div>
+            <div class="v2-upload" onclick="document.getElementById('signedFileInput').click()">
+                <div class="ic">📁</div>
+                <div class="tx">点击上传签约后附件</div>
+                <div class="ht">可上传扫描件或照片</div>
+            </div>
+            <input type="file" id="signedFileInput" style="display:none;" accept=".pdf,.jpg,.jpeg,.png" onchange="handleSignedFile(this)">
+            <div id="signedList">
+                <div class="v2-file">
+                    <div class="fi">📄</div>
+                    <div class="fb"><div class="fname">基础施工合同0810_签约件.pdf</div><div class="fmeta">2.4MB · 2024-01-15 上传</div></div>
+                    <div class="op" onclick="previewFile('基础施工合同0810_签约件.pdf')">👁</div>
+                    <div class="del" onclick="this.parentNode.remove()">✕</div>
+                </div>
+            </div>
+            <button class="v2-save-btn ghost" onclick="saveAttach('签约后附件','signedList')">保存签约后附件</button>
+        </div>
+
+        </div>
+        <div class="v2-tab-panel" id="v2Panel3" style="display:none;">
+        <!-- 模块 3：其他附件 -->
+        <div class="card">
+            <div class="card-title">
+                <span>📎 其他附件</span>
+                <span class="more" onclick="document.getElementById('otherFileInput').click()">+ 上传</span>
+            </div>
+            <div class="v2-tip">与合同相关的其他资料，如量房照片、材料清单、施工图纸等。</div>
+            <div class="v2-upload" onclick="document.getElementById('otherFileInput').click()">
+                <div class="ic">📎</div>
+                <div class="tx">点击添加其他附件</div>
+                <div class="ht">支持 PDF / JPG / PNG / XLS / DWG</div>
+            </div>
+            <input type="file" id="otherFileInput" style="display:none;" accept=".pdf,.jpg,.jpeg,.png,.xls,.xlsx,.dwg" onchange="handleOtherFile(this)">
+            <div id="otherList">
+                <div class="v2-file">
+                    <div class="fi">🖼️</div>
+                    <div class="fb"><div class="fname">量房照片.jpg</div><div class="fmeta">1.5MB · 2024-01-10 上传</div></div>
+                    <div class="op" onclick="previewFile('量房照片.jpg')">👁</div>
+                    <div class="del" onclick="this.parentNode.remove()">✕</div>
+                </div>
+                <div class="v2-file">
+                    <div class="fi">📊</div>
+                    <div class="fb"><div class="fname">材料清单.xlsx</div><div class="fmeta">156KB · 2024-01-12 上传</div></div>
+                    <div class="op" onclick="previewFile('材料清单.xlsx')">👁</div>
+                    <div class="del" onclick="this.parentNode.remove()">✕</div>
+                </div>
+                <div class="v2-file">
+                    <div class="fi">📐</div>
+                    <div class="fb"><div class="fname">施工图纸.dwg</div><div class="fmeta">5.8MB · 2024-01-12 上传</div></div>
+                    <div class="op" onclick="previewFile('施工图纸.dwg')">👁</div>
+                    <div class="del" onclick="this.parentNode.remove()">✕</div>
+                </div>
+            </div>
+            <button class="v2-save-btn ghost" onclick="saveAttach('其他附件','otherList')">保存其他附件</button>
+        </div>
+
+        </div>
+        <div class="v2-tab-panel" id="v2Panel4" style="display:none;">
+        <!-- 模块 4：阶段任务 -->
+        <div class="card">
+            <div class="card-title"><span>📊 阶段任务（3个阶段）</span></div>
+            <div class="v2-tip">点击阶段标题可展开 / 收起任务列表。</div>
+
+            <div class="stage-item">
+                <div class="stage-header" onclick="toggleStage(this)">
+                    <div class="stage-icon">1</div>
+                    <div class="stage-info">
+                        <div class="stage-name">进场前准备阶段</div>
+                        <div class="stage-meta">2个任务 · 已完成</div>
+                        <span class="stage-order-tag" style="background:#FFF7E6;color:#FA8C16;">并行执行</span>
+                    </div>
+                    <div class="arrow expanded">▼</div>
+                </div>
+                <div class="stage-tasks show">
+                    <div class="task-item">
+                        <div class="task-status completed">✓</div>
+                        <div class="task-info">
+                            <div class="task-name">组织全屋放线</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 张三</span></div>
+                            <div class="task-desc">已完成 · 2024-01-10</div>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-status completed">✓</div>
+                        <div class="task-info">
+                            <div class="task-name">组织开工交底、验线和验辅料</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 李四</span></div>
+                            <div class="task-desc">已完成 · 2024-01-12</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-item">
+                <div class="stage-header" onclick="toggleStage(this)">
+                    <div class="stage-icon" style="background:linear-gradient(135deg,#52C41A 0%,#73D13D 100%);">2</div>
+                    <div class="stage-info">
+                        <div class="stage-name">拆除与水电阶段</div>
+                        <div class="stage-meta">2个任务 · 进行中</div>
+                        <span class="stage-order-tag">按序执行</span>
+                    </div>
+                    <div class="arrow">▼</div>
+                </div>
+                <div class="stage-tasks">
+                    <div class="task-item">
+                        <div class="task-status in-progress">•</div>
+                        <div class="task-info">
+                            <div class="task-name">拆除施工与垃圾清运</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 王五</span></div>
+                            <div class="task-desc">进行中 · 计划 2024-02-20 完成</div>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-status pending">○</div>
+                        <div class="task-info">
+                            <div class="task-name">水电点位放线与管线敷设</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 赵六</span></div>
+                            <div class="task-desc">待开始 · 计划 2024-03-05 开始</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-item">
+                <div class="stage-header" onclick="toggleStage(this)">
+                    <div class="stage-icon" style="background:linear-gradient(135deg,#FA8C16 0%,#FFA940 100%);">3</div>
+                    <div class="stage-info">
+                        <div class="stage-name">竣工收尾阶段</div>
+                        <div class="stage-meta">2个任务 · 待开始</div>
+                        <span class="stage-order-tag">按序执行</span>
+                    </div>
+                    <div class="arrow">▼</div>
+                </div>
+                <div class="stage-tasks">
+                    <div class="task-item">
+                        <div class="task-status pending">○</div>
+                        <div class="task-info">
+                            <div class="task-name">全屋保洁与成品保护</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 李四</span></div>
+                            <div class="task-desc">待开始 · 计划 2024-06-10</div>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-status pending">○</div>
+                        <div class="task-info">
+                            <div class="task-name">竣工资料整理与归档</div>
+                            <div class="task-meta-row"><span class="task-meta-item"><span class="role-tag executor">执行</span> 张三</span></div>
+                            <div class="task-desc">待开始 · 计划 2024-06-25</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>        </div>
+
+    </div>
+</div>
+
+<!-- 右侧原型导航目录 -->
+<div class="page-nav">
+  <div class="page-nav-title" onclick="togglePageNav()" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+  <a href="project-v2.html">项目主页（V2）</a>
+  <a href="contract-list-v2.html">合同列表（V2）</a>
+  <a href="contract-detail-v2.html" class="active">合同详情（V2）</a>
+  <a href="mine-v2.html">我的（V2）</a>
+</div>
+
+<script src="../common.js"></script>
+<script src="js/page-nav.js"></script>
+<script>
+function switchV2Tab(el, index) {
+  var tabs = el.parentNode.querySelectorAll('.section-tab');
+  for (var i = 0; i < tabs.length; i++) {
+    if (tabs[i] === el) tabs[i].classList.add('active');
+    else tabs[i].classList.remove('active');
+  }
+  for (var n = 1; n <= 4; n++) {
+    var panel = document.getElementById('v2Panel' + n);
+    if (panel) panel.style.display = (n === index + 1) ? 'block' : 'none';
+  }
+}
+function showToast(message, duration) {
+  duration = duration || 2000;
+  var old = document.querySelector('.app-toast');
+  if (old) old.remove();
+  var t = document.createElement('div');
+  t.className = 'app-toast';
+  t.textContent = message;
+  t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:10000;white-space:nowrap;';
+  document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, duration);
+}
+function saveBasic() {
+  if (!document.getElementById('fName').value.trim()) { showToast('请填写合同名称'); return; }
+  showToast('合同基本信息已保存');
+}
+function makeFileRow(file) {
+  var size = (file.size / 1024 / 1024).toFixed(2);
+  var row = document.createElement('div');
+  row.className = 'v2-file';
+  row.innerHTML = '<div class="fi">📄</div><div class="fb"><div class="fname"></div><div class="fmeta"></div></div>' +
+                  '<div class="op">👁</div><div class="del">✕</div>';
+  row.querySelector('.fname').textContent = file.name;
+  row.querySelector('.fmeta').textContent = size + 'MB · 刚刚上传';
+  row.querySelector('.op').onclick = function () { previewFile(file.name); };
+  row.querySelector('.del').onclick = function () { row.remove(); };
+  return row;
+}
+function handleSignedFile(input) {
+  var list = document.getElementById('signedList');
+  Array.prototype.forEach.call(input.files, function (f) { list.appendChild(makeFileRow(f)); });
+  if (input.files.length) showToast('已添加 ' + input.files.length + ' 个签约后附件');
+  input.value = '';
+}
+function handleOtherFile(input) {
+  var list = document.getElementById('otherList');
+  Array.prototype.forEach.call(input.files, function (f) { list.appendChild(makeFileRow(f)); });
+  if (input.files.length) showToast('已添加 ' + input.files.length + ' 个其他附件');
+  input.value = '';
+}
+function saveAttach(label, listId) {
+  var n = document.getElementById(listId).children.length;
+  if (!n) { showToast('请先上传附件'); return; }
+  showToast(label + '已保存（共 ' + n + ' 个）');
+}
+function previewFile(name) { showToast('预览：' + name); }
+function toggleStage(header) {
+  var body = header.nextElementSibling;
+  var arrow = header.querySelector('.arrow');
+  if (body.classList.contains('show')) {
+    body.classList.remove('show');
+    arrow.classList.remove('expanded');
+  } else {
+    body.classList.add('show');
+    arrow.classList.add('expanded');
+  }
+}
+</script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

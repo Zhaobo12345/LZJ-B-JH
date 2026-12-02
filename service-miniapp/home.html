@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>服务方小程序 - 首页</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+        ::-webkit-scrollbar { display: none; }
+
+        body {
+            display: flex; align-items: flex-start; justify-content: center;
+            gap: 16px; min-height: 100vh; padding: 24px; box-sizing: border-box;
+        }
+        .phone-frame { margin: 0; flex-shrink: 0; }
+
+        .page-content {
+            height: calc(100% - 44px - 44px - 50px);
+            background-color: var(--bg-secondary);
+            overflow-y: auto;
+            padding-bottom: 12px;
+        }
+
+        .section-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            margin: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .st-ic {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-more {
+            font-size: 13px;
+            color: var(--primary-color);
+            padding: 6px 0 6px 10px;
+        }
+
+        .intro-lead {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .ability-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .ability-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 60px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            box-sizing: border-box;
+        }
+
+        .ability-item:nth-child(2) { background: #E6F7FF; }
+        .ability-item:nth-child(3) { background: #F6FFED; }
+
+        .ability-item .ab-ic {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .ability-item .ab-tx { flex: 1; min-width: 0; }
+
+        .ability-item .ab-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .ability-item .ab-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .contract-entry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 72px;
+            padding: 12px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #096DD9 100%);
+            color: #fff;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+
+        .contract-entry:last-child { margin-bottom: 0; }
+
+        /* 平台介绍：有合同时收纳，无合同时铺满 */
+        .intro-card { position: relative; }
+        .intro-hero {
+            margin: 0 0 12px; border-radius: 10px; overflow: hidden;
+            background: #eef4ff;
+        }
+        .intro-hero-img {
+            width: 100%; height: 180px; display: block;
+            object-fit: cover; object-position: center 18%;
+            transition: height 180ms ease-out;
+        }
+        .intro-card.expanded .intro-hero-img {
+            height: auto; object-fit: contain; object-position: center center;
+        }
+        .intro-detail { display: none; }
+        .intro-card.expanded .intro-detail { display: block; }
+        .intro-compact-caption {
+            display: none; margin-top: 10px; font-size: 12px;
+            color: var(--text-secondary); line-height: 1.6;
+        }
+        .intro-card:not(.expanded) .intro-compact-caption { display: block; }
+        .intro-card:not(.expanded) .intro-lead { display: none; }
+        .intro-toggle {
+            font-size: 12px; color: var(--primary-color);
+            padding: 6px 0 6px 10px; cursor: pointer;
+        }
+        .page-content.no-contract .intro-card {
+            min-height: calc(100% - 24px); display: flex; flex-direction: column;
+        }
+        .page-content.no-contract .intro-hero-img { height: auto; object-fit: contain; }
+        .page-content.no-contract .intro-detail { display: block; }
+        .page-content.no-contract .intro-toggle { display: none; }
+        .page-content.no-contract .intro-compact-caption { display: none; }
+        .page-content.no-contract .intro-lead { display: block; }
+        .page-content.no-contract .ability-list { margin-top: 4px; }
+
+        .contract-entry .ce-ic {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: rgba(255,255,255,.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .contract-entry .ce-main { flex: 1; min-width: 0; }
+
+        .contract-entry .ce-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .contract-entry .ce-sub { font-size: 12px; opacity: .9; }
+
+        .contract-entry .ce-state {
+            flex-shrink: 0;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.22);
+            color: #fff;
+        }
+
+        /* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+        .nav-bar .native-capsule {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 56px;
+            height: 28px;
+            padding: 0 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 12px;
+            line-height: 1;
+            user-select: none;
+            box-sizing: border-box;
+        }
+        .nav-bar .native-capsule .nc-left,
+        .nav-bar .native-capsule .nc-right {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 16px;
+        }
+        .nav-bar .native-capsule .nc-right { font-size: 10px; }
+        .nav-bar .native-capsule .nc-divider {
+            width: 1px;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.1);
+            margin: 0 4px;
+        }
+    </style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="title">🏠 首页</div>
+            <div class="actions">
+                <div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="section-card intro-card" id="introCard">
+                <div class="section-head">
+                    <div class="section-title"><span class="st-ic">🏠</span>平台介绍</div>
+                    <div class="intro-toggle" id="introToggle" onclick="toggleIntro()">展开介绍</div>
+                </div>
+                <div class="intro-hero">
+                    <img src="assets/intro-culture.jpg" alt="良善发心 · 平台文化介绍" class="intro-hero-img">
+                </div>
+                <div class="intro-compact-caption">良善发心 · 以客户利益为中心 ｜ 透明、公道、自律 ｜ 五心服务体验</div>
+                <div class="intro-detail">
+                    <div class="intro-lead">家装服务平台连接业主与服务方，围绕项目、合同、任务三大场景，让装修协作过程更透明、签署更规范、进度更可控。</div>
+                    <div class="ability-list">
+                        <div class="ability-item">
+                            <div class="ab-ic">📋</div>
+                            <div class="ab-tx">
+                                <div class="ab-name">项目管理</div>
+                                <div class="ab-desc">项目进度、成员协作与资料集中管理</div>
+                            </div>
+                        </div>
+                        <div class="ability-item">
+                            <div class="ab-ic">📄</div>
+                            <div class="ab-tx">
+                                <div class="ab-name">合同管理</div>
+                                <div class="ab-desc">合同拟定、确认签署与变更全流程留痕</div>
+                            </div>
+                        </div>
+                        <div class="ability-item">
+                            <div class="ab-ic">✅</div>
+                            <div class="ab-tx">
+                                <div class="ab-name">任务协作</div>
+                                <div class="ab-desc">任务下达、验收确认与进度协同</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card" id="contractSection">
+                <div class="section-head">
+                    <div class="section-title"><span class="st-ic">📄</span>我的合同</div>
+                    <div class="section-more" onclick="location.href='contract-list.html'">查看全部 ></div>
+                </div>
+                <div class="contract-entry" onclick="location.href='contract-detail.html'">
+                    <div class="ce-ic">📄</div>
+                    <div class="ce-main">
+                        <div class="ce-name">XX小区整体装修 · 基础施工合同</div>
+                        <div class="ce-sub">甲方：陈庄　合同金额：¥500,000</div>
+                    </div>
+                    <div class="ce-state">已签约</div>
+                </div>
+                <div class="contract-entry" onclick="location.href='worker-contract-detail.html'">
+                    <div class="ce-ic">📝</div>
+                    <div class="ce-main">
+                        <div class="ce-name">水电班组施工合同</div>
+                        <div class="ce-sub">甲方：陈庄　合同金额：¥32,000</div>
+                    </div>
+                    <div class="ce-state">确认中</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-item active">
+                <div class="icon">🏠</div>
+                <div class="label">首页</div>
+            </div>
+            <div class="tab-item" onclick="location.href='project-list.html'">
+                <div class="icon">📋</div>
+                <div class="label">项目</div>
+            </div>
+            <div class="tab-item" onclick="location.href='mine.html'">
+                <div class="icon">👤</div>
+                <div class="label">我的</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-nav">
+        <div class="page-nav-title">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+        <a href="home.html" id="navHasContract">首页（有合同）</a>
+        <a href="home.html?contracts=none" id="navNoContract">首页（无合同）</a>
+        <a href="mine.html">我的</a>
+    </div>
+
+    <script src="js/page-nav.js"></script>
+    <script>
+        function showToast(message, duration) {
+            duration = duration || 2000;
+            var existingToast = document.querySelector('.app-toast');
+            if (existingToast) existingToast.remove();
+            var toast = document.createElement('div');
+            toast.className = 'app-toast';
+            toast.textContent = message;
+            toast.style.cssText = 'position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background-color: rgba(0, 0, 0, 0.7); color: #FFFFFF; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 10000; white-space: nowrap;';
+            document.body.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, duration);
+        }
+
+        function closeActionMenu() {
+            var actionMenu = document.getElementById('actionMenu');
+            if (actionMenu) actionMenu.classList.remove('show');
+        }
+
+        function toggleIntro() {
+            var card = document.getElementById('introCard');
+            var toggle = document.getElementById('introToggle');
+            if (!card || !toggle) return;
+            var expanded = card.classList.toggle('expanded');
+            toggle.textContent = expanded ? '收起介绍' : '展开介绍';
+        }
+
+        (function () {
+            var noContract = /[?&]contracts=none(?:&|$)/.test(window.location.search);
+            var pageContent = document.querySelector('.page-content');
+            var introCard = document.getElementById('introCard');
+            var contractSection = document.getElementById('contractSection');
+            var toggle = document.getElementById('introToggle');
+            var navHas = document.getElementById('navHasContract');
+            var navNone = document.getElementById('navNoContract');
+
+            if (navHas && navNone) {
+                if (noContract) {
+                    navHas.classList.remove('active');
+                    navNone.classList.add('active');
+                } else {
+                    navHas.classList.add('active');
+                    navNone.classList.remove('active');
+                }
+            }
+
+            if (noContract) {
+                if (pageContent) pageContent.classList.add('no-contract');
+                if (introCard) introCard.classList.add('expanded');
+                if (contractSection) contractSection.style.display = 'none';
+                if (toggle) toggle.textContent = '收起介绍';
+            } else {
+                if (introCard) introCard.classList.remove('expanded');
+                if (toggle) toggle.textContent = '展开介绍';
+            }
+        })();
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

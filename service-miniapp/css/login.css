@@ -1,0 +1,261 @@
+/* login.css - 手机号一键登录（主）+ 微信一键登录（次）· 微信合规单页流程 */
+
+/* 微信原生胶囊占位：由微信客户端实际渲染，开发者不可自定义 */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right { font-size: 10px; }
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+
+.login-page {
+    min-height: 100%;
+    background: linear-gradient(160deg, #F2F7FF 0%, #FFFFFF 52%, #F8FAFC 100%);
+}
+
+.login-hero {
+    padding: 56px 24px 26px;
+    text-align: center;
+}
+.login-logo {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 16px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+    color: #FFFFFF;
+    font-size: 38px;
+    line-height: 76px;
+    box-shadow: 0 10px 24px rgba(24, 144, 255, 0.25);
+}
+.login-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1F2329;
+}
+
+/* 协议勾选须置于登录按钮上方 */
+.agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 16px 14px;
+    font-size: 12px;
+    color: #8C8C8C;
+    line-height: 1.6;
+}
+.agreement .box {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    border: 1px solid #BFBFBF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 12px;
+    cursor: pointer;
+}
+.agreement .box.checked { background: #07C160; border-color: #07C160; }
+.agreement .link { color: #1890FF; cursor: pointer; }
+
+.login-section-label {
+    margin: 0 16px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8C8C8C;
+    letter-spacing: .5px;
+}
+
+/* 主登录方式：手机号一键登录 */
+.phone-btn {
+    width: calc(100% - 24px);
+    min-height: 64px;
+    margin: 0 12px 12px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 14px;
+    background: #07C160;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(7, 193, 96, 0.22);
+}
+.phone-btn .btn-ic { background: rgba(255, 255, 255, 0.2); }
+.phone-btn:active { opacity: 0.88; }
+
+/* 次登录方式：微信一键登录 */
+.secondary-btn {
+    width: calc(100% - 24px);
+    min-height: 64px;
+    margin: 0 12px 14px;
+    padding: 10px 14px;
+    border: 1px solid #CFE8DA;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #07C160;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    text-align: left;
+    cursor: pointer;
+}
+.secondary-btn .btn-ic { background: #E8F8EF; }
+.secondary-btn:active { background: #F7FCF9; }
+
+.phone-btn .btn-ic,
+.secondary-btn .btn-ic {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+.btn-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.btn-title { font-size: 15px; font-weight: 600; }
+.btn-sub { font-size: 11px; opacity: 0.78; }
+.btn-arrow { font-size: 20px; opacity: 0.7; }
+
+.login-tip {
+    margin: 2px 24px 0;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #A6A6A6;
+}
+
+.ghost-btn {
+    width: calc(100% - 24px);
+    min-height: 44px;
+    margin: 16px 12px 10px;
+    border: 1px solid #D9D9D9;
+    border-radius: 22px;
+    background: #FFFFFF;
+    color: #595959;
+    font-size: 14px;
+    cursor: pointer;
+}
+.ghost-btn:active { background: #F5F5F5; }
+
+/* ===== 微信手机号授权浮层：absolute 定位，受 .phone-frame 裁剪 ===== */
+.phone-auth-mask {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.45);
+    align-items: flex-end;
+}
+.phone-auth-mask.show { display: flex; }
+.phone-auth-sheet {
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px 22px;
+    box-sizing: border-box;
+    animation: pasUp 0.22s ease-out;
+}
+@keyframes pasUp {
+    from { transform: translateY(28px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.pas-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #F0F0F0;
+}
+.pas-app {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+.pas-title { font-size: 15px; font-weight: 600; color: #1F2329; }
+.pas-sub { margin-top: 2px; font-size: 12px; color: #8C8C8C; }
+.pas-body { padding: 14px 0 16px; }
+.pas-phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: #F7F8FA;
+}
+.pas-phone-label { font-size: 12px; color: #8C8C8C; }
+.pas-phone-value { flex: 1; font-size: 15px; font-weight: 600; color: #1F2329; }
+.pas-phone-tag {
+    font-size: 11px;
+    color: #07C160;
+    background: #E8F8EF;
+    border-radius: 999px;
+    padding: 3px 8px;
+}
+.pas-desc {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #8C8C8C;
+}
+.pas-actions { display: flex; gap: 10px; }
+.pas-btn {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 22px;
+    border: 1px solid #D9D9D9;
+    background: #FFFFFF;
+    color: #595959;
+    font-size: 15px;
+    cursor: pointer;
+}
+.pas-allow { background: #07C160; border-color: #07C160; color: #FFFFFF; font-weight: 600; }
+.pas-btn:active { opacity: 0.88; }

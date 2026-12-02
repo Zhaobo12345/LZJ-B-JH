@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="TZ8XdvtYKJovipSBpMjZqa">
+<head data-page-node-id="0ljyGV5UueX6afm47i8E4W">
+    <meta charset="UTF-8" data-page-node-id="1xMsT1pi9G3Y4VmgQfzakb">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" data-page-node-id="pqAFACT0UCQMTZHHhGuhjK">
+    <title>家装平台小程序原型 - 拟定合同</title>
+    <link rel="stylesheet" href="common.css" data-page-node-id="CoMvTkpPEohncEFXlHlprZ">
+    <style>
+        .page-content {
+            height: calc(100% - 44px - 44px - 64px);
+            background-color: var(--bg-secondary);
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .form-section {
+            background-color: var(--bg-primary);
+            margin-bottom: 12px;
+            padding: 16px;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: var(--error-color);
+            margin-right: 4px;
+        }
+
+        /* 只读展示（已带归属的入口）；外侧公共入口改用 .form-select 下拉选择 */
+        .form-display {
+            width: 100%;
+            height: 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+            outline: none;
+            background-color: var(--bg-primary);
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .form-input.error, .form-select.error {
+            border-color: var(--error-color);
+            background-color: #FFF1F0;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        /* 合同类型：下拉单选（复用 .form-select 样式，节省页面空间） */
+
+        .error-message {
+            font-size: 12px;
+            color: #F5222D;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background-color: #FFF1F0;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* 甲乙方可搜索选择框（按姓名或角色模糊匹配） */
+        .member-picker {
+            position: relative;
+        }
+
+        .member-picker-control {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .member-picker.open .member-picker-control {
+            border-color: var(--primary-color);
+        }
+
+        .member-picker-control.error {
+            border-color: var(--error-color);
+            background-color: #FFF1F0;
+        }
+
+        .member-picker-value {
+            color: var(--text-tertiary);
+        }
+
+        .member-picker-value.filled {
+            color: var(--text-primary);
+        }
+
+        .member-picker-arrow {
+            color: var(--text-tertiary);
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .member-picker-panel {
+            display: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .member-picker-panel.open {
+            display: block;
+        }
+
+        .member-picker-search {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            box-sizing: border-box;
+        }
+
+        .member-picker-list {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .member-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .member-picker-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-picker-item:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .member-picker-item.selected {
+            background-color: #E6F7FF;
+        }
+
+        .mp-name {
+            color: var(--text-primary);
+        }
+
+        .mp-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background-color: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .member-picker-empty {
+            padding: 16px 12px;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            text-align: center;
+        }
+
+        /* 邀请人员（工人合同多选） */
+        .invite-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .invite-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background-color: var(--status-primary-bg, #E6F7FF);
+            color: var(--primary-color, #1677FF);
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .invite-chip .x {
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 2px;
+        }
+
+        .member-picker-item .check {
+            margin-left: auto;
+            color: var(--primary-color, #1677FF);
+            font-weight: 600;
+        }
+
+        .member-picker-item.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* 底部提交栏 */
+        .app-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 64px;
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-sizing: border-box;
+            z-index: 50;
+        }
+
+        .app-bar .submit-btn {
+            flex: 1;
+            height: 44px;
+            border: none;
+            border-radius: 22px;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .app-bar .submit-btn:active {
+            opacity: 0.85;
+        }
+
+        /* 轻提示气泡（复用项目内通用样式） */
+        .light-bubble {
+            position: absolute;
+            top: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            font-size: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 240px;
+            text-align: center;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .light-bubble.show {
+            opacity: 1;
+        }
+    </style>
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body data-page-node-id="FVBcQ9QRNtaySV6Qwc90Xp">
+    <div class="phone-frame" data-page-node-id="n7uPAAWhreGMdGyvbTvN1D">
+        <div class="status-bar" data-page-node-id="DDDxauq7gGoDLtl4DZYzg3">
+            <span data-page-node-id="aACNcNlmkk6e5BaiB8P6fM">9:41</span>
+            <span data-page-node-id="JPGXscIyGiEDVoevgkZhY6">家装平台</span>
+            <span data-page-node-id="76cYba2KMgLdXQlDwvJDDl">100%</span>
+        </div>
+        <div class="nav-bar" data-page-node-id="bmUErMVnzGr6fvqso1SrH5">
+            <div class="back" onclick="goBack()" data-page-node-id="bNjBTsPK7X1Oyb1nTl2t3Q">‹ 返回</div>
+            <div class="title centered" data-page-node-id="RfXzDqynq6rbii1SsKI6Vm">拟定合同</div>
+            <div style="width:32px;" data-page-node-id="pjuUicVOs2wvEjiHyvJn8D"></div>
+        
+            <div class="actions" data-page-node-id="KkXgtCty5IO3cXCWN4L4S4"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" data-page-node-id="Rm2N62fEGQXm506wWW2Uj4"><span class="nc-left" data-page-node-id="jSfwqtrGF9Wd4z1D3ow3kg">⋯</span><span class="nc-divider" data-page-node-id="RUyHC54MJv60xG7UCPem5T"></span><span class="nc-right" data-page-node-id="YK5u5hNDwviAmRfbzRaUWm">○</span></div></div>
+        </div>
+            
+
+
+        <div class="page-content" data-page-node-id="fX8wyIr7rxzh6217F2nw65">
+            <div class="form-section" data-page-node-id="AYhf94ejvfG2V0wNF3LiqH">
+                <div class="form-section-title" data-page-node-id="wGN35C32q0KXmvSDQMLsGE">合同基本信息</div>
+
+                <div class="form-group" data-page-node-id="dgmtIkIOel9gpkrifjSr76">
+                    <label class="form-label" id="flowLabel" data-page-node-id="SEeY1UUF8AAslVLAnFYbE1">所属服务流程项</label>
+                    <div class="form-display" id="flowDisplay" data-page-node-id="SGjaEP74b7ZIRxaesckigc">未指定流程项</div>
+                    <!-- 合同列表底部「拟定合同」为外侧公共入口（无既定流程项），归属可在页内选择；其余入口保持只读 -->
+                    <select class="form-select" id="flowSelect" style="display:none" onchange="onFlowChange()"></select>
+                    <div class="error-message" id="flowSelectError">请选择服务流程项</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">隶属合同（选填）</label>
+                    <select class="form-select" id="parentContract" onchange="onParentContractChange()">
+                        <option value="">不选择 · 直属本流程项</option>
+                    </select>
+                </div>
+
+                <div class="form-group" data-page-node-id="2EXwgs5QEnpc8C4RjAfkhQ">
+                    <label class="form-label" data-page-node-id="XYq4ug4bTWjHOAx0EaHijz">
+                        <span class="required" data-page-node-id="QpGYgnSRlyKGEBwgmFlGiN">*</span>
+                        <span data-page-node-id="Aab2dYDN1b5w2jMIfBTnDQ">合同类型</span>
+                    </label>
+                    <select class="form-select" id="contractType" data-page-node-id="FYeEbFdb3NF579aJHbe4to">
+                        <option value="" data-page-node-id="8gsgMtJ2h6q9ujVGHRUP99">请选择合同类型</option>
+                    </select>
+                    <div class="error-message" id="typeError" data-page-node-id="rOemC0f8FFLP5D03OBwFS1">请选择合同类型</div>
+                </div>
+
+                <div class="form-group" data-page-node-id="oWHJZeTFflrfC2iSwA6ePJ">
+                    <label class="form-label" data-page-node-id="HWfzhWGCXakqftulou4sz4">
+                        <span class="required" data-page-node-id="fJKTHK1is8kmIy34tl1Lha">*</span>
+                        <span data-page-node-id="Y49uq2nB0AwBH8dcn2NzE0">合同名称</span>
+                    </label>
+                    <input type="text" class="form-input" id="contractName" placeholder="请输入合同名称（2-30 个字符）" maxlength="30" data-page-node-id="D6PFeefzI0SPyizasU7HIH">
+                    <div class="error-message" id="nameError" data-page-node-id="EGsfsuJndWFNmxlEZtaJxd"></div>
+                </div>
+            </div>
+
+            <div class="form-section" data-page-node-id="6XM3sLTnFMQNHwiqs64pjc">
+                <div class="form-section-title" data-page-node-id="JBbVmHfEizWDgROHFvJhiK">合同方</div>
+
+                <div class="form-group" data-page-node-id="wlhyKy5AAHrOBPgbSQ8CnA">
+                    <label class="form-label" data-page-node-id="nUMAyTVb7tqXCUHkHbxRQl">
+                        <span data-page-node-id="7RXLYMoD7egHvOPMv2vztR">甲方</span>
+                    </label>
+                    <div class="member-picker" id="partyAPicker" data-page-node-id="ElJEnKtr8h8mqkwkBs6CyO">
+                        <div class="member-picker-control" id="partyAControl" onclick="toggleMemberPicker('partyA')" data-page-node-id="fH8llUPEndPvp29awGWkBW">
+                            <span class="member-picker-value" id="partyAValue" data-page-node-id="onQctEI1SzHeTtZdagDbdK">请选择甲方（选填）</span>
+                            <span class="member-picker-arrow" data-page-node-id="5aA9lxr0QmI40xF6CSc1Ti">▾</span>
+                        </div>
+                        <div class="member-picker-panel" id="partyAPanel" data-page-node-id="1Sd4lilv1Jxdutq7mjW9hS">
+                            <input type="text" class="member-picker-search" id="partyASearch" placeholder="搜索姓名或角色，如 水电 / 王" oninput="filterMembers('partyA')" data-page-node-id="OlVwDA9fB3TAOx8ScCAwpn">
+                            <div class="member-picker-list" id="partyAList" data-page-node-id="9eyTQsD6PLYsECLiGedNqv"></div>
+                            <div class="member-picker-empty" id="partyAEmpty" style="display:none;" data-page-node-id="c2AnwGosqvRbbDdoTwFiOZ">未找到匹配人员</div>
+                        </div>
+                    </div>
+                    <div class="error-message" id="partyAError" data-page-node-id="BQweNr1nCXQvFDziAsVD2H">甲方与乙方不能相同</div>
+                </div>
+
+                <div class="form-group" id="partyBGroup" data-page-node-id="YR3Pq6N1usRP3pxwAE3eOQ">
+                    <label class="form-label" data-page-node-id="cL5lXu06GkccfTfMSxoGGA">
+                        <span data-page-node-id="6JTvLMsZdLrdpCDnQfXr7j">乙方</span>
+                    </label>
+                    <div class="member-picker" id="partyBPicker" data-page-node-id="V8COhaNxrZmxdwnTqrK5kM">
+                        <div class="member-picker-control" id="partyBControl" onclick="toggleMemberPicker('partyB')" data-page-node-id="tRO2weKRxZPB4d0p9IsK4k">
+                            <span class="member-picker-value" id="partyBValue" data-page-node-id="gwlZamG4XG9kXnk6DB6wt6">请选择乙方（选填）</span>
+                            <span class="member-picker-arrow" data-page-node-id="xBisPEwvYYRIjf0rakzLt6">▾</span>
+                        </div>
+                        <div class="member-picker-panel" id="partyBPanel" data-page-node-id="tvLd6j5HpzaMCjDsJiircp">
+                            <input type="text" class="member-picker-search" id="partyBSearch" placeholder="搜索姓名或角色，如 水电 / 王" oninput="filterMembers('partyB')" data-page-node-id="GvihlC5Cqfvh5BHUfU7ZCa">
+                            <div class="member-picker-list" id="partyBList" data-page-node-id="cAllOATtQV6AmzoVAdGYkz"></div>
+                            <div class="member-picker-empty" id="partyBEmpty" style="display:none;" data-page-node-id="4K2OZSdf2c5m6QDo4oteo7">未找到匹配人员</div>
+                        </div>
+                    </div>
+                    <div class="error-message" id="partyBError" data-page-node-id="yAb97wBNvZI6bjRoJ3od1J">甲方与乙方不能相同</div>
+                </div>
+            </div>
+
+            <div class="form-section" id="inviteSection" style="display:none;" data-page-node-id="vHWFwZ9qHHG8uhbsMnXjOC">
+                <div class="form-section-title" data-page-node-id="LPuBWmD287GMzZgGUmhO5y">意向乙方（选填，最多 3 人）</div>
+                <div class="form-group" data-page-node-id="zqCFdeskgIJi0UVRfGQvC5">
+                    <label class="form-label" data-page-node-id="tPIWcqHA4nHx7W3t3u25sO">
+                        <span data-page-node-id="ZgJ8UsUJ6EvrQB2DAemUaH">邀请人员</span>
+                    </label>
+                    <div class="member-picker" id="invitePicker" data-page-node-id="DCG6kCYR95PhDmpAZ5nUCS">
+                        <div class="member-picker-control" id="inviteControl" onclick="toggleInvitePanel()" data-page-node-id="mUoHRHb6J442yw9uftoBoi">
+                            <span class="member-picker-value" id="inviteValue" data-page-node-id="olGGHHQzvxst2C2NgYdXY4">请邀请意向乙方（选填，最多 3 人）</span>
+                            <span class="member-picker-arrow" data-page-node-id="mUc065BhYiZLM3MACCbGaw">▾</span>
+                        </div>
+                        <div class="member-picker-panel" id="invitePanel" data-page-node-id="k5uk50oDzjGFhRCuNjm1yG">
+                            <input type="text" class="member-picker-search" id="inviteSearch" placeholder="搜索姓名或角色" oninput="filterInvite()" data-page-node-id="cXHfZw8XiwvdQbiOf01Kkh">
+                            <div class="member-picker-list" id="inviteList" data-page-node-id="uLADjUDc65i0A842Nmiy10"></div>
+                            <div class="member-picker-empty" id="inviteEmpty" style="display:none;" data-page-node-id="InlTIYphwHxxPrpbPGTvNA">未找到匹配人员</div>
+                        </div>
+                    </div>
+                    <div class="invite-chips" id="inviteChips" data-page-node-id="G5fgkC3UHdiiaahxMwvlHm"></div>
+                    <div class="error-message" id="inviteError" data-page-node-id="AK3FIXWPW1IUwSV7VfRCWw">最多邀请 3 名意向乙方</div>
+                </div>
+            </div>
+
+            <div class="form-section" data-page-node-id="sSF1HBHgdsogIKOOkSFNGt">
+                <div class="form-section-title" data-page-node-id="vv6UhyHyMBdJIFhSrdC6Pm">合同金额</div>
+
+                <div class="form-group" data-page-node-id="SvJYF0yKxFPeQ6YK1c7hDM">
+                    <label class="form-label" data-page-node-id="UDyS3UVnJlFe05Kx0AYq0m">
+                        <span data-page-node-id="WBVfVNWkPMvc8q3UCrgiEj">合同金额（元）</span>
+                    </label>
+                    <input type="text" class="form-input" id="contractAmount" placeholder="请输入合同金额，如 12000.00（选填）" data-page-node-id="eUfUvD9BRlOdMWfZvr5emC">
+                    <div class="error-message" id="amountError" data-page-node-id="LKNC63hJKWcMPNoI08Nj3t"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="app-bar" data-page-node-id="qcRPI563RBaB5TAFJD5z0q">
+            <button class="submit-btn" onclick="submitCreateContract()" data-page-node-id="7s643s1YsmBmPKlic5md0h">拟定合同</button>
+        </div>
+
+        <div class="light-bubble" id="tipBubble" data-page-node-id="nH9LjumZodV9nlth6XET2R"></div>
+    </div>
+
+    <script src="contract-store.js"></script>
+    <script src="js/flow-config-store.js"></script>
+    <script src="js/contract-tree-store.js"></script>
+    <script>
+        'use strict';
+
+        // 合同类型：与 PRD-完整文档.html 定义的 8 类保持一致（单选）
+        var CONTRACT_TYPES = [
+            { value: 'base', typeName: '基础施工服务合同', role: '项目总或工长' },
+            { value: 'design', typeName: '设计服务合同', role: '设计师' },
+            { value: 'demolition', typeName: '拆除班组服务合同', role: '拆除工' },
+            { value: 'shuidian', typeName: '水电班组服务合同', role: '水电工' },
+            { value: 'muzuo', typeName: '木作班组服务合同', role: '木作工' },
+            { value: 'niwa', typeName: '泥瓦工班组服务合同', role: '泥瓦工' },
+            { value: 'youqi', typeName: '油漆工班组服务合同', role: '油漆工' },
+            { value: 'xiaolingong', typeName: '小零工服务合同', role: '小零工' }
+        ];
+
+        // 项目内已有人员（角色严格对应 PRD 定义的角色值）
+        var PROJECT_MEMBERS = [
+            { id: 'm-owner', name: '陈业主', role: '业主' },
+            { id: 'm-designer', name: '王设计', role: '设计师' },
+            { id: 'm-pm', name: '刘项目总', role: '项目总' },
+            { id: 'm-lead', name: '孙工长', role: '工长' },
+            { id: 'm-demolition', name: '钱拆除', role: '拆除工' },
+            { id: 'm-shuidian', name: '张水电', role: '水电工' },
+            { id: 'm-muzuo', name: '李木作', role: '木作工' },
+            { id: 'm-niwa', name: '周泥瓦', role: '泥瓦工' },
+            { id: 'm-youqi', name: '吴油漆', role: '油漆工' },
+            { id: 'm-xiaolingong', name: '郑零工', role: '小零工' }
+        ];
+
+        /* 合同归属：唯一为服务流程项；架构层级 / group 字段已删除 */
+        var currentFrom = '';
+        var fromFlow = false;
+        var currentFlowId = '';
+        var currentFlowName = '';
+        var invitedList = [];   // 工人合同：被邀请的意向乙方（最多 3 人）
+        var editId = '';        // 工人合同：编辑（撤回后重新提交）时的合约库 id
+        var currentParentId = '';   // 隶属合同 id：空 = 直属本流程项
+        var currentParentName = ''; // 隶属合同名称（只读展示）
+
+        // 甲乙方选择状态（自定义可搜索选择框）
+        var pickerState = {
+            partyA: { open: false, value: '' },
+            partyB: { open: false, value: '' }
+        };
+
+        function initPage() {
+            var params = new URLSearchParams(window.location.search);
+            currentFrom = params.get('from') || '';
+            fromFlow = currentFrom === 'flow';
+            currentFlowId = params.get('item') || '';
+            if (currentFlowId) {
+                var fi = window.FlowCfgStore ? FlowCfgStore.find(currentFlowId) : null;
+                currentFlowName = (fi && fi.name) || currentFlowId;
+            }
+            currentParentId = params.get('parent') || '';
+            renderFlowDisplay();
+            renderParentOptions();
+            renderTypeOptions();
+            initMemberPicker('partyA');
+            initMemberPicker('partyB');
+
+            // 工人合同：撤回后「重新提交邀约」回到本页预填
+            editId = params.get('editId') || '';
+            /* 草稿双来源：合同列表用 ContractTreeStore（含动态新增），工人合约库回退 ContractStore */
+            var draft = (editId && window.ContractTreeStore) ? ContractTreeStore.byId(editId) : null;
+            if (!draft && editId && window.ContractStore) draft = ContractStore.getContract(editId);
+            if (draft) {
+                var c = draft;
+                document.getElementById('contractName').value = c.name || '';
+                document.getElementById('contractAmount').value = c.amount || '';
+                document.getElementById('contractType').value = c.type || '';
+                if (c.flowId || c.flowName) {
+                    currentFlowId = c.flowId || '';
+                    currentFlowName = c.flowName || '';
+                }
+                currentParentId = c.parent || '';
+                renderFlowDisplay();
+                renderParentOptions();
+                if (c.partyA) {
+                    pickerState.partyA.value = c.partyA;
+                    var pa = PROJECT_MEMBERS.filter(function (m) { return m.id === c.partyA; })[0];
+                    if (pa) {
+                        var paVal = document.getElementById('partyAValue');
+                        paVal.textContent = pa.name + '（' + pa.role + '）';
+                        paVal.classList.add('filled');
+                    }
+                }
+                invitedList = (c.invitations || []).map(function (i) {
+                    return { userId: i.userId, name: i.name, role: i.role };
+                });
+                onContractTypeChange();
+                renderInviteChips();
+                return;
+            }
+            onContractTypeChange();
+        }
+
+        /* 隶属合同：默认不选 = 直属本流程项；选中 = 作为该合同的子级合同 */
+        function parentDepthOf(c, list) {
+            var d = 0, p = c.parent;
+            while (p && d < 10) {
+                var hit = list.filter(function (x) { return x.id === p; })[0];
+                if (!hit) break;
+                d++; p = hit.parent;
+            }
+            return d;
+        }
+        function renderParentOptions() {
+            var box = document.getElementById('parentContract');
+            if (!box) return;
+            var list = window.ContractTreeStore ? ContractTreeStore.listByFlow(currentFlowId) : [];
+            var html = '<option value="">不选择 · 直属本流程项</option>';
+            list.forEach(function (c) {
+                var d = parentDepthOf(c, list);
+                var pad = d > 0 ? new Array(d + 1).join('　') + '└ ' : '';
+                html += '<option value="' + escapeHtml(c.id) + '">' + pad + escapeHtml(c.name) + '</option>';
+            });
+            box.innerHTML = html;
+            if (currentParentId) {
+                var found = list.filter(function (c) { return c.id === currentParentId; })[0];
+                if (found) box.value = currentParentId;
+                else currentParentId = '';
+            }
+            onParentContractChange();
+        }
+        function onParentContractChange() {
+            var box = document.getElementById('parentContract');
+            var nav = document.querySelector('.nav-bar .title');
+            var btn = document.querySelector('.submit-btn');
+            currentParentId = box ? box.value : '';
+            var item = null;
+            if (currentParentId && window.ContractTreeStore) {
+                item = ContractTreeStore.listByFlow(currentFlowId).filter(function (c) { return c.id === currentParentId; })[0];
+            }
+            currentParentName = item ? item.name : '';
+            if (nav) nav.textContent = currentParentName ? '拟定子合同' : '拟定合同';
+            if (btn) btn.textContent = currentParentName ? '拟定子合同' : '拟定合同';
+        }
+        /* 新建合同写入合同树（与列表页共用同一 localStorage key） */
+        function writeTreeContract(data) {
+            if (!window.ContractTreeStore) return;
+            ContractTreeStore.add({
+                id: data.id,
+                name: data.name,
+                ct: data.ct,
+                typeName: data.typeName,
+                flowId: currentFlowId,
+                flowName: currentFlowName,
+                status: data.status,
+                amount: data.amount,
+                partyA: data.partyA,
+                partyB: data.partyB,
+                parent: data.parent || null
+            });
+        }
+        /* 外侧公共入口（合同列表底部浮窗 / 重新提交邀约）没有既定流程项：归属可在页内切换；
+           流程浮窗等已带归属的入口保持只读展示，零回归 */
+        function canPickFlow() {
+            return currentFrom === 'contract-list' || currentFrom === 'worker-detail';
+        }
+        function flowOptions() {
+            var list = window.FlowCfgStore ? FlowCfgStore.get() : [];
+            return list.filter(function (f) { return f.hasContract !== false; });
+        }
+        function renderFlowOptions() {
+            var sel = document.getElementById('flowSelect');
+            if (!sel) return;
+            var list = flowOptions();
+            var html = '';
+            if (!currentFlowId) html += '<option value="">请选择服务流程项</option>';
+            /* 草稿或自定义配置可能指向非「含合同」项：保留当前值，避免预填丢失 */
+            var exists = list.some(function (f) { return f.id === currentFlowId; });
+            if (currentFlowId && !exists) {
+                html += '<option value="' + escapeHtml(currentFlowId) + '">' + escapeHtml(currentFlowName || currentFlowId) + '</option>';
+            }
+            list.forEach(function (f) {
+                html += '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(f.name) + '</option>';
+            });
+            if (!html) html = '<option value="">暂无可选流程项</option>';
+            sel.innerHTML = html;
+            sel.value = currentFlowId || '';
+        }
+        function onFlowChange() {
+            var sel = document.getElementById('flowSelect');
+            if (!sel) return;
+            currentFlowId = sel.value || '';
+            var f = currentFlowId && window.FlowCfgStore ? FlowCfgStore.find(currentFlowId) : null;
+            currentFlowName = f ? f.name : (currentFlowId ? currentFlowName : '');
+            /* 切换流程项后，原父合同不属于新流程项：清空并按新项重算候选 */
+            currentParentId = '';
+            currentParentName = '';
+            renderFlowDisplay();
+            renderParentOptions();
+            clearError('flowSelect');
+        }
+        /* 归属展示：统一为「所属服务流程项」；外侧入口下拉可选，其余只读 */
+        function renderFlowDisplay() {
+            var label = document.getElementById('flowLabel');
+            var box = document.getElementById('flowDisplay');
+            if (!box) return;
+            if (currentFlowName) {
+                if (label) label.textContent = '所属服务流程项';
+                box.textContent = currentFlowName;
+            } else {
+                if (label) label.textContent = '所属服务流程项';
+                box.textContent = '未指定流程项';
+            }
+            var pick = canPickFlow();
+            var sel = document.getElementById('flowSelect');
+            box.style.display = pick ? 'none' : '';
+            if (sel) {
+                sel.style.display = pick ? '' : 'none';
+                if (pick) renderFlowOptions();
+            }
+        }
+
+        /* 返回：由流程浮窗发起时回到项目主页并直接打开该流程项浮窗；其余入口保持原状 */
+        function goBack() {
+            if (fromFlow && currentFlowId) {
+                location.href = 'project-list.html?item=' + encodeURIComponent(currentFlowId);
+            } else if (currentFrom === 'worker-detail') {
+                location.href = 'worker-contract-detail.html?id=' + encodeURIComponent(editId) + '&viewer=sender';
+            } else if (currentFrom === 'contract-list') {
+                location.href = 'contract-list.html' + (currentParentId ? '?expand=' + encodeURIComponent(currentParentId) : '');
+            } else {
+                location.href = 'project-list.html';
+            }
+        }
+
+        function renderTypeOptions() {
+            var sel = document.getElementById('contractType');
+            CONTRACT_TYPES.forEach(function (t) {
+                var opt = document.createElement('option');
+                opt.value = t.value;
+                opt.textContent = t.typeName;
+                sel.appendChild(opt);
+            });
+            sel.addEventListener('change', function () {
+                onContractTypeChange();
+            });
+        }
+
+        function initMemberPicker(pickerId) {
+            pickerState[pickerId].open = false;
+            pickerState[pickerId].value = '';
+            var valueEl = document.getElementById(pickerId + 'Value');
+            valueEl.textContent = (pickerId === 'partyA' ? '请选择甲方' : '请选择乙方') + '（选填）';
+            valueEl.classList.remove('filled');
+        }
+
+        // 渲染可搜索列表：按姓名或角色关键字模糊匹配
+        function renderMemberPicker(pickerId) {
+            var listEl = document.getElementById(pickerId + 'List');
+            var keyword = (document.getElementById(pickerId + 'Search').value || '').trim().toLowerCase();
+            listEl.innerHTML = '';
+            var matched = PROJECT_MEMBERS.filter(function (m) {
+                if (!keyword) return true;
+                return m.name.toLowerCase().indexOf(keyword) > -1 ||
+                    m.role.toLowerCase().indexOf(keyword) > -1;
+            });
+            var emptyEl = document.getElementById(pickerId + 'Empty');
+            if (matched.length === 0) {
+                emptyEl.style.display = 'block';
+                return;
+            }
+            emptyEl.style.display = 'none';
+            matched.forEach(function (m) {
+                var item = document.createElement('div');
+                item.className = 'member-picker-item' + (pickerState[pickerId].value === m.id ? ' selected' : '');
+                item.setAttribute('data-id', m.id);
+                item.innerHTML = '<span class="mp-name">' + escapeHtml(m.name) + '</span>' +
+                    '<span class="mp-role">' + escapeHtml(m.role) + '</span>';
+                item.onclick = function () { selectMember(pickerId, m); };
+                listEl.appendChild(item);
+            });
+        }
+
+        function toggleMemberPicker(pickerId) {
+            var panel = document.getElementById(pickerId + 'Panel');
+            var isOpen = panel.classList.contains('open');
+            closeAllPickers();
+            if (!isOpen) {
+                panel.classList.add('open');
+                pickerState[pickerId].open = true;
+                var search = document.getElementById(pickerId + 'Search');
+                search.value = '';
+                renderMemberPicker(pickerId);
+                search.focus();
+            }
+            clearError(pickerId);
+        }
+
+        function closeAllPickers() {
+            ['partyA', 'partyB'].forEach(function (id) {
+                var panel = document.getElementById(id + 'Panel');
+                if (panel) panel.classList.remove('open');
+                pickerState[id].open = false;
+            });
+        }
+
+        function filterMembers(pickerId) {
+            renderMemberPicker(pickerId);
+        }
+
+        function selectMember(pickerId, m) {
+            pickerState[pickerId].value = m.id;
+            var valueEl = document.getElementById(pickerId + 'Value');
+            valueEl.textContent = m.name + '（' + m.role + '）';
+            valueEl.classList.add('filled');
+            closeAllPickers();
+            clearError(pickerId);
+        }
+
+        // 点击空白处关闭选择面板
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.member-picker')) {
+                closeAllPickers();
+            }
+            if (!e.target.closest('#invitePicker')) {
+                var ip = document.getElementById('invitePanel');
+                if (ip) ip.classList.remove('open');
+            }
+        });
+
+        // ============== 工人合同：邀请 1-3 人（意向乙方） ==============
+        function onContractTypeChange() {
+            var typeValue = document.getElementById('contractType').value;
+            var isWorker = ContractStore.isWorkerType(typeValue);
+            var inviteSection = document.getElementById('inviteSection');
+            var partyBGroup = document.getElementById('partyBGroup');
+            if (isWorker) {
+                if (inviteSection) inviteSection.style.display = 'block';
+                if (partyBGroup) partyBGroup.style.display = 'none';
+            } else {
+                if (inviteSection) inviteSection.style.display = 'none';
+                if (partyBGroup) partyBGroup.style.display = 'block';
+            }
+            invitedList = []; // 切换合同类型时清空意向乙方，避免跨工种残留选择
+            renderInviteChips();
+            clearError('type');
+        }
+
+        function toggleInvitePanel() {
+            var panel = document.getElementById('invitePanel');
+            if (!panel) return;
+            var isOpen = panel.classList.contains('open');
+            if (isOpen) {
+                panel.classList.remove('open');
+                return;
+            }
+            closeAllPickers();
+            panel.classList.add('open');
+            var search = document.getElementById('inviteSearch');
+            search.value = '';
+            renderInviteList();
+            search.focus();
+            clearError('invite');
+        }
+
+        function filterInvite() {
+            renderInviteList();
+        }
+
+        function renderInviteList() {
+            var listEl = document.getElementById('inviteList');
+            var keyword = (document.getElementById('inviteSearch').value || '').trim().toLowerCase();
+            var typeValue = document.getElementById('contractType').value;
+            var selectedType = CONTRACT_TYPES.filter(function (t) { return t.value === typeValue; })[0];
+            var tradeRole = (selectedType && ContractStore.isWorkerType(typeValue)) ? selectedType.role : null;
+            listEl.innerHTML = '';
+            var matched = PROJECT_MEMBERS.filter(function (m) {
+                if (tradeRole && m.role !== tradeRole) return false; // 按所选工种自动过滤候选
+                if (!keyword) return true;
+                return m.name.toLowerCase().indexOf(keyword) > -1 ||
+                    m.role.toLowerCase().indexOf(keyword) > -1;
+            });
+            var emptyEl = document.getElementById('inviteEmpty');
+            if (matched.length === 0) {
+                emptyEl.style.display = 'block';
+                return;
+            }
+            emptyEl.style.display = 'none';
+            var full = invitedList.length >= 3;
+            matched.forEach(function (m) {
+                var selected = invitedList.some(function (x) { return x.userId === m.id; });
+                var item = document.createElement('div');
+                item.className = 'member-picker-item' + (selected ? ' selected' : '') + (full && !selected ? ' disabled' : '');
+                item.setAttribute('data-id', m.id);
+                item.innerHTML = '<span class="mp-name">' + escapeHtml(m.name) + '</span>' +
+                    '<span class="mp-role">' + escapeHtml(m.role) + '</span>' +
+                    (selected ? '<span class="check">✓</span>' : '');
+                item.onclick = function () { toggleInvite(m); };
+                listEl.appendChild(item);
+            });
+        }
+
+        function toggleInvite(m) {
+            var idx = invitedList.map(function (x) { return x.userId; }).indexOf(m.id);
+            if (idx > -1) {
+                invitedList.splice(idx, 1);
+            } else {
+                if (invitedList.length >= 3) {
+                    showTip('最多邀请 3 名意向乙方');
+                    return;
+                }
+                invitedList.push({ userId: m.id, name: m.name, role: m.role });
+            }
+            renderInviteList();
+            renderInviteChips();
+            clearError('invite');
+        }
+
+        function renderInviteChips() {
+            var valueEl = document.getElementById('inviteValue');
+            var chipsEl = document.getElementById('inviteChips');
+            if (invitedList.length === 0) {
+                valueEl.textContent = '请邀请意向乙方（选填，最多 3 人）';
+                valueEl.classList.remove('filled');
+            } else {
+                valueEl.textContent = '已选 ' + invitedList.length + ' / 3 人';
+                valueEl.classList.add('filled');
+            }
+            chipsEl.innerHTML = '';
+            invitedList.forEach(function (m) {
+                var chip = document.createElement('span');
+                chip.className = 'invite-chip';
+                chip.innerHTML = escapeHtml(m.name) + '（' + escapeHtml(m.role) + '）<span class="x" data-id="' + m.id + '">✕</span>';
+                chip.querySelector('.x').onclick = function (ev) {
+                    ev.stopPropagation();
+                    toggleInvite(m);
+                };
+                chipsEl.appendChild(chip);
+            });
+        }
+
+        // 工人合同提交（方案 B）
+        function handleWorkerSubmit(typeValue) {
+            ['invite', 'contractName', 'contractAmount'].forEach(clearError);
+            var nameVal = document.getElementById('contractName').value;
+            var nameErr = validateName(nameVal);
+            if (nameErr) { showError('contractName', nameErr); showTip(nameErr); return; }
+            if (invitedList.length > 3) {
+                showError('invite', '最多邀请 3 名意向乙方');
+                showTip('最多邀请 3 名意向乙方');
+                return;
+            }
+            var amountVal = document.getElementById('contractAmount').value;
+            var amountErr = '';
+            if (amountVal.trim()) { amountErr = validateAmount(amountVal); }
+            if (amountErr) { showError('contractAmount', amountErr); showTip(amountErr); return; }
+
+            var selectedType = CONTRACT_TYPES.filter(function (t) { return t.value === typeValue; })[0];
+            var partyA = pickerState.partyA.value;
+            var partyAName = '';
+            if (partyA) {
+                var pa = PROJECT_MEMBERS.filter(function (m) { return m.id === partyA; })[0];
+                if (pa) partyAName = pa.name;
+            }
+            var amountNormalized = amountVal.trim() ? amountVal.replace(/,/g, '') : '';
+
+            if (editId) {
+                var existing = ContractStore.getContract(editId);
+                if (existing) {
+                    existing.name = nameVal.trim();
+                    existing.type = selectedType.value;
+                    existing.typeName = selectedType.typeName;
+                    existing.flowId = currentFlowId;
+                    existing.flowName = currentFlowName;
+                    existing.partyA = partyA;
+                    existing.partyAName = partyAName;
+                    existing.amount = amountNormalized;
+                    ContractStore.saveContract(existing);
+                    ContractStore.submitInvite(editId, invitedList);
+                    window.location.href = 'worker-contract-detail.html?id=' + encodeURIComponent(editId) + '&viewer=sender';
+                    return;
+                }
+            }
+            var id = 'contract-' + Date.now();
+            ContractStore.createContract({
+                id: id,
+                name: nameVal.trim(),
+                type: selectedType.value,
+                typeName: selectedType.typeName,
+                flowId: currentFlowId,
+                flowName: currentFlowName,
+                partyA: partyA,
+                partyAName: partyAName,
+                amount: amountNormalized,
+                invited: invitedList,
+                status: 'worker_draft',
+                parent: currentParentId || null
+            });
+            writeTreeContract({
+                id: id,
+                name: nameVal.trim(),
+                ct: 'worker',
+                typeName: selectedType.typeName,
+                status: 'worker_draft',
+                amount: amountNormalized,
+                partyA: partyAName,
+                partyB: '',
+                parent: currentParentId || null
+            });
+            window.location.href = 'worker-contract-draft-initial-new.html?id=' + encodeURIComponent(id);
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function showError(field, msg) {
+            var errEl = document.getElementById(field + 'Error');
+            var inputId = field === 'type' ? 'contractType' : (field === 'partyA' || field === 'partyB' ? field + 'Control' : field);
+            var inputEl = document.getElementById(inputId);
+            if (errEl) {
+                if (msg) errEl.textContent = msg;
+                errEl.classList.add('show');
+            }
+            if (inputEl && inputEl.classList) inputEl.classList.add('error');
+        }
+
+        function clearError(field) {
+            var errEl = document.getElementById(field + 'Error');
+            var inputId = field === 'type' ? 'contractType' : (field === 'partyA' || field === 'partyB' ? field + 'Control' : field);
+            var inputEl = document.getElementById(inputId);
+            if (errEl) errEl.classList.remove('show');
+            if (inputEl && inputEl.classList) inputEl.classList.remove('error');
+        }
+
+        function showTip(text) {
+            var bubble = document.getElementById('tipBubble');
+            bubble.textContent = text;
+            bubble.classList.add('show');
+            clearTimeout(window.__tipTimer);
+            window.__tipTimer = setTimeout(function () {
+                bubble.classList.remove('show');
+            }, 1800);
+        }
+
+        // 合同名称校验规则：必填；长度 2-30；仅空白/非法字符（<>{}|\\^` 等）不通过
+        function validateName(name) {
+            var v = (name || '').trim();
+            if (!v) return '请输入合同名称';
+            if (v.length < 2) return '合同名称至少 2 个字符';
+            if (v.length > 30) return '合同名称最多 30 个字符';
+            if (/[<>{}|\\^`]/.test(v)) return '合同名称不能包含特殊字符 < > { } | \\ ^ `';
+            return '';
+        }
+
+        // 合同金额校验规则：必填；正数；最多两位小数；上限 1e12
+        function validateAmount(raw) {
+            var v = (raw || '').trim();
+            if (!v) return '请输入合同金额';
+            var normalized = v.replace(/,/g, '');
+            if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+                return '请输入正确的合同金额（正数，最多两位小数）';
+            }
+            var num = parseFloat(normalized);
+            if (!(num > 0)) return '合同金额必须大于 0';
+            if (num > 1e12) return '合同金额超出合理范围';
+            return '';
+        }
+
+        function submitCreateContract() {
+            // 清空旧错误
+            ['type', 'contractName', 'partyA', 'partyB', 'contractAmount', 'flowSelect'].forEach(clearError);
+
+            var firstError = '';
+
+            // 0. 所有入口：合同必须有归属服务流程项，不允许生成无归属合同
+            if (!currentFlowId) {
+                if (canPickFlow()) { showError('flowSelect'); firstError = firstError || '请选择服务流程项'; }
+                else { showTip('缺少所属服务流程项，请从合同列表或服务流程浮窗重新发起'); return; }
+            }
+
+            // 1. 合同类型（必选，下拉单选）
+            var typeSelect = document.getElementById('contractType');
+            var typeValue = typeSelect.value;
+
+            // 工人合同新流程（方案 B）：创建时邀请 1-3 人，走独立提交分支
+            if (ContractStore.isWorkerType(typeValue)) {
+                handleWorkerSubmit(typeValue);
+                return;
+            }
+
+            if (!typeValue) {
+                showError('type');
+                firstError = firstError || '请选择合同类型';
+            }
+
+            // 2. 合同名称（必填）
+            var nameVal = document.getElementById('contractName').value;
+            var nameErr = validateName(nameVal);
+            if (nameErr) {
+                showError('contractName', nameErr);
+                firstError = firstError || nameErr;
+            }
+
+            // 3. 甲方（选填）
+            var partyA = pickerState.partyA.value;
+
+            // 4. 乙方（选填）
+            var partyB = pickerState.partyB.value;
+
+            // 甲、乙方选填，但若两者都填写则不能为同一人
+            if (partyA && partyB && partyA === partyB) {
+                showError('partyA', '甲方与乙方不能相同');
+                showError('partyB', '甲方与乙方不能相同');
+                firstError = firstError || '甲方与乙方不能相同';
+            }
+
+            // 5. 合同金额（选填，填写后校验格式）
+            var amountVal = document.getElementById('contractAmount').value;
+            var amountErr = '';
+            if (amountVal.trim()) {
+                amountErr = validateAmount(amountVal);
+            }
+            if (amountErr) {
+                showError('contractAmount', amountErr);
+                firstError = firstError || amountErr;
+            }
+
+            if (firstError) {
+                showTip(firstError);
+                return;
+            }
+
+            // 全部通过：组装参数，跳转到拟定中合同详情页
+            var selectedType = CONTRACT_TYPES.filter(function (t) {
+                return t.value === typeValue;
+            })[0];
+
+            var partyAName = '';
+            var partyBName = '';
+            if (partyA) {
+                var pa = PROJECT_MEMBERS.filter(function (m) { return m.id === partyA; })[0];
+                if (pa) partyAName = pa.name;
+            }
+            if (partyB) {
+                var pb = PROJECT_MEMBERS.filter(function (m) { return m.id === partyB; })[0];
+                if (pb) partyBName = pb.name;
+            }
+            var amountNormalized = amountVal.trim() ? amountVal.replace(/,/g, '') : '';
+
+            var newContractId = 'contract-new-' + Date.now();
+            writeTreeContract({
+                id: newContractId,
+                name: nameVal.trim(),
+                ct: 'service',
+                typeName: selectedType.typeName,
+                status: 'draft',
+                amount: amountNormalized,
+                partyA: partyAName,
+                partyB: partyBName,
+                parent: currentParentId || null
+            });
+
+            var params = new URLSearchParams({
+                id: newContractId,
+                name: nameVal.trim(),
+                type: selectedType.value,
+                typeName: selectedType.typeName,
+                partyA: partyA,
+                partyAName: partyAName,
+                partyB: partyB,
+                partyBName: partyBName,
+                amount: amountNormalized,
+                flowId: currentFlowId,
+                flowName: currentFlowName,
+                from: currentFrom,
+                parent: currentParentId || '',
+                status: 'draft',
+                new: '1'
+            });
+
+            location.href = 'contract-detail.html?' + params.toString();
+        }
+
+        initPage();
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+<!-- ===== 公共原型导航（右侧，可折叠，localStorage 记忆；样式沿用 common.css 的 .page-nav） ===== -->
+<div class="page-nav">
+  <div class="page-nav-title" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+  <a href="home.html">首页</a>
+  <a href="project-detail-initial-v2.html">项目详情（初始-新版）</a>
+  <a href="project-list.html">项目主页（进行中）</a>
+  <a href="project-detail-completed-v2.html">项目详情（已完成-新版）</a>
+  <a href="project-info.html">项目信息</a>
+  <a href="create-project.html">创建项目</a>
+  <a href="task-list.html">任务列表</a>
+  <a href="task-detail.html">任务详情</a>
+  <a href="contract-list.html">合同列表</a>
+  <a href="contract-detail.html">合同详情</a>
+  <a href="mine.html">我的</a>
+</div>
+<script src="js/page-nav.js"></script>
+</body>
+</html>

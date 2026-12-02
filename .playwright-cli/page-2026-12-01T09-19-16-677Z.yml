@@ -1,0 +1,117 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic "收起 / 展开 原型导航" [ref=e3] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e4]: ▼
+    - link "首页" [ref=e5] [cursor=pointer]:
+      - /url: home.html
+    - link "项目主页（有项目）" [ref=e6] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "项目主页（无项目）" [ref=e7] [cursor=pointer]:
+      - /url: project-v2.html?state=empty
+    - link "项目主页（V3）" [ref=e8] [cursor=pointer]:
+      - /url: project-v3.html
+    - link "项目详情（初始-新版）" [ref=e9] [cursor=pointer]:
+      - /url: project-detail-initial-v2.html
+    - link "项目详情（已完成-新版）" [ref=e10] [cursor=pointer]:
+      - /url: project-detail-completed-v2.html
+    - link "项目信息" [ref=e11] [cursor=pointer]:
+      - /url: project-info.html
+    - link "创建项目" [ref=e12] [cursor=pointer]:
+      - /url: create-project.html
+    - link "任务列表" [ref=e13] [cursor=pointer]:
+      - /url: task-list.html
+    - link "合同详情" [ref=e14] [cursor=pointer]:
+      - /url: contract-detail.html
+    - link "我的" [ref=e15] [cursor=pointer]:
+      - /url: mine.html
+  - generic [ref=e16]:
+    - generic [ref=e17]: 9:41
+    - generic [ref=e27]:
+      - generic [ref=e28] [cursor=pointer]: ℹ 关于平台
+      - generic [ref=e29]: 项目及详情
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e31]:
+        - generic [ref=e32]: ⋯
+        - generic [ref=e34]: ○
+    - generic [ref=e36]:
+      - generic [ref=e37]:
+        - generic [ref=e38]: 🏠
+        - generic [ref=e39]: 家装服务平台
+      - generic [ref=e40]:
+        - generic [ref=e41]:
+          - generic [ref=e42]: 🏠
+          - text: 平台简介
+        - generic [ref=e43]: 家装服务平台连接业主与服务方，围绕项目、合同、任务三大场景，让装修协作过程更透明、签署更规范、进度更可控。
+        - generic [ref=e44]:
+          - generic [ref=e45]:
+            - generic [ref=e46]: 📋
+            - generic [ref=e47]:
+              - generic [ref=e48]: 项目管理
+              - generic [ref=e49]: 项目进度、成员协作与资料集中管理
+          - generic [ref=e50]:
+            - generic [ref=e51]: 📄
+            - generic [ref=e52]:
+              - generic [ref=e53]: 合同管理
+              - generic [ref=e54]: 合同拟定、确认签署与变更全流程留痕
+          - generic [ref=e55]:
+            - generic [ref=e56]: ✅
+            - generic [ref=e57]:
+              - generic [ref=e58]: 任务协作
+              - generic [ref=e59]: 任务下达、验收确认与进度协同
+      - button "＋ 创建项目" [ref=e60] [cursor=pointer]
+      - generic [ref=e61]: 创建项目后即可使用项目、合同与任务协作
+    - generic [ref=e62]:
+      - generic [ref=e63] [cursor=pointer]:
+        - generic [ref=e64]: 📋
+        - generic [ref=e65]: 项目
+      - generic [ref=e66] [cursor=pointer]:
+        - generic [ref=e67]: 👤
+        - generic [ref=e68]: 我的
+    - generic [ref=e69]:
+      - generic [ref=e70]:
+        - generic [ref=e71]: ⓘ
+        - generic [ref=e72]: 项目流程项
+        - generic [ref=e73]: 施工路线
+        - generic [ref=e74]:
+          - generic [ref=e75] [cursor=pointer]: 配置
+          - generic [ref=e76] [cursor=pointer]: ×
+      - generic [ref=e77]:
+        - generic [ref=e78]: 主线 3/6
+        - generic [ref=e79] [cursor=pointer]: 查看合同
+      - generic [ref=e82]: 📍 定位当前
+  - generic [ref=e84]:
+    - heading "演示控制（不影响页面语义）" [level=4] [ref=e85]
+    - generic [ref=e86]:
+      - generic [ref=e87]: 角色视角
+      - generic [ref=e88]:
+        - generic [ref=e89] [cursor=pointer]: 非工人
+        - generic [ref=e90] [cursor=pointer]: 工人
+    - generic [ref=e91]:
+      - generic [ref=e92]: 认证状态（对应新建项目）
+      - generic [ref=e93]:
+        - generic [ref=e94] [cursor=pointer]: 未认证
+        - generic [ref=e95] [cursor=pointer]: 已认证
+    - generic [ref=e96]:
+      - generic [ref=e97]: 选中项状态
+      - generic [ref=e98]:
+        - generic [ref=e99] [cursor=pointer]: 未开始
+        - generic [ref=e100] [cursor=pointer]: 进行中
+        - generic [ref=e101] [cursor=pointer]: 已完成
+        - generic [ref=e102] [cursor=pointer]: 已终止
+    - generic [ref=e103]:
+      - generic [ref=e104]: 流程配置权限（非工人）
+      - generic [ref=e105]:
+        - generic [ref=e106] [cursor=pointer]: 可配置
+        - generic [ref=e107] [cursor=pointer]: 只读
+        - generic [ref=e108] [cursor=pointer]: 无权限
+    - generic [ref=e109]:
+      - generic [ref=e110]: 指派任务权限（按流程项）
+      - generic [ref=e111]:
+        - generic [ref=e112] [cursor=pointer]: 全部可指派
+        - generic [ref=e113] [cursor=pointer]: 仅基础施工
+        - generic [ref=e114] [cursor=pointer]: 全部无权限
+    - generic [ref=e115]:
+      - generic [ref=e116]: 查看全部流程权限（工人视角）
+      - generic [ref=e117]:
+        - generic [ref=e118] [cursor=pointer]: 可查看
+        - generic [ref=e119] [cursor=pointer]: 不可查看

@@ -1,0 +1,102 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic "收起 / 展开 原型导航" [ref=e3] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e4]: ▼
+    - link "开放范围（未登录）" [ref=e5] [cursor=pointer]:
+      - /url: project-v2-access-open.html
+    - link "特定范围（未登录）" [ref=e6] [cursor=pointer]:
+      - /url: project-v2-access-specific.html
+    - link "项目主页（登录后效果）" [ref=e7] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "登录页" [ref=e8] [cursor=pointer]:
+      - /url: login.html
+  - generic [ref=e9]:
+    - generic [ref=e10]: 9:41
+    - generic [ref=e20]:
+      - generic [ref=e21] [cursor=pointer]: ℹ 关于平台
+      - generic [ref=e22]: 项目及详情
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e24]:
+        - generic [ref=e25]: ⋯
+        - generic [ref=e27]: ○
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]: 🔒
+        - generic [ref=e32]: 服务方工作台
+        - generic [ref=e33]: 仅限平台已入驻服务方使用
+      - generic [ref=e34]:
+        - generic [ref=e35]: 使用范围说明
+        - generic [ref=e36]: 本小程序面向平台已入驻服务方，项目信息属于企业内部数据，需完成身份校验后方可查看。
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: "1"
+            - generic [ref=e40]: 首次使用需通过微信身份校验，无需手机号
+          - generic [ref=e41]:
+            - generic [ref=e42]: "2"
+            - generic [ref=e43]: 登录后仅可查看本人参与的项目与合同
+          - generic [ref=e44]:
+            - generic [ref=e45]: "3"
+            - generic [ref=e46]: 暂不登录可退出，不会展示任何项目信息
+      - generic [ref=e47]:
+        - button "📱 手机号一键登录 微信授权手机号，快速注册 / 登录 ›" [ref=e48] [cursor=pointer]:
+          - generic [ref=e49]: 📱
+          - generic [ref=e50]:
+            - generic [ref=e51]: 手机号一键登录
+            - generic [ref=e52]: 微信授权手机号，快速注册 / 登录
+          - generic [ref=e53]: ›
+        - button "💬 微信一键登录 无需手机号，使用微信身份快速进入 ›" [ref=e54] [cursor=pointer]:
+          - generic [ref=e55]: 💬
+          - generic [ref=e56]:
+            - generic [ref=e57]: 微信一键登录
+            - generic [ref=e58]: 无需手机号，使用微信身份快速进入
+          - generic [ref=e59]: ›
+        - button "暂不登录 / 退出" [ref=e60] [cursor=pointer]
+        - generic [ref=e61]: 登录由用户主动触发，页面加载时不会强制跳转
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]: ⓘ
+        - generic [ref=e65]: 项目流程项
+        - generic [ref=e66]: 施工路线
+        - generic [ref=e67]:
+          - generic [ref=e68] [cursor=pointer]: 配置
+          - generic [ref=e69] [cursor=pointer]: ×
+      - generic [ref=e70]:
+        - generic [ref=e71]: 主线 3/6
+        - generic [ref=e72] [cursor=pointer]: 查看合同
+      - generic [ref=e75]: 📍 定位当前
+  - generic [ref=e77]:
+    - heading "演示控制（不影响页面语义）" [level=4] [ref=e78]
+    - generic [ref=e79]:
+      - generic [ref=e80]: 角色视角
+      - generic [ref=e81]:
+        - generic [ref=e82] [cursor=pointer]: 非工人
+        - generic [ref=e83] [cursor=pointer]: 工人
+    - generic [ref=e84]:
+      - generic [ref=e85]: 认证状态（对应新建项目）
+      - generic [ref=e86]:
+        - generic [ref=e87] [cursor=pointer]: 未认证
+        - generic [ref=e88] [cursor=pointer]: 已认证
+    - generic [ref=e89]:
+      - generic [ref=e90]: 选中项状态
+      - generic [ref=e91]:
+        - generic [ref=e92] [cursor=pointer]: 未开始
+        - generic [ref=e93] [cursor=pointer]: 进行中
+        - generic [ref=e94] [cursor=pointer]: 已完成
+        - generic [ref=e95] [cursor=pointer]: 已终止
+    - generic [ref=e96]:
+      - generic [ref=e97]: 流程配置权限（非工人）
+      - generic [ref=e98]:
+        - generic [ref=e99] [cursor=pointer]: 可配置
+        - generic [ref=e100] [cursor=pointer]: 只读
+        - generic [ref=e101] [cursor=pointer]: 无权限
+    - generic [ref=e102]:
+      - generic [ref=e103]: 指派任务权限（按流程项）
+      - generic [ref=e104]:
+        - generic [ref=e105] [cursor=pointer]: 全部可指派
+        - generic [ref=e106] [cursor=pointer]: 仅基础施工
+        - generic [ref=e107] [cursor=pointer]: 全部无权限
+    - generic [ref=e108]:
+      - generic [ref=e109]: 查看全部流程权限（工人视角）
+      - generic [ref=e110]:
+        - generic [ref=e111] [cursor=pointer]: 可查看
+        - generic [ref=e112] [cursor=pointer]: 不可查看

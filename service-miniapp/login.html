@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>登录 - 家装服务平台</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="css/login.css">
+    <style>
+        .scene-notice { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: #E6F7FF; color: #0958D9; font-size: 13px; line-height: 1.7; }
+    </style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+<div class="phone-frame">
+    <div class="status-bar">
+        <div class="time">9:41</div>
+        <div class="icons">📶 🔋</div>
+    </div>
+    <div class="nav-bar">
+        <div class="back" onclick="location.href='home.html'">← 返回</div>
+        <div class="title centered">登录</div>
+        <div class="actions">
+            <div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容">
+                <span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-content page-content--full">
+        <div class="login-page">
+            <div class="login-hero">
+                <div class="login-logo">🏠</div>
+                <div class="login-title">家装服务平台</div>
+            </div>
+
+            <div class="scene-notice" id="sceneNotice"></div>
+            <div class="agreement">
+                <div class="box checked" id="agreeBox" onclick="toggleAgree()">✓</div>
+                <div>我已阅读并同意 <span class="link" onclick="showDoc('用户协议')">《用户协议》</span> 与 <span class="link" onclick="showDoc('隐私政策')">《隐私政策》</span></div>
+            </div>
+
+            <div class="login-section-label">登录 / 注册</div>
+            <button class="phone-btn" onclick="phoneLogin()">
+                <span class="btn-ic">📱</span>
+                <span class="btn-main">
+                    <span class="btn-title">手机号一键登录</span>
+                    <span class="btn-sub">微信授权手机号，快速注册 / 登录</span>
+                </span>
+                <span class="btn-arrow">›</span>
+            </button>
+
+            <button class="secondary-btn" onclick="wxLogin()">
+                <span class="btn-ic">💬</span>
+                <span class="btn-main">
+                    <span class="btn-title">微信一键登录</span>
+                    <span class="btn-sub">无需手机号，使用微信身份快速进入</span>
+                </span>
+                <span class="btn-arrow">›</span>
+            </button>
+
+            <button class="ghost-btn" onclick="guestAction()">暂不登录，先逛逛</button>
+            <div class="login-tip">手机号仅用于账号注册与项目联系，不会公开展示</div>
+        </div>
+    </div>
+
+    <!-- 微信手机号快速验证授权浮层：用户主动点击后弹出，可拒绝 -->
+    <div class="phone-auth-mask" id="phoneAuthMask" onclick="closePhoneAuth()">
+        <div class="phone-auth-sheet" onclick="event.stopPropagation()">
+            <div class="pas-head">
+                <div class="pas-app">🏠</div>
+                <div>
+                    <div class="pas-title">家装服务平台</div>
+                    <div class="pas-sub">申请获取你的手机号</div>
+                </div>
+            </div>
+            <div class="pas-body">
+                <div class="pas-phone">
+                    <span class="pas-phone-label">手机号</span>
+                    <span class="pas-phone-value">138 **** 8000</span>
+                    <span class="pas-phone-tag">微信绑定</span>
+                </div>
+                <div class="pas-desc">用于账号注册登录、项目联系人展示与进度通知。仅在你点击“允许”后提供，拒绝仍可使用微信一键登录。</div>
+            </div>
+            <div class="pas-actions">
+                <button class="pas-btn pas-allow" onclick="allowPhoneAuth()">允许</button>
+                <button class="pas-btn pas-deny" onclick="denyPhoneAuth()">拒绝</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-nav">
+  <div class="page-nav-title" onclick="togglePageNav()" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+  <a href="login.html" class="active">登录（手机号主）</a>
+  <a href="login.html?auth=1">手机号授权弹层（演示）</a>
+  <a href="project-v2-access-open.html">场景：开放范围</a>
+  <a href="project-v2-access-specific.html">场景：特定范围</a>
+  <a href="project-v2.html?logged=1">登录后项目页</a>
+  <a href="home.html">首页</a>
+</div>
+
+<script src="../common.js"></script>
+<script src="js/page-nav.js"></script>
+<script>
+var agreed = true;
+function toggleAgree() {
+  agreed = !agreed;
+  var box = document.getElementById('agreeBox');
+  if (agreed) { box.classList.add('checked'); box.textContent = '✓'; }
+  else { box.classList.remove('checked'); box.textContent = ''; }
+}
+function showDoc(name) { toast(name + '（原型演示）'); }
+function withLoginFlag(url) {
+  var u = String(url || 'project-v2.html');
+  if (/[?&]logged=1(?:&|$)/.test(u) || /[?&]login=1(?:&|$)/.test(u)) return u;
+  var parts = u.split('#');
+  var sep = parts[0].indexOf('?') === -1 ? '?' : '&';
+  parts[0] += sep + 'logged=1';
+  return parts.join('#');
+}
+function safeReturnUrl(url, fallback) {
+  var u = String(url || '');
+  if (!u || /^(?:https?:)?\/\//i.test(u) || /^javascript:/i.test(u)) return fallback;
+  u = u.replace(/^\.\//, '').replace(/^\//, '');
+  if (!/^[A-Za-z0-9_.-]+\.html(?:[?#].*)?$/.test(u)) return fallback;
+  return u;
+}
+function getReturnFromQuery() {
+  var m = /[?&]return=([^&]+)/.exec(window.location.search);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+function finishLogin(method) {
+  if (window.LoginGate) window.LoginGate.login();
+  try {
+    window.localStorage.setItem('bzj_bend_login_method', method);
+    if (method === 'phone') window.localStorage.setItem('bzj_bend_phone', '138****8000');
+  } catch (e) {}
+  // 先消费存储中的回跳地址（兼容场景页/邀请页），URL 参数优先，确保从 project-v2 进入时回到项目页
+  var saved = window.LoginGate && window.LoginGate.consumeReturn ? window.LoginGate.consumeReturn() : 'project-v2.html';
+  var back = safeReturnUrl(getReturnFromQuery(), '') || safeReturnUrl(saved, 'project-v2.html');
+  location.href = withLoginFlag(back);
+}
+function phoneLogin() {
+  if (!agreed) { toast('请先阅读并同意用户协议与隐私政策'); return; }
+  var mask = document.getElementById('phoneAuthMask');
+  if (mask) mask.classList.add('show');
+}
+function closePhoneAuth() {
+  var mask = document.getElementById('phoneAuthMask');
+  if (mask) mask.classList.remove('show');
+}
+function denyPhoneAuth() {
+  closePhoneAuth();
+  toast('已拒绝手机号授权，可使用微信一键登录');
+}
+function allowPhoneAuth() {
+  closePhoneAuth();
+  finishLogin('phone');
+}
+function wxLogin() {
+  if (!agreed) { toast('请先阅读并同意用户协议与隐私政策'); return; }
+  finishLogin('wechat');
+}
+function toast(msg) {
+  var old = document.querySelector('.app-toast');
+  if (old) old.remove();
+  var t = document.createElement('div');
+  t.className = 'app-toast';
+  t.textContent = msg;
+  t.style.cssText = 'position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:10000;white-space:nowrap;';
+  var frame = document.querySelector('.phone-frame');
+  (frame || document.body).appendChild(t);
+  setTimeout(function () { t.remove(); }, 1800);
+}
+function getLoginScene() {
+  var m = /[?&]scene=([^&]+)/.exec(window.location.search);
+  if (m) {
+    var s = decodeURIComponent(m[1]);
+    try { window.localStorage.setItem('bzj_bend_login_scene', s); } catch (e) {}
+    return s;
+  }
+  try { return window.localStorage.getItem('bzj_bend_login_scene') || 'open'; } catch (e) { return 'open'; }
+}
+function guestAction() {
+  var scene = getLoginScene();
+  if (scene === 'specific' || scene === 'invite') {
+    toast(scene === 'invite' ? '未登录无法加入项目，可稍后从邀请卡片再次进入' : '未登录无法查看项目信息，可关闭小程序');
+    return;
+  }
+  location.href = 'home.html';
+}
+(function () {
+  // 原型演示：?auth=1 直接展开手机号授权浮层
+  if (/[?&]auth=1(?:&|$)/.test(window.location.search)) {
+    var demoMask = document.getElementById('phoneAuthMask');
+    if (demoMask) demoMask.classList.add('show');
+  }
+  // 场景页已主动选择微信登录时，直接进入微信登录（无需再次点击）
+  if (/[?&]method=wechat(?:&|$)/.test(window.location.search)) {
+    setTimeout(function () { wxLogin(); }, 0);
+  }
+  var scene = getLoginScene();
+  var notice = document.getElementById('sceneNotice');
+  var ghost = document.querySelector('.ghost-btn');
+  if (ghost) ghost.textContent = scene === 'specific' ? '暂不登录 / 退出' : (scene === 'invite' ? '暂不登录，稍后再加入' : '暂不登录，先逛逛');
+  if (!notice) return;
+  notice.style.display = 'block';
+  if (scene === 'specific') {
+    notice.style.background = '#FFF7E6';
+    notice.style.color = '#AD4E00';
+    notice.textContent = '当前场景：特定范围。本小程序仅限平台已入驻服务方使用，项目信息需完成身份校验后查看。';
+  } else if (scene === 'invite') {
+    notice.style.background = '#E8F8EF';
+    notice.style.color = '#07C160';
+    notice.textContent = '当前场景：项目邀请。登录 / 注册后将自动把你添加到项目，无需重复填写资料。';
+  } else {
+    notice.style.background = '#E6F7FF';
+    notice.style.color = '#0958D9';
+    notice.textContent = '当前场景：开放浏览。可先了解平台，查看项目信息时再主动登录。';
+  }
+})();
+</script>
+</body>
+</html>

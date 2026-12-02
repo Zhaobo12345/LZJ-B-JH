@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 邀请加入项目（接收侧）</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* ===== 演示控制面板（手机框外右侧，与成员页 / 消息页同款） ===== */
+        .demo-control-panel {
+            position: fixed;
+            top: 130px;
+            left: calc(50% + 198px + 16px);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            z-index: 9999;
+            min-width: 210px;
+        }
+        .demo-control-panel .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .demo-control-panel .control-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .demo-control-panel .control-group { margin-bottom: 14px; }
+        .demo-control-panel .segmented-control {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .demo-control-panel .segment {
+            flex: 1;
+            text-align: center;
+            padding: 6px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .demo-control-panel .segment.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        .demo-control-panel .status-text {
+            font-size: 11px;
+            margin-top: 4px;
+            padding: 6px 8px;
+            border-radius: 4px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .demo-control-panel .status-text.valid { background: #F6FFED; color: #389E0D; }
+        .demo-control-panel .status-text.expired { background: #FFF1F0; color: #CF1322; }
+        .demo-control-panel .status-text.single { background: #E6F7FF; color: #0050B3; }
+        .demo-control-panel .status-text.multi { background: #F9F0FF; color: #722ED1; }
+        .demo-control-panel .control-group.disabled { opacity: 0.45; pointer-events: none; }
+        .demo-control-panel .panel-tip {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            line-height: 1.5;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        /* ===== 落地页背景（项目详情简化态） ===== */
+        .landing-hint {
+            margin: 12px;
+            padding: 10px 12px;
+            background: var(--status-primary-bg);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #0050B3;
+            line-height: 1.5;
+        }
+        .project-hero {
+            margin: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+            border-radius: 12px;
+            color: #fff;
+        }
+        .project-hero .name { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+        .project-hero .meta { font-size: 12px; opacity: 0.9; line-height: 1.6; }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: var(--text-tertiary); }
+        .info-row .value { color: var(--text-primary); font-weight: 500; }
+
+        /* 未加入 / 已加入 状态区 */
+        .result-panel {
+            margin: 12px;
+            padding: 20px 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .result-panel .r-icon { font-size: 34px; margin-bottom: 8px; }
+        .result-panel .r-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .result-panel .r-desc { font-size: 12px; line-height: 1.6; margin-bottom: 14px; }
+        .result-panel.success { background: var(--status-success-bg); }
+        .result-panel.success .r-title { color: #389E0D; }
+        .result-panel.success .r-desc { color: #52944F; }
+        .result-panel.blocked { background: var(--bg-secondary); }
+        .result-panel.blocked .r-title { color: var(--text-secondary); }
+        .result-panel.blocked .r-desc { color: var(--text-tertiary); }
+        .result-btn {
+            display: inline-block;
+            padding: 9px 22px;
+            border-radius: 20px;
+            background: var(--primary-color);
+            color: #fff;
+            font-size: 13px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+        .result-btn.ghost {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* 内容压暗（弹窗未处理前） */
+        .page-content.dimmed { filter: grayscale(0.15); }
+
+        /* ===== 加入确认弹窗（内容较丰富，左对齐） ===== */
+        .join-modal .modal-box { width: 300px; }
+        .join-source {
+            margin: 0 20px 12px;
+            padding: 7px 10px;
+            background: var(--status-primary-bg);
+            border-radius: 6px;
+            font-size: 12px;
+            color: #0050B3;
+            text-align: center;
+        }
+        .join-info {
+            margin: 0 20px 16px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+        .join-info .j-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 13px;
+            margin-bottom: 9px;
+            gap: 12px;
+        }
+        .join-info .j-row:last-child { margin-bottom: 0; }
+        .join-info .j-label { color: var(--text-tertiary); flex-shrink: 0; }
+        .join-info .j-value { color: var(--text-primary); font-weight: 500; text-align: right; }
+        .join-perm {
+            margin: 0 20px 18px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .join-perm .p-title { color: var(--text-tertiary); margin-bottom: 4px; }
+        .cross-app-tip {
+            margin: 0 20px 14px;
+            padding: 8px 10px;
+            background: var(--status-warning-bg);
+            border-radius: 6px;
+            font-size: 12px;
+            color: #D48806;
+            line-height: 1.5;
+        }
+
+        /* 角色选择弹窗（多角色，与消息页同款） */
+        .role-select-list {
+            margin: 8px 20px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .role-select-item {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .role-select-item:hover,
+        .role-select-item:active {
+            border-color: var(--primary-color);
+            background-color: var(--bg-secondary);
+            color: var(--primary-color);
+        }
+
+        /* 失效弹窗 */
+        .expired-box { text-align: center; padding: 26px 20px 8px; }
+        .expired-box .e-icon { font-size: 42px; margin-bottom: 10px; }
+        .expired-box .e-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .expired-box .e-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    </style>
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+<style>
+/* ===== 分享卡片进入：未登录先登录/注册，登录后自动加入项目 ===== */
+.invite-login-gate { display:none; position:absolute; left:0; right:0; top:88px; bottom:0; z-index:9998; background:#F5F8FF; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; }
+.invite-login-gate.show { display:flex; }
+.ilg-card { width:100%; background:#fff; border-radius:16px; padding:22px 18px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; box-sizing:border-box; }
+.ilg-icon { width:54px;height:54px;margin:0 auto 12px;border-radius:16px;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px; }
+.ilg-title { font-size:17px;font-weight:700;color:#1F2329; }
+.ilg-desc { margin-top:10px;font-size:13px;line-height:1.7;color:#8C8C8C; }
+.ilg-desc b { color:#07C160;font-weight:600; }
+.ilg-actions { display:flex;flex-direction:column;gap:10px;margin-top:20px; }
+.ilg-btn { width:100%;min-height:46px;border-radius:23px;font-size:14px;font-weight:600;cursor:pointer; }
+.ilg-btn.primary { background:#07C160;color:#fff;border:none; }
+.ilg-btn.secondary { background:#fff;color:#07C160;border:1px solid #CFE8DA; }
+.ilg-note { margin-top:14px;font-size:11px;color:#A6A6A6;line-height:1.6; }
+</style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="back" onclick="location.href='message.html'">← 返回</div>
+            <div class="title centered">XX小区整体装修</div>
+        
+            <div class="actions"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div></div>
+        </div>
+            
+
+
+        <div class="page-content dimmed" id="pageContent">
+            <div class="landing-hint" id="landingHint">
+                📷 已通过扫描二维码进入小程序，自动跳转至项目详情页
+            </div>
+
+            <div class="project-hero">
+                <div class="name">XX小区整体装修</div>
+                <div class="meta">项目编号：XM202603150001<br>项目地址：XX市XX区XX小区 3 栋 1801</div>
+            </div>
+
+            <!-- 加入结果区（拒绝/失效后展示；确认加入为直接跳转项目详情页，无成功卡片） -->
+            <div class="result-panel blocked" id="resultBlocked" style="display: none;">
+                <div class="r-icon" id="blockedIcon">🚫</div>
+                <div class="r-title" id="blockedTitle">未加入项目</div>
+                <div class="r-desc" id="blockedDesc">您已拒绝本次邀请，如需加入请联系邀请人重新发起邀请</div>
+                <button class="result-btn ghost" onclick="location.href='message.html'">返回消息中心</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>📋 项目信息</span></div>
+                <div class="info-row"><span class="label">业主</span><span class="value">李先生</span></div>
+                <div class="info-row"><span class="label">项目状态</span><span class="value">施工中</span></div>
+                <div class="info-row"><span class="label">开工日期</span><span class="value">2026-03-20</span></div>
+                <div class="info-row"><span class="label">项目成员</span><span class="value">12 人</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>🏗️ 项目架构</span></div>
+                <div class="info-row"><span class="label">项目部</span><span class="value">1 个</span></div>
+                <div class="info-row"><span class="label">施工组</span><span class="value">4 个</span></div>
+                <div class="info-row"><span class="label">工作组</span><span class="value">8 个</span></div>
+            </div>
+        </div>
+
+        <!-- 分享卡片进入：未登录先登录/注册，登录后自动加入项目 -->
+        <div class="invite-login-gate" id="inviteLoginGate">
+            <div class="ilg-card">
+                <div class="ilg-icon">💬</div>
+                <div class="ilg-title">你收到一个项目邀请</div>
+                <div class="ilg-desc">XX小区整体装修<br>张三（项目经理）邀请你加入项目部<br><b>首次登录即自动注册，登录后自动加入项目</b></div>
+                <div class="ilg-actions">
+                    <button class="ilg-btn primary" onclick="inviteLogin('phone')">📱 手机号一键登录 / 注册</button>
+                    <button class="ilg-btn secondary" onclick="inviteLogin('wechat')">💬 微信一键登录</button>
+                </div>
+                <div class="ilg-note">项目信息属于企业内部数据，需登录后查看</div>
+            </div>
+        </div>
+
+        <!-- 加入确认弹窗 -->
+        <div class="app-modal join-modal show" id="joinModal">
+            <div class="modal-box">
+                <div class="modal-title">加入项目确认</div>
+                <div class="join-source" id="joinSourceText">📷 通过扫描二维码进入</div>
+                <div class="join-info">
+                    <div class="j-row">
+                        <span class="j-label">项目名称</span>
+                        <span class="j-value">XX小区整体装修</span>
+                    </div>
+                    <div class="j-row">
+                        <span class="j-label">邀请人</span>
+                        <span class="j-value">张三（项目经理）</span>
+                    </div>
+                </div>
+                <div class="join-perm">
+                    <div class="p-title">加入后默认权限</div>
+                    <div id="joinPermText">仅基础公开数据，无治理权限</div>
+                </div>
+                <div class="cross-app-tip" id="crossAppTip" style="display: none;">
+                    ⚠️ 该身份将进入<b>业主端小程序</b>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel" onclick="rejectInvite()">拒绝</button>
+                    <button class="modal-btn confirm" onclick="acceptInvite()">确认加入</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 角色选择弹窗（当前接收人已认证多角色时，确认加入后弹出） -->
+        <div class="app-modal" id="roleSelectModal">
+            <div class="modal-box">
+                <div class="modal-title">选择加入角色</div>
+                <div class="modal-content">您已认证多个角色，请选择加入该项目时使用的角色：</div>
+                <div class="role-select-list" id="roleSelectList"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel" onclick="closeRoleSelectModal()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 邀请失效弹窗 -->
+        <div class="app-modal" id="expiredModal">
+            <div class="modal-box">
+                <div class="expired-box">
+                    <div class="e-icon">⏰</div>
+                    <div class="e-title">邀请已失效</div>
+                    <div class="e-desc" id="expiredDesc">该二维码有效期为 7 天，已超过有效期。<br>请联系邀请人重新发起邀请</div>
+                </div>
+                <button class="modal-single-btn" onclick="closeExpired()">我知道了</button>
+            </div>
+        </div>
+
+        <div class="app-toast" id="appToast"></div>
+    </div>
+
+    <div class="page-nav">
+        <div class="page-nav-title">原型导航</div>
+        <a href="home.html" class="page-nav-item">首页</a>
+        <a href="project-list.html" class="page-nav-item">项目主页（进行中）</a>
+        <a href="member.html" class="page-nav-item">项目成员</a>
+        <a href="message.html" class="page-nav-item">消息</a>
+        <a href="invite-join.html" class="page-nav-item active">邀请加入项目</a>
+        <a href="mine.html" class="page-nav-item">我的</a>
+    </div>
+
+    <div class="demo-control-panel" id="inviteDemoPanel">
+        <div class="panel-title">接收邀请演示控制</div>
+
+        <div class="control-group">
+            <div class="control-label">邀请来源</div>
+            <div class="segmented-control" id="sourceSeg">
+                <div class="segment active" data-source="qrcode" onclick="setDemoSource('qrcode')">二维码</div>
+                <div class="segment" data-source="wechat" onclick="setDemoSource('wechat')">微信好友</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">邀请身份</div>
+            <div class="segmented-control" id="identitySeg">
+                <div class="segment active" data-identity="service" onclick="setDemoIdentity('service')">服务人员</div>
+                <div class="segment" data-identity="owner" onclick="setDemoIdentity('owner')">业主</div>
+            </div>
+        </div>
+
+        <div class="control-group" id="roleModeGroup">
+            <div class="control-label">当前接收人已认证角色</div>
+            <div class="segmented-control" id="roleModeSeg">
+                <div class="segment active" data-mode="single" onclick="setDemoRoleMode('single')">单角色</div>
+                <div class="segment" data-mode="multi" onclick="setDemoRoleMode('multi')">多角色</div>
+            </div>
+            <div class="status-text single" id="roleModeStatus">单角色：确认加入后直接跳转项目详情页</div>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 0;">
+            <div class="control-label">邀请状态</div>
+            <div class="segmented-control" id="stateSeg">
+                <div class="segment active" data-state="valid" onclick="setDemoState('valid')">有效</div>
+                <div class="segment" data-state="expired" onclick="setDemoState('expired')">已失效</div>
+            </div>
+            <div class="status-text valid" id="stateStatus">有效：弹出加入确认，确认后加入并获默认权限</div>
+        </div>
+
+        <div class="panel-tip">仅原型演示用：正式产品由二维码 / 分享卡片携带的邀请参数决定来源、身份与有效期；接收人已认证角色数由其平台认证记录决定。</div>
+    </div>
+
+    <script>
+        // ===== 演示状态 =====
+        let demoSource = 'wechat';     // wechat（分享卡片，默认） | qrcode
+        let demoIdentity = 'service';  // service | owner
+        let demoState = 'valid';       // valid | expired
+        let demoRoleMode = 'single';   // single | multi（当前接收人已认证角色数）
+        const LOGGED = !!(window.LoginGate && window.LoginGate.isLoggedIn()); // 登录后（含 logged=1 回跳）才展示邀请确认
+
+        // ===== 加入施工组邀请（?group=）附加式上下文：有该参数进入"加入施工组"模式，否则保持原"加入项目"流程 =====
+        const GROUP_NAME = (function () { try { return new URLSearchParams(location.search).get('group'); } catch (e) { return null; } })();
+        const IS_GROUP = !!GROUP_NAME;
+        const GROUP_LS_KEY = GROUP_NAME ? 'lzj_group_invite_' + GROUP_NAME : '';
+
+        // 当前接收人已认证的服务角色（多角色演示数据，与消息页一致）
+        const RECEIVER_ROLES = ['水电工', '木工', '项目经理'];
+
+        const SOURCE_TEXT = {
+            qrcode: { hint: '📷 已通过扫描二维码进入小程序，自动跳转至项目详情页', modal: '📷 通过扫描二维码进入', expired: '该二维码有效期为 7 天，已超过有效期。<br>请联系邀请人重新发起邀请' },
+            wechat: { hint: '💬 已通过微信分享卡片进入小程序，登录 / 注册后加入项目', modal: '💬 通过微信分享卡片进入', expired: '该邀请卡片有效期为 7 天，已超过有效期。<br>请联系邀请人重新发起邀请' }
+        };
+
+        // 加入后默认权限与"邀请成员"页面规则保持一致：服务方=仅基础公开数据；业主方=全部权限
+        const IDENTITY_CONF = {
+            service: {
+                perm: '仅基础公开数据，无治理权限',
+                crossApp: false,
+                detailHref: 'project-list.html'
+            },
+            owner: {
+                perm: '全部权限',
+                crossApp: true,
+                detailHref: '../owner-miniapp/project-detail-ongoing-v2.html'
+            }
+        };
+
+        function inviteLogin(method) {
+            const name = (window.location.pathname || '').split('/').pop();
+            const target = name + (window.location.search || '');
+            try { window.localStorage.setItem('bzj_bend_login_scene', 'invite'); } catch (e) {}
+            try { window.localStorage.setItem('bzj_bend_login_return', target); } catch (e) {}
+            window.location.href = 'login.html?scene=invite' + (method === 'phone' ? '&auth=1' : '&method=wechat');
+        }
+
+        function renderDemo() {
+            const gate = document.getElementById('inviteLoginGate');
+            if (!LOGGED) {
+                if (gate) gate.classList.add('show');
+                document.getElementById('joinModal').classList.remove('show');
+                document.getElementById('expiredModal').classList.remove('show');
+                document.getElementById('pageContent').classList.add('dimmed');
+                return;
+            }
+            if (gate) gate.classList.remove('show');
+
+            const src = SOURCE_TEXT[demoSource];
+            const idt = IDENTITY_CONF[demoIdentity];
+
+            document.getElementById('landingHint').innerHTML = src.hint;
+            document.getElementById('joinSourceText').innerHTML = src.modal;
+            document.getElementById('expiredDesc').innerHTML = src.expired;
+
+            document.getElementById('joinPermText').textContent = idt.perm;
+            document.getElementById('crossAppTip').style.display = idt.crossApp ? 'block' : 'none';
+
+            // 邀请身份为"业主"时无服务角色选择场景，置灰角色控制项
+            document.getElementById('roleModeGroup').classList.toggle('disabled', demoIdentity === 'owner');
+
+            // 重置落地状态
+            document.getElementById('resultBlocked').style.display = 'none';
+            document.getElementById('roleSelectModal').classList.remove('show');
+            document.getElementById('pageContent').classList.add('dimmed');
+
+            if (demoState === 'expired') {
+                document.getElementById('joinModal').classList.remove('show');
+                document.getElementById('expiredModal').classList.add('show');
+            } else {
+                document.getElementById('expiredModal').classList.remove('show');
+                document.getElementById('joinModal').classList.add('show');
+            }
+        }
+
+        function setDemoSource(source) {
+            demoSource = source;
+            document.querySelectorAll('#sourceSeg .segment').forEach(s => {
+                s.classList.toggle('active', s.dataset.source === source);
+            });
+            renderDemo();
+        }
+
+        function setDemoIdentity(identity) {
+            demoIdentity = identity;
+            document.querySelectorAll('#identitySeg .segment').forEach(s => {
+                s.classList.toggle('active', s.dataset.identity === identity);
+            });
+            renderDemo();
+        }
+
+        function setDemoState(state) {
+            demoState = state;
+            document.querySelectorAll('#stateSeg .segment').forEach(s => {
+                s.classList.toggle('active', s.dataset.state === state);
+            });
+            const status = document.getElementById('stateStatus');
+            if (state === 'expired') {
+                status.textContent = '已失效：超过 7 天有效期，提示"邀请已失效"';
+                status.className = 'status-text expired';
+            } else {
+                status.textContent = '有效：弹出加入确认，确认后加入并获默认权限';
+                status.className = 'status-text valid';
+            }
+            renderDemo();
+        }
+
+        function setDemoRoleMode(mode) {
+            demoRoleMode = mode;
+            document.querySelectorAll('#roleModeSeg .segment').forEach(s => {
+                s.classList.toggle('active', s.dataset.mode === mode);
+            });
+            const status = document.getElementById('roleModeStatus');
+            if (mode === 'multi') {
+                status.textContent = '多角色：确认加入后先选择角色再跳转项目详情页';
+                status.className = 'status-text multi';
+            } else {
+                status.textContent = '单角色：确认加入后直接跳转项目详情页';
+                status.className = 'status-text single';
+            }
+            renderDemo();
+        }
+
+        // ===== 接收侧动作 =====
+        function acceptInvite() {
+            if (IS_GROUP) { acceptGroup(); return; }
+            document.getElementById('joinModal').classList.remove('show');
+            // 服务人员且已认证多角色：先选择加入角色，再跳转项目详情页
+            if (demoIdentity === 'service' && demoRoleMode === 'multi') {
+                openRoleSelectModal();
+                return;
+            }
+            joinAndGoDetail();
+        }
+
+        function joinAndGoDetail(role) {
+            const idt = IDENTITY_CONF[demoIdentity];
+            document.getElementById('pageContent').classList.remove('dimmed');
+            document.getElementById('resultBlocked').style.display = 'none';
+            showToast(role ? `已以「${role}」身份加入项目，正在进入...` : '已加入项目，正在进入...');
+            setTimeout(() => { location.href = idt.detailHref; }, 600);
+        }
+
+        function openRoleSelectModal() {
+            const list = document.getElementById('roleSelectList');
+            list.innerHTML = RECEIVER_ROLES.map(role =>
+                `<div class="role-select-item" onclick="selectJoinRole('${role}')">${role}</div>`
+            ).join('');
+            document.getElementById('roleSelectModal').classList.add('show');
+        }
+
+        function selectJoinRole(role) {
+            document.getElementById('roleSelectModal').classList.remove('show');
+            joinAndGoDetail(role);
+        }
+
+        function closeRoleSelectModal() {
+            // 取消选择角色时重新弹出加入确认，供再次操作
+            document.getElementById('roleSelectModal').classList.remove('show');
+            document.getElementById('joinModal').classList.add('show');
+        }
+
+        function rejectInvite() {
+            if (IS_GROUP) { rejectGroup(); return; }
+            document.getElementById('joinModal').classList.remove('show');
+            document.getElementById('pageContent').classList.remove('dimmed');
+            document.getElementById('blockedIcon').textContent = '🚫';
+            document.getElementById('blockedTitle').textContent = '未加入项目';
+            document.getElementById('blockedDesc').textContent = '您已拒绝本次邀请，如需加入请联系邀请人重新发起邀请';
+            document.getElementById('resultBlocked').style.display = 'block';
+            showToast('已拒绝');
+        }
+
+        // ===== 加入施工组：接受 / 拒绝落地（不影响原"加入项目"流程） =====
+        function readGroupDecision() {
+            if (!GROUP_LS_KEY) return null;
+            try { return localStorage.getItem(GROUP_LS_KEY); } catch (e) { return null; }
+        }
+        function persistGroup(decision) {
+            if (!GROUP_LS_KEY) return;
+            try { localStorage.setItem(GROUP_LS_KEY, decision); } catch (e) {}
+        }
+        function applyGroupMode() {
+            if (!IS_GROUP) return;
+            var titleEl = document.querySelector('.nav-bar .title');
+            if (titleEl) titleEl.textContent = '邀请加入' + GROUP_NAME;
+            var backEl = document.querySelector('.nav-bar .back');
+            if (backEl) backEl.setAttribute('onclick', "location.href='todo-list.html'");
+            var modalTitle = document.querySelector('#joinModal .modal-title');
+            if (modalTitle) modalTitle.textContent = '加入' + GROUP_NAME + '确认';
+            var info = document.querySelector('#joinModal .join-info');
+            if (info) info.innerHTML = '<div class="j-row"><span class="j-label">目标施工组</span><span class="j-value">' + GROUP_NAME + '</span></div><div class="j-row"><span class="j-label">邀请人</span><span class="j-value">张三（项目经理）</span></div>';
+            var perm = document.getElementById('joinPermText');
+            if (perm) perm.textContent = '作为施工人员加入，参与该组任务派发与进度协作';
+            var cross = document.getElementById('crossAppTip');
+            if (cross) cross.style.display = 'none';
+            var btn = document.querySelector('#resultBlocked .result-btn');
+            if (btn) { btn.textContent = '返回全部待办'; btn.setAttribute('onclick', "location.href='todo-list.html'"); }
+            var panel = document.getElementById('inviteDemoPanel');
+            if (panel) panel.style.display = 'none';
+        }
+        function showGroupResult(kind, title, desc) {
+            document.getElementById('joinModal').classList.remove('show');
+            var el = document.getElementById('resultBlocked');
+            el.className = 'result-panel ' + (kind === 'success' ? 'success' : 'blocked');
+            document.getElementById('blockedIcon').textContent = kind === 'success' ? '✅' : '🚫';
+            document.getElementById('blockedTitle').textContent = title;
+            document.getElementById('blockedDesc').textContent = desc;
+            var btn = el.querySelector('.result-btn');
+            if (btn) { btn.textContent = '返回全部待办'; btn.setAttribute('onclick', "location.href='todo-list.html'"); }
+            el.style.display = 'block';
+            document.getElementById('pageContent').classList.remove('dimmed');
+        }
+        function acceptGroup() {
+            persistGroup('accepted');
+            showGroupResult('success', '已加入' + GROUP_NAME, '您已正式加入「' + GROUP_NAME + '」，可参与该组的任务派发与进度协作。');
+        }
+        function rejectGroup() {
+            persistGroup('rejected');
+            showGroupResult('blocked', '已拒绝加入' + GROUP_NAME, '您已拒绝加入「' + GROUP_NAME + '」的邀请，邀请已作废。');
+        }
+
+        function closeExpired() {
+            document.getElementById('expiredModal').classList.remove('show');
+            document.getElementById('pageContent').classList.remove('dimmed');
+            document.getElementById('blockedIcon').textContent = '⏰';
+            document.getElementById('blockedTitle').textContent = '邀请已失效';
+            document.getElementById('blockedDesc').textContent = '该邀请有效期为 7 天，已超过有效期，请联系邀请人重新发起邀请';
+            document.getElementById('resultBlocked').style.display = 'block';
+            showToast('邀请已失效，正在返回首页...');
+            setTimeout(() => { location.href = 'home.html'; }, 600);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('appToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 2000);
+        }
+
+        // ===== 初始化：支持 URL 参数（source / state / identity / role） =====
+        (function init() {
+            // 加入施工组模式：进入该上下文；已决策则直接展示结果（不影响"加入项目"流程）
+            if (IS_GROUP) {
+                applyGroupMode();
+                var prev = readGroupDecision();
+                if (prev === 'accepted') {
+                    showGroupResult('success', '已加入' + GROUP_NAME, '您已正式加入「' + GROUP_NAME + '」，可参与该组的任务派发与进度协作。');
+                } else if (prev === 'rejected') {
+                    showGroupResult('blocked', '已拒绝加入' + GROUP_NAME, '您已拒绝加入「' + GROUP_NAME + '」的邀请，邀请已作废。');
+                } else {
+                    document.getElementById('joinModal').classList.add('show');
+                }
+                return;
+            }
+            const params = new URLSearchParams(location.search);
+            const s = params.get('source');
+            const st = params.get('state');
+            const id = params.get('identity');
+            const r = params.get('role');
+            if (s === 'wechat' || s === 'qrcode') demoSource = s;
+            if (st === 'expired' || st === 'valid') demoState = st;
+            if (id === 'owner' || id === 'service') demoIdentity = id;
+            if (r === 'single' || r === 'multi') demoRoleMode = r;
+
+            document.querySelectorAll('#sourceSeg .segment').forEach(x => x.classList.toggle('active', x.dataset.source === demoSource));
+            document.querySelectorAll('#identitySeg .segment').forEach(x => x.classList.toggle('active', x.dataset.identity === demoIdentity));
+            document.querySelectorAll('#stateSeg .segment').forEach(x => x.classList.toggle('active', x.dataset.state === demoState));
+            setDemoRoleMode(demoRoleMode);
+            setDemoState(demoState);
+        })();
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

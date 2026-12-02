@@ -1,0 +1,628 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 全部待办</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .page-content {
+            height: calc(100% - 44px - 44px);
+        }
+
+        .todo-filter-bar {
+            display: flex;
+            padding: 8px 12px;
+            gap: 6px;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .todo-filter-btn {
+            flex: 1;
+            padding: 6px 8px;
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .todo-filter-btn:hover {
+            background-color: #E6F7FF;
+        }
+
+        .todo-filter-btn.active {
+            background-color: var(--primary-color);
+            color: #FFFFFF;
+        }
+
+        .todo-filter-btn .badge {
+            background-color: rgba(255,255,255,0.3);
+            padding: 0 5px;
+            border-radius: 8px;
+            font-size: 10px;
+        }
+
+        .todo-filter-btn:not(.active) .badge {
+            background-color: var(--status-warning-bg);
+            color: var(--warning-color);
+        }
+
+        .todo-section {
+            background-color: var(--bg-primary);
+            margin-bottom: 8px;
+        }
+
+        .todo-list {
+            display: block;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .todo-item:hover {
+            background-color: #F5F5F5;
+        }
+
+        .todo-item .item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .todo-item .item-icon.contract {
+            background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+        }
+
+        .todo-item .item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-item .item-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .todo-item .task-tag {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .todo-item .task-tag.contract {
+            background-color: #E6F7FF;
+            color: #1890FF;
+        }
+
+        .todo-item .item-meta {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .todo-item .item-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .todo-item .item-status.pending {
+            background-color: var(--status-warning-bg);
+            color: var(--warning-color);
+        }
+
+        .todo-item .item-status.confirming {
+            background-color: var(--status-primary-bg);
+            color: var(--primary-color);
+        }
+
+        .todo-item .item-status.urgent {
+            background-color: #FFF1F0;
+            color: var(--error-color);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 16px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .empty-state .text {
+            font-size: 14px;
+        }
+
+        .todo-item.invalidated {
+            opacity: 0.7;
+            border-left: 3px solid var(--border-color);
+            cursor: default;
+        }
+
+        .todo-item.invalidated:hover {
+            background-color: transparent;
+        }
+
+        .todo-item.invalidated .item-icon {
+            background: #F0F0F0 !important;
+            color: #BFBFBF !important;
+        }
+
+        .todo-item.invalidated .task-tag {
+            background-color: #F0F0F0 !important;
+            color: #8C8C8C !important;
+        }
+
+        .todo-item.invalidated .item-title {
+            color: var(--text-secondary);
+        }
+
+        .todo-item.invalidated .item-status {
+            background-color: #F0F0F0 !important;
+            color: #8C8C8C !important;
+        }
+
+        /* 失效待办弹窗（在手机框内居中） */
+        .todo-modal-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .todo-modal {
+            width: 78%;
+            max-width: 280px;
+            background: #FFFFFF;
+            border-radius: 14px;
+            padding: 22px 18px 18px;
+            text-align: center;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+        }
+        .todo-modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 10px;
+        }
+        .todo-modal-desc {
+            font-size: 13px;
+            color: #595959;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+        .todo-modal-btn {
+            display: inline-block;
+            min-width: 96px;
+            padding: 8px 16px;
+            background: var(--primary-color, #1890FF);
+            color: #FFFFFF;
+            border-radius: 18px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="back" onclick="history.back()">← 返回</div>
+            <div class="title centered">全部待办</div>
+            
+            
+        
+            <div class="actions"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div></div>
+        </div>
+            
+
+        
+        <div class="page-content">
+            <div class="todo-filter-bar">
+                <div class="todo-filter-btn active" onclick="filterTodo('pending', this)">
+                    待处理 <span class="badge">12</span>
+                </div>
+                <div class="todo-filter-btn" onclick="filterTodo('completed', this)">
+                    已处理 <span class="badge">3</span>
+                </div>
+                <div class="todo-filter-btn" onclick="filterTodo('invalidated', this)">
+                    已失效 <span class="badge">3</span>
+                </div>
+            </div>
+
+            <div class="todo-section" id="todoSection">
+                <div class="todo-list" id="todoList">
+                    <div class="todo-item" data-status="confirming" onclick="location.href='task-detail.html?status=confirming'">
+                        <div class="item-icon contract">🔵</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                开槽布线确认
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">强电施工组 · 确认人：李监理</div>
+                        </div>
+                        <div class="item-status confirming">待确认</div>
+                    </div>
+                    <div class="todo-item" data-status="confirming" onclick="location.href='task-detail.html?status=confirming'">
+                        <div class="item-icon contract">🔵</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                墙面贴砖确认
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">泥瓦工作组 · 确认人：王监理</div>
+                        </div>
+                        <div class="item-status confirming">待确认</div>
+                    </div>
+                    <div class="todo-item" data-status="confirming" onclick="location.href='task-detail.html?status=confirming'">
+                        <div class="item-icon contract">🟡</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                瓷砖铺贴确认
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">泥瓦工作组 · 张三执行中</div>
+                        </div>
+                        <div class="item-status confirming">待确认</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=confirming_receiver'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #13C2C2 0%, #36CFC9 100%);">📄</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                泥瓦分包合同确认
+                                <span class="task-tag" style="background-color: #E6FFFB; color: #13C2C2;">合同</span>
+                            </div>
+                            <div class="item-meta">泥瓦工作组 · 待确认合同内容</div>
+                        </div>
+                        <div class="item-status" style="background-color: #E6FFFB; color: #13C2C2;">待确认</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=signing'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #722ED1 0%, #9254DE 100%);">📝</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                木工分包合同签约
+                                <span class="task-tag" style="background-color: #F9F0FF; color: #722ED1;">合同</span>
+                            </div>
+                            <div class="item-meta">木工工作组 · 待上传签约文件</div>
+                        </div>
+                        <div class="item-status" style="background-color: #F9F0FF; color: #722ED1;">待签约</div>
+                    </div>
+                    <div class="todo-item" data-status="completed" onclick="location.href='task-detail.html?status=completed'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);">✅</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                材料采购
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">执行人：张三 · 已执行</div>
+                        </div>
+                        <div class="item-status" style="background-color: var(--status-success-bg); color: var(--success-color);">已执行</div>
+                    </div>
+                    <div class="todo-item" data-status="completed" onclick="location.href='task-detail.html?status=completed'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);">✅</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                防水施工
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">执行人：王五 · 已执行</div>
+                        </div>
+                        <div class="item-status" style="background-color: var(--status-success-bg); color: var(--success-color);">已执行</div>
+                    </div>
+                    <div class="todo-item" data-status="completed" onclick="location.href='task-detail.html?status=completed'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);">✅</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                墙面基层处理
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">执行人：李四 · 已执行</div>
+                        </div>
+                        <div class="item-status" style="background-color: var(--status-success-bg); color: var(--success-color);">已执行</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=changing'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #FA8C16 0%, #FFA940 100%);">📝</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水电合同变更确认
+                                <span class="task-tag" style="background-color: #FFF7E6; color: #FA8C16;">变更</span>
+                            </div>
+                            <div class="item-meta">水电工作组 · 待确认变更内容</div>
+                        </div>
+                                <div class="item-status" style="background-color: #FFF7E6; color: #FA8C16;">待确认</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=change_signing_wait'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #FA8C16 0%, #FFA940 100%);">📝</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水电合同变更签约
+                                <span class="task-tag" style="background-color: #FFF7E6; color: #FA8C16;">变更</span>
+                            </div>
+                            <div class="item-meta">水电工作组 · 待上传变更签约附件</div>
+                        </div>
+                        <div class="item-status" style="background-color: #FFF7E6; color: #FA8C16;">待签约</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=change_platform_rejected'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #FA8C16 0%, #FFA940 100%);">🔁</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水电合同变更修改
+                                <span class="task-tag" style="background-color: #FFF7E6; color: #FA8C16;">变更</span>
+                            </div>
+                            <div class="item-meta">水电工作组 · 待重新发起变更</div>
+                        </div>
+                        <div class="item-status" style="background-color: #FFF7E6; color: #FA8C16;">待处理</div>
+                    </div>
+                    <div class="todo-item" data-status="pending" onclick="location.href='contract-detail.html?status=platform_rejected'">
+                        <div class="item-icon" style="background: linear-gradient(135deg, #13C2C2 0%, #36CFC9 100%);">🔁</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水电分包合同修改重提
+                                <span class="task-tag" style="background-color: #E6FFFB; color: #13C2C2;">审核</span>
+                            </div>
+                            <div class="item-meta">水电工作组 · 待修改重新提交</div>
+                        </div>
+                        <div class="item-status" style="background-color: #E6FFFB; color: #13C2C2;">待处理</div>
+                    </div>
+                    <div class="todo-item" data-status="confirming" onclick="location.href='task-detail.html?status=confirming'">
+                        <div class="item-icon contract">🔵</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水管打压测试确认
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">水电工作组 · 确认人：张监理</div>
+                        </div>
+                        <div class="item-status confirming">待确认</div>
+                    </div>
+                <div class="todo-item" data-status="confirming" onclick="location.href='task-detail.html?status=confirming'">
+                        <div class="item-icon contract">🟡</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                木门安装验收
+                                <span class="task-tag contract">任务</span>
+                            </div>
+                            <div class="item-meta">木工工作组 · 执行人：赵六</div>
+                        </div>
+                        <div class="item-status confirming">待确认</div>
+                    </div>
+                    <div class="todo-item invalidated" data-status="invalidated" onclick="onInvalidTodo('强电施工组 · 乙方已变更为孙工')">
+                        <div class="item-icon">乙</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                强电施工分包合同确认
+                                <span class="task-tag" style="background-color: #E6FFFB; color: #13C2C2;">合同</span>
+                            </div>
+                            <div class="item-meta">强电施工组 · 乙方已变更为孙工</div>
+                        </div>
+                        <div class="item-status">已失效</div>
+                    </div>
+                    <div class="todo-item invalidated" data-status="invalidated" onclick="onInvalidTodo('泥瓦组 · 确认人已变更为周监理')">
+                        <div class="item-icon">确</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                卫浴防水验收
+                                <span class="task-tag" style="background-color: #E6F7FF; color: #1890FF;">任务</span>
+                            </div>
+                            <div class="item-meta">泥瓦组 · 确认人已变更为周监理</div>
+                        </div>
+                        <div class="item-status">已失效</div>
+                    </div>
+                    <div class="todo-item invalidated" data-status="invalidated" onclick="onInvalidTodo('水电组 · 甲方已变更')">
+                        <div class="item-icon">合</div>
+                        <div class="item-content">
+                            <div class="item-title">
+                                水电分包合同确认
+                                <span class="task-tag" style="background-color: #E6FFFB; color: #13C2C2;">合同</span>
+                            </div>
+                            <div class="item-meta">水电组 · 甲方已变更</div>
+                        </div>
+                        <div class="item-status">已失效</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="icon">📋</div>
+                <div class="text">暂无符合条件的待办事项</div>
+            </div>
+        </div>
+
+    </div>
+    
+    <div class="page-nav">
+        <div class="page-nav-title">原型导航</div>
+        <a href="home.html" class="page-nav-item">首页</a>
+        <a href="project-list.html" class="page-nav-item">项目主页（进行中）</a>
+        <a href="task-list.html" class="page-nav-item">任务列表</a>
+        <a href="todo-list.html" class="page-nav-item active">全部待办</a>
+        <a href="contract-detail.html" class="page-nav-item">合同详情</a>
+        <a href="mine.html" class="page-nav-item">我的</a>
+    </div>
+
+    <script>
+        let currentTodoFilter = 'all';
+
+        function filterTodo(type, btn) {
+            currentTodoFilter = type;
+            
+            document.querySelectorAll('.todo-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const todoItems = document.querySelectorAll('#todoList .todo-item');
+            let visibleCount = 0;
+            
+            todoItems.forEach(item => {
+                const itemStatus = item.dataset.status;
+                
+                let visible = false;
+                
+                if (type === 'pending') {
+                    visible = (itemStatus === 'pending' || itemStatus === 'confirming');
+                } else if (type === 'completed') {
+                    visible = itemStatus === 'completed';
+                } else if (type === 'invalidated') {
+                    visible = itemStatus === 'invalidated';
+                }
+                
+                item.style.display = visible ? 'flex' : 'none';
+                if (visible) visibleCount++;
+            });
+            
+            const todoSection = document.getElementById('todoSection');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (visibleCount === 0) {
+                emptyState.style.display = 'flex';
+                todoSection.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                todoSection.style.display = 'block';
+            }
+        }
+
+        filterTodo('pending', document.querySelector('.todo-filter-btn.active'));
+        updateTodoBadges();
+
+        function updateTodoBadges() {
+            var items = document.querySelectorAll('#todoList .todo-item');
+            var pending = 0, completed = 0, invalidated = 0;
+            items.forEach(function(it) {
+                var st = it.dataset.status;
+                if (st === 'pending' || st === 'confirming') pending++;
+                else if (st === 'completed') completed++;
+                else if (st === 'invalidated') invalidated++;
+            });
+            var badges = document.querySelectorAll('.todo-filter-btn .badge');
+            if (badges.length >= 3) {
+                badges[0].textContent = pending;
+                badges[1].textContent = completed;
+                badges[2].textContent = invalidated;
+            }
+        }
+
+        function onInvalidTodo(reason) {
+            var frame = document.querySelector('.phone-frame');
+            if (!frame) return;
+            var mask = document.createElement('div');
+            mask.className = 'todo-modal-mask';
+            mask.innerHTML = '<div class="todo-modal"><div class="todo-modal-title">待办已失效</div><div class="todo-modal-desc">该待办已失效：' + reason + '，相关工作已由新指派方处理。</div><div class="todo-modal-btn">我知道了</div></div>';
+            mask.addEventListener('click', function (e) {
+                if (e.target === mask || e.target.classList.contains('todo-modal-btn')) {
+                    mask.remove();
+                }
+            });
+            frame.appendChild(mask);
+        }
+
+        function closeActionMenu() {
+            const actionMenu = document.getElementById('actionMenu');
+            if (actionMenu) {
+                actionMenu.classList.remove('show');
+            }
+        }
+        
+        
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

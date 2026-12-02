@@ -1,0 +1,52 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 9:41
+      - generic [ref=e5]: 📶 🔋
+    - generic [ref=e6]:
+      - generic [ref=e7] [cursor=pointer]: ← 返回
+      - generic [ref=e8]: 登录
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e10]:
+        - generic [ref=e11]: ⋯
+        - generic [ref=e13]: ○
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e17]: 🏠
+        - generic [ref=e18]: 家装服务平台
+      - generic [ref=e19]: 当前场景：开放浏览。可先了解平台，查看项目信息时再主动登录。
+      - generic [ref=e20]:
+        - generic [ref=e21] [cursor=pointer]: ✓
+        - generic [ref=e22]: 我已阅读并同意 《用户协议》 与 《隐私政策》
+      - generic [ref=e23]: 登录 / 注册
+      - button "📱 手机号一键登录 微信授权手机号，快速注册 / 登录 ›" [ref=e24] [cursor=pointer]:
+        - generic [ref=e25]: 📱
+        - generic [ref=e26]:
+          - generic [ref=e27]: 手机号一键登录
+          - generic [ref=e28]: 微信授权手机号，快速注册 / 登录
+        - generic [ref=e29]: ›
+      - button "💬 微信一键登录 无需手机号，使用微信身份快速进入 ›" [ref=e30] [cursor=pointer]:
+        - generic [ref=e31]: 💬
+        - generic [ref=e32]:
+          - generic [ref=e33]: 微信一键登录
+          - generic [ref=e34]: 无需手机号，使用微信身份快速进入
+        - generic [ref=e35]: ›
+      - button "暂不登录，先逛逛" [ref=e36] [cursor=pointer]
+      - generic [ref=e37]: 手机号仅用于账号注册与项目联系，不会公开展示
+  - generic [ref=e38]:
+    - generic [ref=e39]: 原型导航 ▼ ▼
+    - generic [ref=e40]:
+      - generic "收起 / 展开 原型导航" [ref=e41] [cursor=pointer]:
+        - text: 原型导航
+        - generic [ref=e42]: ▼
+      - link "登录（手机号主）" [ref=e43] [cursor=pointer]:
+        - /url: login.html
+      - link "手机号授权弹层（演示）" [ref=e44] [cursor=pointer]:
+        - /url: login.html?auth=1
+      - link "场景：开放范围" [ref=e45] [cursor=pointer]:
+        - /url: project-v2-access-open.html
+      - link "场景：特定范围" [ref=e46] [cursor=pointer]:
+        - /url: project-v2-access-specific.html
+      - link "登录后项目页" [ref=e47] [cursor=pointer]:
+        - /url: project-v2.html?logged=1
+      - link "首页" [ref=e48] [cursor=pointer]:
+        - /url: home.html

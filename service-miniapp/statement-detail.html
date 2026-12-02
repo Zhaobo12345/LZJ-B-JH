@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 对账单详情</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="css/statement-detail.css">
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="back" onclick="history.back()">← 返回</div>
+            <div class="title centered">对账单详情</div>
+            
+        
+            <div class="actions"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div></div>
+        </div>
+            
+
+
+        <div class="page-content" id="pageContent">
+            <div class="status-banner" id="statusBanner">
+                <div class="status-icon" id="statusIcon">⏳</div>
+                <div class="status-info">
+                    <div class="status-text" id="statusText">待确认</div>
+                    <div class="status-desc" id="statusDesc">请确认此对账单</div>
+                </div>
+            </div>
+
+            <div class="reject-reason-banner" id="rejectReasonBanner" style="display: none;">
+                <div class="banner-header">
+                    <span class="banner-icon">❌</span>
+                    <span class="banner-title">驳回原因</span>
+                </div>
+                <div class="banner-content" id="rejectReasonContent">数量算错了，现场测量只有20米，请核对后重新发起。</div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-header">
+                    <div class="type-tag" id="typeTag">辅料费</div>
+                    <div class="amount-section">
+                        <div class="amount" id="amountDisplay">¥ 4,500.00</div>
+                    </div>
+                </div>
+                <div class="detail-body">
+                    <div class="detail-row">
+                        <div class="detail-label">关联合同</div>
+                        <div class="detail-value contract-link" id="contractName">基础施工合同</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">账单类型</div>
+                        <div class="detail-value" id="billType">辅料费</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">提交人</div>
+                        <div class="detail-value" id="creatorName">张工长</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">提交时间</div>
+                        <div class="detail-value" id="createTime">2026-05-20 10:30</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">确认人</div>
+                        <div class="detail-value">
+                            <span class="confirmer-role-tag">业主</span>
+                            <span class="confirmer-name-text">李先生</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="card-title">用途描述</div>
+                <div class="desc-content" id="descContent">
+                    现场水电实际超出原合同预估米数，进行实际增项测量结算。具体包括：
+                    <br><br>
+                    1. 客厅新增插座点位3个
+                    <br>
+                    2. 厨房新增水电点位5个
+                    <br>
+                    3. 卫生间新增水电点位4个
+                    <br><br>
+                    以上增项均已现场测量确认。
+                </div>
+            </div>
+
+            <div class="detail-card" id="confirmInfoCard" style="display: none;">
+                <div class="card-title">确认信息</div>
+                <div class="confirm-info">
+                    <div class="confirm-avatar" id="confirmerAvatar">李</div>
+                    <div class="confirm-detail">
+                        <div class="confirm-name" id="confirmerName">我（业主）</div>
+                        <div class="confirm-time" id="confirmTime">已于 2026-05-19 14:30 确认</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card" id="voucherCard" style="display: none;">
+                <div class="card-title">支付凭证</div>
+                <div class="voucher-info">
+                    <div class="voucher-uploader">
+                        <span class="uploader-avatar" id="uploaderAvatar">张</span>
+                        <span class="uploader-text">服务方 <strong id="uploaderName">张工长</strong> 已于 <strong id="uploadTime">2026-05-18 16:30</strong> 上传</span>
+                    </div>
+                    <div class="voucher-grid" id="voucherGrid">
+                        <div class="voucher-img" onclick="previewImage(0)">
+                            <div class="img-placeholder">📷</div>
+                        </div>
+                        <div class="voucher-img" onclick="previewImage(1)">
+                            <div class="img-placeholder">📷</div>
+                        </div>
+                        <div class="voucher-img" onclick="previewImage(2)">
+                            <div class="img-placeholder">📷</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="operation-log-card">
+                <div class="card-title">操作记录</div>
+                <div class="log-list" id="logList">
+                    <div class="log-item">
+                        <div class="log-dot"></div>
+                        <div class="log-content">
+                            <div class="log-text">张工长 提交了对账单</div>
+                            <div class="log-time">2026-05-20 10:30</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="height: 100px;"></div>
+        </div>
+
+        <div class="action-footer" id="uploadFooter" style="display: none;">
+            <div class="btn-upload-voucher" onclick="showVoucherDrawer()">传支付凭证</div>
+        </div>
+
+        <div class="voucher-drawer-overlay" id="voucherDrawerOverlay" onclick="hideVoucherDrawer()"></div>
+        <div class="voucher-drawer" id="voucherDrawer">
+            <div class="drawer-header">
+                <div class="drawer-title">上传支付凭证</div>
+                <div class="drawer-close" onclick="hideVoucherDrawer()">×</div>
+            </div>
+            <div class="drawer-body">
+                <div class="voucher-upload-area">
+                    <div class="upload-grid" id="uploadGrid">
+                        <div class="upload-item add" onclick="addImage()">
+                            <div class="add-icon">+</div>
+                            <div class="add-text">添加图片</div>
+                        </div>
+                    </div>
+                    <div class="upload-hint">最多上传9张图片</div>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <div class="btn-cancel" onclick="hideVoucherDrawer()">取消</div>
+                <div class="btn-submit" onclick="submitVoucher()">提交凭证</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-modal" id="toastModal">
+        <div class="toast-content" id="toastContent">操作成功</div>
+    </div>
+
+    <div class="page-nav">
+        <div class="page-nav-title">原型导航</div>
+        <a href="home.html" class="page-nav-item">首页</a>
+        <a href="project-list.html" class="page-nav-item">项目主页（进行中）</a>
+        <a href="statement-list.html" class="page-nav-item">对账单列表</a>
+        <a href="statement-detail.html" class="page-nav-item active">对账单详情</a>
+        <a href="project-detail-initial-v2.html" class="page-nav-item">项目详情（初始-新版）</a>
+        <a href="project-detail-completed-v2.html" class="page-nav-item">项目详情（已完成-新版）</a>
+        <a href="project-info.html" class="page-nav-item">项目信息</a>
+        <a href="create-project.html" class="page-nav-item">创建项目</a>
+        <a href="task-list.html" class="page-nav-item">任务列表</a>
+        <a href="task-detail.html" class="page-nav-item">任务详情</a>
+        <a href="contract-list.html" class="page-nav-item">合同列表</a>
+        <a href="contract-detail.html" class="page-nav-item">合同详情</a>
+        <a href="mine.html" class="page-nav-item">我的</a>
+    </div>
+
+    <script src="js/page-nav.js"></script>
+    <script src="../shared/validation.js"></script>
+    <script src="js/statement-detail.js"></script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

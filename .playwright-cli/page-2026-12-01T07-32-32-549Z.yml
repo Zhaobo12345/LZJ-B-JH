@@ -1,0 +1,99 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 9:41
+      - generic [ref=e5]: 📶 🔋
+    - generic [ref=e6]:
+      - generic [ref=e7] [cursor=pointer]: ← 返回
+      - generic [ref=e8]: XX小区整体装修
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e10]:
+        - generic [ref=e11]: ⋯
+        - generic [ref=e13]: ○
+    - generic [ref=e14]:
+      - generic [ref=e15]: 📷 已通过扫描二维码进入小程序，自动跳转至项目详情页
+      - generic [ref=e16]:
+        - generic [ref=e17]: XX小区整体装修
+        - generic [ref=e18]: 项目编号：XM202603150001项目地址：XX市XX区XX小区 3 栋 1801
+      - generic [ref=e19]:
+        - generic [ref=e20]: 📋 项目信息
+        - generic [ref=e22]:
+          - generic [ref=e23]: 业主
+          - generic [ref=e24]: 李先生
+        - generic [ref=e25]:
+          - generic [ref=e26]: 项目状态
+          - generic [ref=e27]: 施工中
+        - generic [ref=e28]:
+          - generic [ref=e29]: 开工日期
+          - generic [ref=e30]: 2026-03-20
+        - generic [ref=e31]:
+          - generic [ref=e32]: 项目成员
+          - generic [ref=e33]: 12 人
+      - generic [ref=e34]:
+        - generic [ref=e35]: 🏗️ 项目架构
+        - generic [ref=e37]:
+          - generic [ref=e38]: 项目部
+          - generic [ref=e39]: 1 个
+        - generic [ref=e40]:
+          - generic [ref=e41]: 施工组
+          - generic [ref=e42]: 4 个
+        - generic [ref=e43]:
+          - generic [ref=e44]: 工作组
+          - generic [ref=e45]: 8 个
+    - generic [ref=e47]:
+      - generic [ref=e48]: 💬
+      - generic [ref=e49]: 你收到一个项目邀请
+      - generic [ref=e50]: XX小区整体装修张三（项目经理）邀请你加入项目部首次登录即自动注册，登录后自动加入项目
+      - generic [ref=e51]:
+        - button "📱 手机号一键登录 / 注册" [ref=e52] [cursor=pointer]
+        - button "💬 微信一键登录" [ref=e53] [cursor=pointer]
+      - generic [ref=e54]: 项目信息属于企业内部数据，需登录后查看
+  - generic [ref=e55]:
+    - generic [ref=e56] [cursor=pointer]: 原型导航
+    - link "首页" [ref=e57] [cursor=pointer]:
+      - /url: home.html
+    - link "项目主页（进行中）" [ref=e58] [cursor=pointer]:
+      - /url: project-list.html
+    - link "项目成员" [ref=e59] [cursor=pointer]:
+      - /url: member.html
+    - link "消息" [ref=e60] [cursor=pointer]:
+      - /url: message.html
+    - link "邀请加入项目" [ref=e61] [cursor=pointer]:
+      - /url: invite-join.html
+    - link "我的" [ref=e62] [cursor=pointer]:
+      - /url: mine.html
+  - generic [ref=e63]:
+    - generic [ref=e64]: 接收邀请演示控制
+    - generic [ref=e65]:
+      - generic [ref=e66]: 邀请来源
+      - generic [ref=e67]:
+        - generic [ref=e68] [cursor=pointer]: 二维码
+        - generic [ref=e69] [cursor=pointer]: 微信好友
+    - generic [ref=e70]:
+      - generic [ref=e71]: 邀请身份
+      - generic [ref=e72]:
+        - generic [ref=e73] [cursor=pointer]: 服务人员
+        - generic [ref=e74] [cursor=pointer]: 业主
+    - generic [ref=e75]:
+      - generic [ref=e76]: 当前接收人已认证角色
+      - generic [ref=e77]:
+        - generic [ref=e78] [cursor=pointer]: 单角色
+        - generic [ref=e79] [cursor=pointer]: 多角色
+      - generic [ref=e80]: 单角色：确认加入后直接跳转项目详情页
+    - generic [ref=e81]:
+      - generic [ref=e82]: 邀请状态
+      - generic [ref=e83]:
+        - generic [ref=e84] [cursor=pointer]: 有效
+        - generic [ref=e85] [cursor=pointer]: 已失效
+      - generic [ref=e86]: 有效：弹出加入确认，确认后加入并获默认权限
+    - generic [ref=e87]: 仅原型演示用：正式产品由二维码 / 分享卡片携带的邀请参数决定来源、身份与有效期；接收人已认证角色数由其平台认证记录决定。
+  - button "查看设计文档" [ref=e88] [cursor=pointer]:
+    - generic [ref=e89]: 📄
+    - generic [ref=e90]: 设计文档
+    - generic [ref=e91]: "2"
+  - dialog "设计文档" [ref=e92]:
+    - generic [ref=e93]:
+      - generic [ref=e94]:
+        - generic [ref=e95]: 设计文档
+        - generic [ref=e96]: —
+      - button "复制" [ref=e97] [cursor=pointer]
+      - button "关闭" [ref=e98] [cursor=pointer]: ×

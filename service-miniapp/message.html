@@ -1,0 +1,1509 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 消息</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .page-content {
+            height: calc(100% - 44px - 50px);
+            background-color: var(--bg-secondary);
+            overflow-y: auto;
+        }
+
+        .message-tabs {
+            display: flex;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .message-tab {
+            flex: 1;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .message-tab.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .message-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 2px;
+            background-color: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        .message-tab .badge {
+            position: absolute;
+            top: 8px;
+            right: calc(50% - 30px);
+            min-width: 16px;
+            height: 16px;
+            background-color: var(--error-color);
+            color: #FFFFFF;
+            font-size: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .message-list {
+            padding: 12px 16px;
+        }
+
+        .message-date-group {
+            margin-bottom: 16px;
+        }
+
+        .message-date-label {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .message-card {
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .message-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-card.unread {
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .message-sender {
+            flex: 1;
+        }
+
+        .message-sender .name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sender-role {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--primary-color);
+            background-color: var(--status-primary-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            line-height: 1.4;
+        }
+
+        .message-sender .time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        .message-type-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .message-type-icon.invite {
+            background-color: var(--status-primary-bg);
+        }
+
+        .message-type-icon.task {
+            background-color: var(--status-warning-bg);
+        }
+
+        .message-type-icon.system {
+            background-color: var(--status-success-bg);
+        }
+
+        .message-body {
+            padding: 12px;
+        }
+
+        .message-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .message-content {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .invite-detail {
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .invite-detail-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .invite-detail-item .label {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            width: 70px;
+            flex-shrink: 0;
+        }
+
+        .invite-detail-item .value {
+            font-size: 13px;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .invite-detail-item .value.highlight {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .message-action-btn {
+            flex: 1;
+            height: 36px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .message-action-btn.accept {
+            background-color: var(--primary-color);
+            color: #FFFFFF;
+        }
+
+        .message-action-btn.accept:hover {
+            background-color: var(--primary-light);
+        }
+
+        .message-action-btn.reject {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .message-action-btn.reject:hover {
+            background-color: var(--status-error-bg);
+            color: var(--error-color);
+            border-color: var(--error-color);
+        }
+
+        .message-action-btn.view {
+            background-color: var(--status-primary-bg);
+            color: var(--primary-color);
+        }
+
+        .message-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            gap: 6px;
+        }
+
+        .message-status .status-icon {
+            font-size: 16px;
+        }
+
+        .message-status .status-text {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .message-status.accepted .status-icon,
+        .message-status.accepted .status-text {
+            color: var(--success-color);
+        }
+
+        .message-status.rejected .status-icon,
+        .message-status.rejected .status-text {
+            color: var(--error-color);
+        }
+
+        .message-status.expired .status-icon,
+        .message-status.expired .status-text {
+            color: var(--text-tertiary);
+        }
+
+        .message-status.lost .status-icon,
+        .message-status.lost .status-text {
+            color: var(--warning-color, #fa8c16);
+        }
+
+        /* 方案B：撤回确认后，被邀请人的合同邀约卡整卡降级、去除操作按钮 */
+        .message-card.withdrawn {
+            opacity: 0.6;
+            filter: saturate(0.55);
+            background-color: var(--bg-secondary);
+        }
+
+        /* 抢单失败：整卡降级、去除操作按钮（与撤回态同级的失效视觉） */
+        .message-card.lost {
+            opacity: 0.6;
+            filter: saturate(0.55);
+            background-color: var(--bg-secondary);
+        }
+
+        .invite-withdrawn-note {
+            margin-top: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-tertiary);
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 6px;
+        }
+
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-state .empty-text {
+            font-size: 14px;
+        }
+
+        .app-modal {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-modal.show {
+            display: flex;
+        }
+
+        .app-modal .modal-box {
+            width: 85%;
+            max-width: 300px;
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .app-modal .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px 16px 12px;
+        }
+
+        .app-modal .modal-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 0 16px 20px;
+            line-height: 1.5;
+        }
+
+        .app-modal .modal-actions {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .app-modal .modal-btn {
+            flex: 1;
+            height: 48px;
+            border-radius: 0;
+            font-size: 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .app-modal .modal-btn:first-child {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .app-modal .modal-btn.cancel {
+            color: var(--text-secondary);
+        }
+
+        .app-modal .modal-btn.confirm {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .app-modal .modal-btn.danger {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+
+        .app-toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0,0,0,0.7);
+            color: #FFFFFF;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 300;
+            display: none;
+            text-align: center;
+            max-width: 200px;
+        }
+
+        .app-toast.show {
+            display: block;
+        }
+
+        .invite-project-card {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: var(--bg-primary);
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .invite-project-card .project-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .invite-project-card .project-info {
+            flex: 1;
+        }
+
+        .invite-project-card .project-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .invite-project-card .project-address {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+    
+        /* 角色选择弹窗 */
+        .role-select-list {
+            margin: 8px 0 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .role-select-item {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .role-select-item:hover,
+        .role-select-item:active {
+            border-color: var(--primary-color);
+            background-color: var(--bg-secondary);
+            color: var(--primary-color);
+        }
+
+        /* 接受邀请演示控制面板（参考创建项目演示控制形式） */
+        .demo-control-panel {
+            position: fixed;
+            top: 130px;
+            left: calc(50% + 198px + 16px);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            z-index: 9999;
+            min-width: 190px;
+        }
+        .demo-control-panel .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .demo-control-panel .control-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .demo-control-panel .segmented-control {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .demo-control-panel .segment {
+            flex: 1;
+            text-align: center;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .demo-control-panel .segment.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        .demo-control-panel .status-text {
+            font-size: 11px;
+            margin-top: 10px;
+            padding: 6px 8px;
+            border-radius: 4px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .demo-control-panel .status-text.single { background: #E6F7FF; color: #0050B3; }
+        .demo-control-panel .status-text.multi { background: #F9F0FF; color: #722ED1; }
+        /* 演示面板内的扩展导航项（扫码 / 卡片邀请接收侧演示页入口） */
+        .demo-control-panel .demo-extra-nav {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .demo-control-panel .extra-nav-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .demo-control-panel .extra-nav-item {
+            display: block;
+            padding: 7px 10px;
+            margin-bottom: 6px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .demo-control-panel .extra-nav-item:last-child { margin-bottom: 0; }
+        .demo-control-panel .extra-nav-item:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+    </style>
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="title">消息</div>
+            
+            
+        
+            <div class="actions"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div></div>
+        </div>
+            
+
+
+        <div class="message-tabs">
+            <div class="message-tab active" onclick="switchTab('invite')">
+                邀请
+                <span class="badge" id="inviteBadge">4</span>
+            </div>
+            <div class="message-tab" onclick="switchTab('contract')">
+                合同邀约
+                <span class="badge" id="contractBadge" style="display:none;">0</span>
+            </div>
+        </div>
+        
+        <div class="page-content">
+            <div class="message-list" id="messageList">
+            </div>
+        </div>
+        
+        <div class="tab-bar">
+            <div class="tab-item" onclick="location.href='home.html'">
+                <div class="icon">🏠</div>
+                <div class="label">首页</div>
+            </div>
+            <div class="tab-item" onclick="location.href='project-list.html'">
+                <div class="icon">📋</div>
+                <div class="label">项目</div>
+            </div>
+            <div class="tab-item" onclick="location.href='mine.html'">
+                <div class="icon">👤</div>
+                <div class="label">我的</div>
+            </div>
+        </div>
+
+        <div class="app-modal" id="confirmModal">
+            <div class="modal-box">
+                <div class="modal-title" id="confirmTitle">确认操作</div>
+                <div class="modal-content" id="confirmContent"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel" onclick="closeConfirmModal()">取消</button>
+                    <button class="modal-btn danger" id="confirmBtn" onclick="confirmAction()">确认</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-modal" id="alertModal">
+            <div class="modal-box">
+                <div class="modal-title" id="alertTitle">提示</div>
+                <div class="modal-content" id="alertContent"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn confirm" onclick="closeAlertModal()" style="flex: 1;">确定</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-modal" id="roleSelectModal">
+            <div class="modal-box">
+                <div class="modal-title">选择加入角色</div>
+                <div class="modal-content">您已认证多个角色，请选择加入该项目时使用的角色：</div>
+                <div class="role-select-list" id="roleSelectList"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel" onclick="closeRoleSelectModal()">取消</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="app-toast" id="appToast"></div>
+    </div>
+    
+    <div class="page-nav">
+        <div class="page-nav-title">原型导航</div>
+        <a href="home.html" class="page-nav-item">首页</a>
+        <a href="project-list.html" class="page-nav-item">项目主页（进行中）</a>
+        <a href="member.html" class="page-nav-item">项目成员</a>
+        <a href="message.html" class="page-nav-item active">消息</a>
+        <a href="task-list.html" class="page-nav-item">任务列表</a>
+        <a href="mine.html" class="page-nav-item">我的</a>
+    </div>
+    
+    <div class="demo-control-panel" id="acceptDemoPanel">
+        <div class="panel-title">接受邀请演示控制</div>
+        <div class="control-label">当前接收人已认证角色</div>
+        <div class="segmented-control" id="roleModeSeg">
+            <div class="segment" data-mode="single" onclick="setDemoRoleMode('single')">单角色</div>
+            <div class="segment active" data-mode="multi" onclick="setDemoRoleMode('multi')">多角色</div>
+        </div>
+        <div class="status-text multi" id="roleModeStatus">多角色：接收后先选择角色再进入项目</div>
+
+        <div class="demo-extra-nav">
+            <div class="extra-nav-title">扫码 / 卡片邀请演示</div>
+            <a class="extra-nav-item" href="invite-join.html?source=qrcode">二维码邀请加入项目</a>
+            <a class="extra-nav-item" href="invite-join.html?source=wechat">微信好友邀请加入项目</a>
+        </div>
+    </div>
+
+    <script src="contract-store.js"></script>
+    <script>
+        const messages = {
+            invite: [
+                {
+                    id: 'invite1',
+                    sender: '张三',
+                    senderAvatar: '张',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '张三邀请您加入"XX小区整体装修"项目',
+                    time: '10:30',
+                    date: '今天',
+                    unread: true,
+                    status: 'pending',
+                    project: {
+                        name: 'XX小区整体装修',
+                        address: '北京市朝阳区XX路XX号',
+                        icon: '🏢'
+                    },
+                    group: '水电工作组',
+                    inviter: '张三（项目经理）'
+                },
+                {
+                    id: 'invite2',
+                    sender: '李四',
+                    senderAvatar: '李',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '李四邀请您加入"YY花园别墅装修"项目',
+                    time: '昨天 16:45',
+                    date: '昨天',
+                    unread: true,
+                    status: 'pending',
+                    project: {
+                        name: 'YY花园别墅装修',
+                        address: '北京市朝阳区YY路YY号',
+                        icon: '🏠'
+                    },
+                    group: '木工工作组',
+                    inviter: '李四（施工主管）'
+                },
+                {
+                    id: 'invite3',
+                    sender: '王五',
+                    senderAvatar: '王',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '王五邀请您加入"ZZ公寓精装改造"项目',
+                    time: '昨天 09:20',
+                    date: '昨天',
+                    unread: true,
+                    status: 'pending',
+                    project: {
+                        name: 'ZZ公寓精装改造',
+                        address: '西安市雁塔区ZZ大道ZZ号',
+                        icon: '🏢'
+                    },
+                    group: '项目部',
+                    inviter: '王五（业主代表）'
+                },
+                {
+                    id: 'invite4',
+                    sender: '赵六',
+                    senderAvatar: '赵',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '赵六邀请您加入"AA商业空间装修"项目',
+                    time: '2024-01-15',
+                    date: '2024-01-15',
+                    unread: false,
+                    status: 'accepted',
+                    project: {
+                        name: 'AA商业空间装修',
+                        address: '南阳市宛城区AA路AA号',
+                        icon: '🏪'
+                    },
+                    group: '泥瓦工作组',
+                    inviter: '赵六（组长）'
+                },
+                {
+                    id: 'invite5',
+                    sender: '孙八',
+                    senderAvatar: '孙',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '孙八邀请您加入"BB办公室装修"项目',
+                    time: '2024-01-14',
+                    date: '2024-01-14',
+                    unread: false,
+                    status: 'rejected',
+                    project: {
+                        name: 'BB办公室装修',
+                        address: '西安市雁塔区BB路BB号',
+                        icon: '🏢'
+                    },
+                    group: '油漆工作组',
+                    inviter: '孙八（项目经理）'
+                },
+                {
+                    id: 'invite6',
+                    sender: '周十',
+                    senderAvatar: '周',
+                    type: 'invite',
+                    title: '邀请您加入项目',
+                    content: '周十邀请您加入"CC餐厅装修"项目',
+                    time: '2024-01-10',
+                    date: '2024-01-10',
+                    unread: false,
+                    status: 'expired',
+                    project: {
+                        name: 'CC餐厅装修',
+                        address: '北京市朝阳区CC路CC号',
+                        icon: '🍽️'
+                    },
+                    group: '水电工作组',
+                    inviter: '周十（组长）'
+                },
+                {
+                    id: 'invite7',
+                    sender: '陈庄',
+                    senderAvatar: '陈',
+                    type: 'invite',
+                    title: '邀请加入强电施工组',
+                    content: '陈庄邀请您加入"XX小区整体装修"项目的强电施工组',
+                    time: '09:50',
+                    date: '今天',
+                    unread: true,
+                    status: 'pending',
+                    project: {
+                        name: 'XX小区整体装修',
+                        address: '北京市朝阳区XX路XX号',
+                        icon: '🏢'
+                    },
+                    group: '强电施工组',
+                    inviter: '陈庄（工长）'
+                }
+            ]
+        };
+
+        let currentTab = 'invite';
+        let currentActionMessageId = '';
+        let currentActionType = '';
+
+        const currentUser = { name: '当前用户', verifiedRoles: ['水电工', '木工', '项目经理'] };
+
+        // 接受邀请演示控制：切换当前接收人已认证角色数（单角色 / 多角色）
+        function setDemoRoleMode(mode) {
+            if (mode === 'single') {
+                currentUser.verifiedRoles = ['水电工'];
+            } else {
+                currentUser.verifiedRoles = ['水电工', '木工', '项目经理'];
+            }
+            document.querySelectorAll('#roleModeSeg .segment').forEach(s => {
+                s.classList.toggle('active', s.dataset.mode === mode);
+            });
+            const status = document.getElementById('roleModeStatus');
+            if (mode === 'single') {
+                status.textContent = '单角色：接收后直接进入项目详情';
+                status.className = 'status-text single';
+            } else {
+                status.textContent = '多角色：接收后先选择角色再进入项目';
+                status.className = 'status-text multi';
+            }
+        }
+
+        function renderMessages(tab) {
+            const messageList = document.getElementById('messageList');
+            let tabMessages;
+            if (tab === 'contract') {
+                tabMessages = getContractInviteMessages();
+            } else {
+                tabMessages = messages[tab];
+            }
+
+            if (!tabMessages || tabMessages.length === 0) {
+                messageList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div class="empty-text">暂无消息</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const groupedMessages = {};
+            tabMessages.forEach(msg => {
+                if (!groupedMessages[msg.date]) {
+                    groupedMessages[msg.date] = [];
+                }
+                groupedMessages[msg.date].push(msg);
+            });
+
+            let html = '';
+            Object.keys(groupedMessages).forEach(date => {
+                html += `<div class="message-date-group">`;
+                html += `<div class="message-date-label">${date}</div>`;
+                
+                groupedMessages[date].forEach(msg => {
+                    html += (tab === 'contract') ? renderContractCard(msg) : renderMessageCard(msg);
+                });
+                
+                html += `</div>`;
+            });
+
+            messageList.innerHTML = html;
+        }
+
+        // ============== 合同邀约消息（来自 ContractStore） ==============
+        function getContractInviteMessages() {
+            if (typeof ContractStore === 'undefined' || !ContractStore.getMessages) return [];
+            var msgs = ContractStore.getMessages().filter(function (m) {
+                return m.type === 'contract_invite';
+            });
+            // 运行时数据迁移：修正旧 localStorage 中残留的「陈业主」为「陈庄」（工长）
+            var dirty = false;
+            msgs.forEach(function (m) {
+                if (m.fromUserName === '陈业主') {
+                    m.fromUserName = '陈庄';
+                    m.fromUserRole = m.fromUserRole || '工长';
+                    ContractStore.updateMessage(m.id, { fromUserName: '陈庄', fromUserRole: m.fromUserRole });
+                    dirty = true;
+                }
+            });
+            if (dirty) {
+                console.log('[合同邀约] 已自动修正旧数据：邀请人「陈业主」→「陈庄（工长）」');
+            }
+            return msgs;
+        }
+
+        function findContractMessage(msgId) {
+            if (typeof ContractStore === 'undefined') return null;
+            return ContractStore.getMessages().filter(function (m) { return m.id === msgId; })[0] || null;
+        }
+
+        function renderContractCard(msg) {
+            let statusHtml = '';
+            let actionsHtml = '';
+            let withdrawnNoteHtml = '';
+            const isWithdrawn = (msg.status === 'withdrawn');
+            const isRejected = (msg.status === 'rejected');
+            const isLost = (msg.status === 'lost');
+            const cardClass = 'message-card' + (msg.unread && !isWithdrawn && !isRejected && !isLost ? ' unread' : '') + (isWithdrawn ? ' withdrawn' : '') + (isLost ? ' lost' : '');
+
+            if (msg.status === 'pending') {
+                actionsHtml = `
+                    <div class="message-actions">
+                        <button class="message-action-btn accept" onclick="openContractInvite('${msg.contractId}','${msg.toUserId}')">查看邀约</button>
+                    </div>
+                `;
+            } else {
+                if (msg.status === 'accepted') {
+                    statusHtml = `
+                        <div class="message-status accepted">
+                            <span class="status-icon">✓</span>
+                            <span class="status-text">已确认</span>
+                        </div>
+                    `;
+                } else if (msg.status === 'rejected') {
+                    statusHtml = `
+                        <div class="message-status rejected">
+                            <span class="status-icon">✕</span>
+                            <span class="status-text">已拒绝</span>
+                        </div>
+                    `;
+                } else if (isWithdrawn) {
+                    statusHtml = `
+                        <div class="message-status expired">
+                            <span class="status-icon">↩</span>
+                            <span class="status-text">已撤回</span>
+                        </div>
+                    `;
+                    // 方案B：撤回后不显示任何操作按钮，整卡视觉降级
+                    withdrawnNoteHtml = `
+                        <div class="invite-withdrawn-note">该邀约已被发起方撤回，无需处理。</div>
+                    `;
+                } else if (isLost) {
+                    statusHtml = `
+                        <div class="message-status lost">
+                            <span class="status-icon">⚡</span>
+                            <span class="status-text">抢单失败</span>
+                        </div>
+                    `;
+                    // 抢单失败：不显示操作按钮，整卡视觉降级
+                    withdrawnNoteHtml = `
+                        <div class="invite-withdrawn-note">该合同已被其他人员确认，您未获得本次合作。</div>
+                    `;
+                }
+                if (!isWithdrawn && !isRejected && !isLost) {
+                    actionsHtml = `
+                        <div class="message-actions">
+                            <button class="message-action-btn view" onclick="openContractInvite('${msg.contractId}','${msg.toUserId}')">查看邀约</button>
+                        </div>
+                    `;
+                }
+            }
+
+            const detailHtml = `
+                <div class="invite-detail">
+                    <div class="invite-detail-item">
+                        <span class="label">合同类型</span>
+                        <span class="value highlight">${msg.contractType || ''}</span>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="${cardClass}" id="msg-${msg.id}">
+                    <div class="message-header">
+                        <div class="message-avatar">${(msg.fromUserName || '陈庄')[0]}</div>
+                        <div class="message-sender">
+                            <div class="name">${msg.fromUserName || '陈庄'}<span class="sender-role">${msg.fromUserRole || '工长'}</span></div>
+                            <div class="time">${msg.time || ''}</div>
+                        </div>
+                        <div class="message-type-icon invite">📄</div>
+                    </div>
+                    <div class="message-body">
+                        <div class="message-title">合同邀约</div>
+                        <div class="message-content">${msg.fromUserName || '陈庄'} 邀请您确认加入工人合同「${msg.contractName || ''}」</div>
+                        ${detailHtml}
+                        ${withdrawnNoteHtml}
+                    </div>
+                    ${statusHtml}
+                    ${actionsHtml}
+                </div>
+            `;
+        }
+
+        function openContractInvite(contractId, userId) {
+            location.href = 'worker-contract-detail.html?id=' + encodeURIComponent(contractId) + '&viewer=receiver&asUserId=' + encodeURIComponent(userId);
+        }
+
+        function renderMessageCard(msg) {
+            let statusHtml = '';
+            let actionsHtml = '';
+
+            if (msg.type === 'invite') {
+                if (msg.status === 'pending') {
+                    actionsHtml = `
+                        <div class="message-actions">
+                            <button class="message-action-btn reject" onclick="handleReject('${msg.id}')">拒绝</button>
+                            <button class="message-action-btn accept" onclick="handleAccept('${msg.id}')">接受邀请</button>
+                        </div>
+                    `;
+                } else if (msg.status === 'accepted') {
+                    statusHtml = `
+                        <div class="message-status accepted">
+                            <span class="status-icon">✓</span>
+                            <span class="status-text">已接受</span>
+                        </div>
+                    `;
+                } else if (msg.status === 'rejected') {
+                    statusHtml = `
+                        <div class="message-status rejected">
+                            <span class="status-icon">✕</span>
+                            <span class="status-text">已拒绝</span>
+                        </div>
+                    `;
+                } else if (msg.status === 'expired') {
+                    statusHtml = `
+                        <div class="message-status expired">
+                            <span class="status-icon">⏰</span>
+                            <span class="status-text">已过期</span>
+                        </div>
+                    `;
+                }
+            }
+
+            let detailHtml = '';
+            if (msg.type === 'invite' && msg.project) {
+                const projectClickable = msg.status === 'accepted' ? `onclick="goToProject('${msg.project.name}')"` : '';
+                const clickableStyle = msg.status === 'accepted' ? 'cursor: pointer; transition: all 0.2s;' : '';
+                detailHtml = `
+                    <div class="invite-detail">
+                        <div class="invite-project-card" ${projectClickable} style="${clickableStyle}">
+                            <div class="project-icon">${msg.project.icon}</div>
+                            <div class="project-info">
+                                <div class="project-name">${msg.project.name}</div>
+                                <div class="project-address">${msg.project.address}</div>
+                            </div>
+                            ${msg.status === 'accepted' ? '<div style="color: var(--primary-color); font-size: 12px;">进入 ›</div>' : ''}
+                        </div>
+                        <div class="invite-detail-item">
+                            <span class="label">邀请加入</span>
+                            <span class="value highlight">${msg.group}</span>
+                        </div>
+                        <div class="invite-detail-item">
+                            <span class="label">邀请人</span>
+                            <span class="value">${msg.inviter}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="message-card ${msg.unread ? 'unread' : ''}" id="msg-${msg.id}">
+                    <div class="message-header">
+                        <div class="message-avatar">${msg.senderAvatar}</div>
+                        <div class="message-sender">
+                            <div class="name">${msg.sender}</div>
+                            <div class="time">${msg.time}</div>
+                        </div>
+                        <div class="message-type-icon ${msg.type}">
+                            ${msg.type === 'invite' ? '✉️' : '📢'}
+                        </div>
+                    </div>
+                    <div class="message-body">
+                        <div class="message-title">${msg.title}</div>
+                        <div class="message-content">${msg.content}</div>
+                        ${detailHtml}
+                    </div>
+                    ${statusHtml}
+                    ${actionsHtml}
+                </div>
+            `;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.message-tab').forEach(function(t) {
+                t.classList.remove('active');
+            });
+            // 兼容点击事件和程序化调用
+            var tabEl;
+            if (event && event.currentTarget) {
+                tabEl = event.currentTarget;
+            } else {
+                var tabs = document.querySelectorAll('.message-tab');
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].getAttribute('onclick').indexOf(tab) !== -1) {
+                        tabEl = tabs[i];
+                        break;
+                    }
+                }
+            }
+            if (tabEl) tabEl.classList.add('active');
+            
+            renderMessages(tab);
+            updateDemoPanel();
+        }
+
+        // 「接收邀请演示控制」仅对应「邀请」tab，切换其他 tab 时不展示
+        function updateDemoPanel() {
+            var p = document.getElementById('acceptDemoPanel');
+            if (!p) return;
+            p.style.display = (currentTab === 'invite') ? 'block' : 'none';
+        }
+
+        function handleAccept(messageId) {
+            currentActionMessageId = messageId;
+            currentActionType = 'accept';
+            
+            const msg = messages.invite.find(m => m.id === messageId);
+            if (msg) {
+                document.getElementById('confirmTitle').textContent = '确认接受邀请';
+                document.getElementById('confirmContent').textContent = `确定要接受加入"${msg.project.name}"项目的邀请吗？`;
+                document.getElementById('confirmBtn').textContent = '确认接受';
+                document.getElementById('confirmBtn').className = 'modal-btn confirm';
+                document.getElementById('confirmModal').classList.add('show');
+            }
+        }
+
+        function handleReject(messageId) {
+            currentActionMessageId = messageId;
+            currentActionType = 'reject';
+            
+            const msg = messages.invite.find(m => m.id === messageId);
+            if (msg) {
+                document.getElementById('confirmTitle').textContent = '确认拒绝邀请';
+                document.getElementById('confirmContent').textContent = `确定要拒绝加入"${msg.project.name}"项目的邀请吗？`;
+                document.getElementById('confirmBtn').textContent = '确认拒绝';
+                document.getElementById('confirmBtn').className = 'modal-btn danger';
+                document.getElementById('confirmModal').classList.add('show');
+            }
+        }
+
+        function confirmAction() {
+            closeConfirmModal();
+            
+            const msg = messages.invite.find(m => m.id === currentActionMessageId);
+            if (msg) {
+                msg.status = currentActionType === 'accept' ? 'accepted' : 'rejected';
+                msg.unread = false;
+                
+                if (currentActionType === 'accept') {
+                    updateBadge();
+                    renderMessages(currentTab);
+                    if (currentUser.verifiedRoles && currentUser.verifiedRoles.length > 1) {
+                        openRoleSelectModal(msg);
+                    } else {
+                        showToast(`已加入"${msg.project.name}"项目，正在进入...`);
+                        setTimeout(() => { goToProject(msg.project.name); }, 600);
+                    }
+                } else {
+                    showToast('已拒绝邀请');
+                    updateBadge();
+                    renderMessages(currentTab);
+                }
+            }
+        }
+
+        function openRoleSelectModal(msg) {
+            const list = document.getElementById('roleSelectList');
+            list.innerHTML = currentUser.verifiedRoles.map(role =>
+                `<div class="role-select-item" onclick="selectJoinRole('${msg.id}','${role}')">${role}</div>`
+            ).join('');
+            document.getElementById('roleSelectModal').classList.add('show');
+        }
+
+        function selectJoinRole(messageId, role) {
+            closeRoleSelectModal();
+            const msg = messages.invite.find(m => m.id === messageId);
+            const projectName = msg ? msg.project.name : '项目';
+            showToast(`已以「${role}」身份加入，正在进入...`);
+            setTimeout(() => { goToProject(projectName); }, 600);
+        }
+
+        function closeRoleSelectModal() {
+            document.getElementById('roleSelectModal').classList.remove('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        function showAlert(title, content) {
+            document.getElementById('alertTitle').textContent = title;
+            document.getElementById('alertContent').textContent = content;
+            document.getElementById('alertModal').classList.add('show');
+        }
+
+        function closeAlertModal() {
+            document.getElementById('alertModal').classList.remove('show');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('appToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function markAllRead() {
+            Object.keys(messages).forEach(type => {
+                messages[type].forEach(msg => {
+                    msg.unread = false;
+                });
+            });
+            // 合同邀约消息（持久化在 ContractStore）
+            if (typeof ContractStore !== 'undefined' && ContractStore.getMessages) {
+                ContractStore.getMessages().forEach(function (m) {
+                    if (m.type === 'contract_invite' && m.unread) {
+                        ContractStore.updateMessage(m.id, { unread: false });
+                    }
+                });
+            }
+            updateBadge();
+            updateContractBadge();
+            renderMessages(currentTab);
+            showToast('已全部标记为已读');
+        }
+
+        function updateContractBadge() {
+            const badge = document.getElementById('contractBadge');
+            if (!badge) return;
+            const count = getContractInviteMessages().filter(function (m) {
+                return m.unread && m.status === 'pending';
+            }).length;
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function updateBadge() {
+            const unreadCount = messages.invite.filter(m => m.unread).length;
+            const badge = document.getElementById('inviteBadge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function showProfile() {
+            showToast('个人中心开发中');
+        }
+
+        function goToProject(projectName) {
+            showToast(`正在跳转到"${projectName}"项目详情...`);
+            setTimeout(() => {
+                location.href = 'project-list.html';
+            }, 500);
+        }
+
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeConfirmModal();
+            }
+        });
+
+        document.getElementById('alertModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAlertModal();
+            }
+        });
+
+        // 合同邀约示例数据：一次性重置为 6 条，覆盖 查看邀约 / 已撤回 / 已拒绝 / 抢单失败 / 已确认 五类效果
+        function ensureContractInviteDemo() {
+            if (typeof ContractStore === 'undefined' || !ContractStore.getMessages) return;
+            var KEY = 'lzj_msg_invite_demo_v3';
+            if (localStorage.getItem(KEY)) return;
+
+            var ROLE_BY_TYPE = {
+                demolition: '拆除工', shuidian: '水电工', muzuo: '木作工',
+                niwa: '泥瓦工', youqi: '油漆工', xiaolingong: '小零工'
+            };
+            var CAND_NAME = {
+                'm-demolition': '钱拆除', 'm-demolition-2': '冯拆建', 'm-demolition-3': '蒋拆平',
+                'm-shuidian': '张水电', 'm-shuidian-2': '韩水通', 'm-shuidian-3': '杨水明',
+                'm-muzuo': '李木作', 'm-muzuo-2': '赵木森', 'm-muzuo-3': '秦木林',
+                'm-niwa': '周泥瓦', 'm-niwa-2': '许泥固', 'm-niwa-3': '何泥稳',
+                'm-youqi': '吴油漆', 'm-youqi-2': '吕油彩', 'm-youqi-3': '施油光',
+                'm-xiaolingong': '郑零工', 'm-xiaolingong-2': '张零杂', 'm-xiaolingong-3': '孔零活'
+            };
+            var DEMO_CONTRACTS = [
+                { id: 'demo-demolition-example', type: 'demolition', typeName: '拆除班组服务合同', name: '客厅原墙拆除工程合同', amount: 4800, invited: ['m-demolition', 'm-demolition-2', 'm-demolition-3'] },
+                { id: 'demo-shuidian-example', type: 'shuidian', typeName: '水电班组服务合同', name: '全屋水电改造合同', amount: 12600, invited: ['m-shuidian', 'm-shuidian-2', 'm-shuidian-3'] },
+                { id: 'demo-muzuo-example', type: 'muzuo', typeName: '木作班组服务合同', name: '定制柜体木作合同', amount: 9800, invited: ['m-muzuo', 'm-muzuo-2', 'm-muzuo-3'] },
+                { id: 'demo-niwa-example', type: 'niwa', typeName: '泥瓦工班组服务合同', name: '厨卫贴砖泥瓦合同', amount: 7600, invited: ['m-niwa', 'm-niwa-2', 'm-niwa-3'] },
+                { id: 'demo-youqi-example', type: 'youqi', typeName: '油漆工班组服务合同', name: '墙面乳胶漆油漆合同', amount: 6400, invited: ['m-youqi', 'm-youqi-2', 'm-youqi-3'] },
+                { id: 'demo-xiaolingong-example', type: 'xiaolingong', typeName: '小零工服务合同', name: '后期安装小零工合同', amount: 2200, invited: ['m-xiaolingong', 'm-xiaolingong-2', 'm-xiaolingong-3'] }
+            ];
+
+            // 每条示例消息期望对应的「合同底层状态」与「被邀请人各自状态」，
+            // 保证点开「查看邀约」后 worker-contract-detail 计算的视角与消息卡片一致。
+            // - accepted : 该用户已确认 → 合同已确认
+            // - lost     : 他人已确认、该用户落败 → 合同已确认（确认人非本用户）
+            // - rejected : 该用户已拒绝 → 合同确认中（该人 rejected）
+            // - withdrawn: 发起方撤回 → 回到拟定中（合同草稿）
+            // - pending  : 该用户待响应 → 合同确认中（该人 pending）
+            var DEMO_STATES = {
+                'demo-xiaolingong-example': { contractStatus: 'worker_confirmed', confirmedUser: 'm-xiaolingong' },
+                'demo-youqi-example':       { contractStatus: 'worker_confirmed', confirmedUser: 'm-youqi-2' },
+                'demo-niwa-example':        { contractStatus: 'worker_inviting', rejectedUser: 'm-niwa' },
+                'demo-demolition-example':  { contractStatus: 'worker_draft' },
+                'demo-muzuo-example':       { contractStatus: 'worker_inviting' },
+                'demo-shuidian-example':    { contractStatus: 'worker_inviting' }
+            };
+
+            // 1) 确保 backing 示例合同存在，并强制对齐其状态 / 邀请人状态（与消息卡片一致）
+            DEMO_CONTRACTS.forEach(function (d) {
+                if (!ContractStore.getContract(d.id)) {
+                    var invited = d.invited.map(function (uid) {
+                        return { userId: uid, name: CAND_NAME[uid] || uid, role: ROLE_BY_TYPE[d.type] };
+                    });
+                    ContractStore.createContract({
+                        id: d.id, name: d.name, type: d.type, typeName: d.typeName, flowId: 'sg', flowName: '基础施工服务',
+                        partyA: 'm-owner', partyAName: '陈庄', inviterName: '陈庄', inviterRole: '工长',
+                        amount: d.amount, invited: invited
+                    });
+                }
+                var c = ContractStore.getContract(d.id);
+                var st = DEMO_STATES[d.id] || { contractStatus: 'worker_inviting' };
+                c.status = st.contractStatus;
+                c.invitations = (c.invitations || []).map(function (inv) {
+                    var ni = {};
+                    for (var k in inv) { if (inv.hasOwnProperty(k)) ni[k] = inv[k]; }
+                    if (st.confirmedUser) {
+                        ni.status = (inv.userId === st.confirmedUser) ? 'confirmed' : 'lost';
+                    } else if (st.rejectedUser) {
+                        ni.status = (inv.userId === st.rejectedUser) ? 'rejected' : 'pending';
+                    } else {
+                        ni.status = 'pending';
+                    }
+                    return ni;
+                });
+                if (st.confirmedUser) {
+                    var conf = (c.invitations || []).filter(function (i) { return i.userId === st.confirmedUser; })[0];
+                    c.partyB = st.confirmedUser;
+                    c.partyBName = conf ? conf.name : '';
+                } else {
+                    c.partyB = '';
+                    c.partyBName = '';
+                }
+                ContractStore.saveContract(c);
+            });
+
+            // 2) 清空现有合同邀约消息（去除历史测试产生的多余数据）
+            (ContractStore.getMessages() || []).forEach(function (m) {
+                if (m.type === 'contract_invite') ContractStore.deleteMessage(m.id);
+            });
+
+            // 3) 写入 6 条示例（addMessage 前置，故逆序写入：accepted 先 → pending 最后置顶）
+            var seeds = [
+                { id: 'demo-msg-accepted', contractId: 'demo-xiaolingong-example', toUserId: 'm-xiaolingong', status: 'accepted', unread: false },
+                { id: 'demo-msg-lost', contractId: 'demo-youqi-example', toUserId: 'm-youqi', status: 'lost', unread: false },
+                { id: 'demo-msg-rejected', contractId: 'demo-niwa-example', toUserId: 'm-niwa', status: 'rejected', unread: false },
+                { id: 'demo-msg-withdrawn', contractId: 'demo-demolition-example', toUserId: 'm-demolition', status: 'withdrawn', unread: false },
+                { id: 'demo-msg-pending-2', contractId: 'demo-muzuo-example', toUserId: 'm-muzuo-2', status: 'pending', unread: true },
+                { id: 'demo-msg-pending-1', contractId: 'demo-shuidian-example', toUserId: 'm-shuidian', status: 'pending', unread: true }
+            ];
+            seeds.forEach(function (s) {
+                var d = DEMO_CONTRACTS.filter(function (x) { return x.id === s.contractId; })[0];
+                ContractStore.addMessage({
+                    id: s.id, type: 'contract_invite', contractId: s.contractId, toUserId: s.toUserId,
+                    toUserName: CAND_NAME[s.toUserId] || s.toUserId, fromUserName: '陈庄', fromUserRole: '工长',
+                    contractName: d.name, contractType: d.typeName,
+                    status: s.status, time: '09:30', date: '今天', unread: s.unread
+                });
+            });
+
+            localStorage.setItem(KEY, '1');
+        }
+        ensureContractInviteDemo();
+
+        // 外部跳转指定Tab（如 ?tab=contract）
+        var _urlTab = '';
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            _urlTab = params.get('tab') || '';
+            if (_urlTab) {
+                switchTab(_urlTab);
+                setTimeout(function() { switchTab(_urlTab); }, 300);
+            }
+        })();
+        
+        if (!_urlTab) {
+            renderMessages('invite');
+        }
+        if (!_urlTab) {
+            renderMessages('invite');
+        }
+        updateContractBadge();
+        updateDemoPanel();
+        updateBadge();
+        
+        
+        
+        function closeActionMenu() {
+            const actionMenu = document.getElementById('actionMenu');
+            if (actionMenu) {
+                actionMenu.classList.remove('show');
+            }
+        }
+        
+        
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+</body>
+</html>

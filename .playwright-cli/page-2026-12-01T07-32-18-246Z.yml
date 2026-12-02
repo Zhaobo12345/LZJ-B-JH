@@ -1,0 +1,102 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic "收起 / 展开 原型导航" [ref=f1e3] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=f1e4]: ▼
+    - link "开放范围（未登录）" [ref=f1e5] [cursor=pointer]:
+      - /url: project-v2-access-open.html
+    - link "特定范围（未登录）" [ref=f1e6] [cursor=pointer]:
+      - /url: project-v2-access-specific.html
+    - link "项目主页（登录后效果）" [ref=f1e7] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "登录页" [ref=f1e8] [cursor=pointer]:
+      - /url: login.html
+  - generic [ref=f1e9]:
+    - generic [ref=f1e10]: 9:41
+    - generic [ref=f1e20]:
+      - generic [ref=f1e21] [cursor=pointer]: ℹ 关于平台
+      - generic [ref=f1e22]: 项目及详情
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=f1e24]:
+        - generic [ref=f1e25]: ⋯
+        - generic [ref=f1e27]: ○
+    - generic [ref=f1e29]:
+      - generic [ref=f1e30]:
+        - generic [ref=f1e31]: 🔒
+        - generic [ref=f1e32]: 服务方工作台
+        - generic [ref=f1e33]: 仅限平台已入驻服务方使用
+      - generic [ref=f1e34]:
+        - generic [ref=f1e35]: 使用范围说明
+        - generic [ref=f1e36]: 本小程序面向平台已入驻服务方，项目信息属于企业内部数据，需完成身份校验后方可查看。
+        - generic [ref=f1e37]:
+          - generic [ref=f1e38]:
+            - generic [ref=f1e39]: "1"
+            - generic [ref=f1e40]: 首次使用需通过微信身份校验，无需手机号
+          - generic [ref=f1e41]:
+            - generic [ref=f1e42]: "2"
+            - generic [ref=f1e43]: 登录后仅可查看本人参与的项目与合同
+          - generic [ref=f1e44]:
+            - generic [ref=f1e45]: "3"
+            - generic [ref=f1e46]: 暂不登录可退出，不会展示任何项目信息
+      - generic [ref=f1e47]:
+        - button "📱 手机号一键登录 微信授权手机号，快速注册 / 登录 ›" [ref=f1e48] [cursor=pointer]:
+          - generic [ref=f1e49]: 📱
+          - generic [ref=f1e50]:
+            - generic [ref=f1e51]: 手机号一键登录
+            - generic [ref=f1e52]: 微信授权手机号，快速注册 / 登录
+          - generic [ref=f1e53]: ›
+        - button "💬 微信一键登录 无需手机号，使用微信身份快速进入 ›" [ref=f1e54] [cursor=pointer]:
+          - generic [ref=f1e55]: 💬
+          - generic [ref=f1e56]:
+            - generic [ref=f1e57]: 微信一键登录
+            - generic [ref=f1e58]: 无需手机号，使用微信身份快速进入
+          - generic [ref=f1e59]: ›
+        - button "暂不登录 / 退出" [ref=f1e60] [cursor=pointer]
+        - generic [ref=f1e61]: 登录由用户主动触发，页面加载时不会强制跳转
+    - generic [ref=f1e62]:
+      - generic [ref=f1e63]:
+        - generic [ref=f1e64]: ⓘ
+        - generic [ref=f1e65]: 项目流程项
+        - generic [ref=f1e66]: 施工路线
+        - generic [ref=f1e67]:
+          - generic [ref=f1e68] [cursor=pointer]: 配置
+          - generic [ref=f1e69] [cursor=pointer]: ×
+      - generic [ref=f1e70]:
+        - generic [ref=f1e71]: 主线 3/6
+        - generic [ref=f1e72] [cursor=pointer]: 查看合同
+      - generic [ref=f1e75]: 📍 定位当前
+  - generic [ref=f1e77]:
+    - heading "演示控制（不影响页面语义）" [level=4] [ref=f1e78]
+    - generic [ref=f1e79]:
+      - generic [ref=f1e80]: 角色视角
+      - generic [ref=f1e81]:
+        - generic [ref=f1e82] [cursor=pointer]: 非工人
+        - generic [ref=f1e83] [cursor=pointer]: 工人
+    - generic [ref=f1e84]:
+      - generic [ref=f1e85]: 认证状态（对应新建项目）
+      - generic [ref=f1e86]:
+        - generic [ref=f1e87] [cursor=pointer]: 未认证
+        - generic [ref=f1e88] [cursor=pointer]: 已认证
+    - generic [ref=f1e89]:
+      - generic [ref=f1e90]: 选中项状态
+      - generic [ref=f1e91]:
+        - generic [ref=f1e92] [cursor=pointer]: 未开始
+        - generic [ref=f1e93] [cursor=pointer]: 进行中
+        - generic [ref=f1e94] [cursor=pointer]: 已完成
+        - generic [ref=f1e95] [cursor=pointer]: 已终止
+    - generic [ref=f1e96]:
+      - generic [ref=f1e97]: 流程配置权限（非工人）
+      - generic [ref=f1e98]:
+        - generic [ref=f1e99] [cursor=pointer]: 可配置
+        - generic [ref=f1e100] [cursor=pointer]: 只读
+        - generic [ref=f1e101] [cursor=pointer]: 无权限
+    - generic [ref=f1e102]:
+      - generic [ref=f1e103]: 指派任务权限（按流程项）
+      - generic [ref=f1e104]:
+        - generic [ref=f1e105] [cursor=pointer]: 全部可指派
+        - generic [ref=f1e106] [cursor=pointer]: 仅基础施工
+        - generic [ref=f1e107] [cursor=pointer]: 全部无权限
+    - generic [ref=f1e108]:
+      - generic [ref=f1e109]: 查看全部流程权限（工人视角）
+      - generic [ref=f1e110]:
+        - generic [ref=f1e111] [cursor=pointer]: 可查看
+        - generic [ref=f1e112] [cursor=pointer]: 不可查看

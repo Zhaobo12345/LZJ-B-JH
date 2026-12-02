@@ -1,0 +1,178 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic "收起 / 展开 原型导航" [ref=e3] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e4]: ▼
+    - link "首页" [ref=e5] [cursor=pointer]:
+      - /url: home.html
+    - link "项目主页（有项目）" [ref=e6] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "项目主页（无项目）" [ref=e7] [cursor=pointer]:
+      - /url: project-v2.html?state=empty
+    - link "项目主页（V3）" [ref=e8] [cursor=pointer]:
+      - /url: project-v3.html
+    - link "项目详情（初始-新版）" [ref=e9] [cursor=pointer]:
+      - /url: project-detail-initial-v2.html
+    - link "项目详情（已完成-新版）" [ref=e10] [cursor=pointer]:
+      - /url: project-detail-completed-v2.html
+    - link "项目信息" [ref=e11] [cursor=pointer]:
+      - /url: project-info.html
+    - link "创建项目" [ref=e12] [cursor=pointer]:
+      - /url: create-project.html
+    - link "任务列表" [ref=e13] [cursor=pointer]:
+      - /url: task-list.html
+    - link "合同详情" [ref=e14] [cursor=pointer]:
+      - /url: contract-detail.html
+    - link "我的" [ref=e15] [cursor=pointer]:
+      - /url: mine.html
+  - generic [ref=e16]:
+    - generic [ref=e17]: 9:41
+    - generic [ref=e27]:
+      - generic [ref=e28] [cursor=pointer]: ℹ 关于平台
+      - generic [ref=e29]: 项目及详情
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e31]:
+        - generic [ref=e32]: ⋯
+        - generic [ref=e34]: ○
+    - generic [ref=e35]:
+      - generic [ref=e36]:
+        - generic [ref=e37] [cursor=pointer]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: 西安全屋整装
+            - generic [ref=e40]: 进行中
+          - generic [ref=e41]: 项目信息
+          - generic [ref=e42]: ›
+        - generic [ref=e43]:
+          - generic [ref=e44]: 切换
+          - generic [ref=e45]: ▾
+      - generic:
+        - generic [ref=e46]:
+          - generic [ref=e47] [cursor=pointer]: 全部
+          - generic [ref=e48] [cursor=pointer]: 进行中
+          - generic [ref=e49] [cursor=pointer]: 已完成
+        - generic [ref=e50]:
+          - generic [ref=e51] [cursor=pointer]:
+            - generic [ref=e52]:
+              - generic [ref=e53]: 西安全屋整装
+              - generic [ref=e54]: 进行中
+            - generic [ref=e55]: 📍 西安市雁塔区***号***室
+            - generic [ref=e56]:
+              - generic [ref=e57]: 合同 4/5
+              - generic [ref=e58]: 任务 18/24
+          - generic [ref=e61] [cursor=pointer]:
+            - generic [ref=e62]:
+              - generic [ref=e63]: 北京旧房翻新
+              - generic [ref=e64]: 进行中
+            - generic [ref=e65]: 📍 北京市朝阳区***号***室
+            - generic [ref=e66]:
+              - generic [ref=e67]: 合同 2/3
+              - generic [ref=e68]: 任务 8/15
+          - generic [ref=e71] [cursor=pointer]:
+            - generic [ref=e72]:
+              - generic [ref=e73]: 南阳样板间
+              - generic [ref=e74]: 已完工
+            - generic [ref=e75]: 📍 南阳市宛城区***号
+            - generic [ref=e76]:
+              - generic [ref=e77]: 合同 6/6
+              - generic [ref=e78]: 任务 32/32
+        - button "＋ 新建项目" [ref=e82] [cursor=pointer]
+    - generic [ref=e84]:
+      - generic [ref=e86]:
+        - generic [ref=e87]:
+          - generic [ref=e88]: 众
+          - generic [ref=e89]: 项目成员
+        - generic [ref=e90]:
+          - generic [ref=e91]: 合
+          - generic [ref=e92]: 合同
+      - generic [ref=e94]:
+        - generic [ref=e95]: 我的任务
+        - generic [ref=e96]: 待处理 5 · 确认中 2 · 已完成 3
+        - generic [ref=e97]: ›
+      - generic [ref=e98]:
+        - generic [ref=e99] [cursor=pointer]:
+          - generic [ref=e100]: 项目流程 ›
+          - generic [ref=e101]: 主线 3/6
+          - generic [ref=e102]: ⚙ 配置
+        - generic [ref=e103] [cursor=pointer]:
+          - generic [ref=e104]:
+            - generic [ref=e105]: 5/7
+            - generic [ref=e106]: 合同 · 71%
+          - generic [ref=e108]:
+            - generic [ref=e109]: 24/58
+            - generic [ref=e110]: 任务 · 41%
+        - generic [ref=e112]:
+          - generic [ref=e113]:
+            - generic [ref=e115]: 量房
+            - generic [ref=e118]: 3/3
+          - generic [ref=e119]:
+            - generic [ref=e121]: 初步设计
+            - generic [ref=e124]: 4/4
+          - generic [ref=e125]:
+            - generic [ref=e127]: 设计服务
+            - generic [ref=e130]: 7/7
+          - generic [ref=e131]:
+            - generic [ref=e133]: 基础施工服务
+            - generic [ref=e136]: 10/39
+          - generic [ref=e137]:
+            - generic [ref=e139]: 主材安装
+            - generic [ref=e141]: 0/5
+          - generic [ref=e142]:
+            - generic [ref=e144]: 售后
+            - generic [ref=e146]: —
+    - generic [ref=e148]:
+      - generic [ref=e149] [cursor=pointer]:
+        - generic [ref=e150]: 📋
+        - generic [ref=e151]: 项目
+      - generic [ref=e152] [cursor=pointer]:
+        - generic [ref=e153]: 👤
+        - generic [ref=e154]: 我的
+    - generic [ref=e155] [cursor=pointer]:
+      - generic [ref=e156]: ‹
+      - generic [ref=e157]: 项目流程
+    - generic [ref=e158]:
+      - generic [ref=e159]:
+        - generic [ref=e160]: ⓘ
+        - generic [ref=e161]: 项目流程项
+        - generic [ref=e162]: 施工路线
+        - generic [ref=e163]:
+          - generic [ref=e164] [cursor=pointer]: 配置
+          - generic [ref=e165] [cursor=pointer]: ×
+      - generic [ref=e166]:
+        - generic [ref=e167]: 主线 3/6
+        - generic [ref=e168] [cursor=pointer]: 查看合同
+      - generic [ref=e171]: 📍 定位当前
+  - generic [ref=e173]:
+    - heading "演示控制（不影响页面语义）" [level=4] [ref=e174]
+    - generic [ref=e175]:
+      - generic [ref=e176]: 角色视角
+      - generic [ref=e177]:
+        - generic [ref=e178] [cursor=pointer]: 非工人
+        - generic [ref=e179] [cursor=pointer]: 工人
+    - generic [ref=e180]:
+      - generic [ref=e181]: 认证状态（对应新建项目）
+      - generic [ref=e182]:
+        - generic [ref=e183] [cursor=pointer]: 未认证
+        - generic [ref=e184] [cursor=pointer]: 已认证
+    - generic [ref=e185]:
+      - generic [ref=e186]: 选中项状态
+      - generic [ref=e187]:
+        - generic [ref=e188] [cursor=pointer]: 未开始
+        - generic [ref=e189] [cursor=pointer]: 进行中
+        - generic [ref=e190] [cursor=pointer]: 已完成
+        - generic [ref=e191] [cursor=pointer]: 已终止
+    - generic [ref=e192]:
+      - generic [ref=e193]: 流程配置权限（非工人）
+      - generic [ref=e194]:
+        - generic [ref=e195] [cursor=pointer]: 可配置
+        - generic [ref=e196] [cursor=pointer]: 只读
+        - generic [ref=e197] [cursor=pointer]: 无权限
+    - generic [ref=e198]:
+      - generic [ref=e199]: 指派任务权限（按流程项）
+      - generic [ref=e200]:
+        - generic [ref=e201] [cursor=pointer]: 全部可指派
+        - generic [ref=e202] [cursor=pointer]: 仅基础施工
+        - generic [ref=e203] [cursor=pointer]: 全部无权限
+    - generic [ref=e204]:
+      - generic [ref=e205]: 查看全部流程权限（工人视角）
+      - generic [ref=e206]:
+        - generic [ref=e207] [cursor=pointer]: 可查看
+        - generic [ref=e208] [cursor=pointer]: 不可查看

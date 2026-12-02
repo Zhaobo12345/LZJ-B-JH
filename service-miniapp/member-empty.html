@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家装平台小程序原型 - 项目成员（初始状态）</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .page-content {
+            height: calc(100% - 44px);
+            background-color: var(--bg-secondary);
+            overflow-y: auto;
+        }
+
+        .member-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 16px;
+            color: #FFFFFF;
+        }
+
+        .member-header .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .member-header .project-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .member-header .member-count {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .invite-btn-inline {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background-color: rgba(255,255,255,0.2);
+            color: #FFFFFF;
+            border-radius: 14px;
+            font-size: 12px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.2s;
+        }
+
+        .invite-btn-inline:hover {
+            background-color: rgba(255,255,255,0.3);
+        }
+
+        .member-list {
+            padding: 12px 16px 80px;
+        }
+
+        .member-group {
+            margin-bottom: 16px;
+        }
+
+        .member-group .group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            margin-bottom: 8px;
+        }
+
+        .member-group .group-name {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .member-group .group-name .icon {
+            font-size: 14px;
+        }
+
+        .member-group .group-count {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            background-color: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .member-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: var(--bg-primary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .member-card:hover {
+            background-color: #E6F7FF;
+        }
+
+        .member-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .member-card .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .member-card .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .member-card .name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .member-card .name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .member-card .role-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            background-color: #F9F0FF;
+            color: #722ED1;
+        }
+
+        .member-card .meta {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        /* 权限角标右侧箭头 */
+        .permission-tag {
+            position: relative;
+            padding-right: 18px;
+            cursor: pointer;
+        }
+
+        .permission-tag::after {
+            content: '›';
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 12px;
+        }
+
+        .member-card .creator-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            background-color: #FFF7E6;
+            color: #FA8C16;
+        }
+
+        .empty-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-hint .hint-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-hint .hint-text {
+            font-size: 13px;
+            text-align: center;
+            line-height: 1.6;
+        }
+    </style>
+<style>
+/* 微信原生胶囊占位（样式参考真机效果，由微信客户端实际渲染） */
+.nav-bar .native-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+}
+.nav-bar .native-capsule .nc-left,
+.nav-bar .native-capsule .nc-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 16px;
+}
+.nav-bar .native-capsule .nc-right {
+    font-size: 10px;
+}
+.nav-bar .native-capsule .nc-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0 4px;
+}
+    .nav-bar .native-capsule .nc-left,
+    .nav-bar .native-capsule .nc-right {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 16px;
+    }
+    .nav-bar .native-capsule .nc-right {
+        font-size: 10px;
+    }
+    .nav-bar .native-capsule .nc-divider {
+        width: 1px;
+        height: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+    }
+</style>
+    <script src="js/login-gate.js"></script>
+<style>
+/* ===== 简化邀请：分享小程序 → 登录注册 → 加入项目 ===== */
+.share-invite-mask { display:none; position:absolute; inset:0; z-index:9999; background:rgba(0,0,0,.45); align-items:flex-end; }
+.share-invite-mask.show { display:flex; }
+.share-invite-sheet { width:100%; background:#fff; border-radius:18px 18px 0 0; padding:18px 16px 22px; box-sizing:border-box; }
+.sis-head { display:flex; align-items:center; justify-content:space-between; }
+.sis-title { font-size:16px; font-weight:600; color:var(--text-primary); }
+.sis-close { font-size:16px; color:var(--text-tertiary); cursor:pointer; }
+.sis-desc { margin-top:10px; font-size:12px; line-height:1.6; color:var(--text-secondary); }
+.share-card { display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px; border:1px solid var(--border-color); border-radius:10px; background:#fff; }
+.share-card .sc-thumb { width:44px;height:44px;flex-shrink:0;border-radius:8px;background:linear-gradient(135deg,#1890FF,#40A9FF);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px; }
+.share-card .sc-info { flex:1;min-width:0; }
+.share-card .sc-title { font-size:13px;font-weight:600;color:var(--text-primary); }
+.share-card .sc-desc { margin-top:3px;font-size:11px;color:var(--text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.sis-flow { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:14px 0; }
+.sis-flow div { flex:1; text-align:center; font-size:11px; color:var(--text-secondary); line-height:1.5; }
+.sis-flow i { display:block; width:20px;height:20px;margin:0 auto 4px;border-radius:50%;background:#E8F8EF;color:#07C160;font-style:normal;font-size:11px;line-height:20px; }
+.sis-btn { width:100%;min-height:44px;border:none;border-radius:22px;background:#07C160;color:#fff;font-size:15px;font-weight:600;cursor:pointer; }
+.sis-note { margin-top:10px;text-align:center;font-size:11px;color:var(--text-tertiary); }
+</style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">📶 🔋</div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="back" onclick="location.href='project-detail-initial-v2.html'">← 返回</div>
+            <div class="title centered">项目成员</div>
+            
+        
+            <div class="actions"><div class="native-capsule" title="微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容"><span class="nc-left">⋯</span><span class="nc-divider"></span><span class="nc-right">○</span></div></div>
+        </div>
+            
+
+
+        <div class="page-content">
+            <div class="member-header">
+                <div class="project-name">XX小区整体装修</div>
+                <div class="header-row">
+                    <div class="member-count">1位成员</div>
+                    <div class="invite-btn-inline" onclick="showShareInvite()">
+                        <span>+</span>
+                        <span>邀请成员</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="member-list">
+                <div class="member-group">
+                    <div class="group-header">
+                        <div class="group-name"><span class="icon">🏢</span> 项目部</div>
+                        <div class="group-count">1人</div>
+                    </div>
+                    <div class="member-card" id="creatorCard">
+                        <div class="avatar" id="creatorAvatar">张</div>
+                        <div class="info">
+                            <div class="name-row">
+                                <span class="name" id="creatorName">张经理</span>
+                                <span class="creator-tag">创建人</span>
+                            </div>
+                            <div class="meta" id="creatorRoles">角色：全部</div>
+                        </div>
+                        <div class="permission-badge">
+                            <div class="permission-tag data" onclick="showPermission('数据')">数据：全部</div>
+                            <div class="permission-tag manage" onclick="showPermission('治理')">治理：全部</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-hint">
+                    <div class="hint-icon">👥</div>
+                    <div class="hint-text">暂无其他成员，邀请团队加入</div>
+                </div>
+            </div>
+        </div>
+    <!-- 简化邀请：分享小程序 → 登录注册 → 加入项目 -->
+    <div class="share-invite-mask" id="shareInviteMask" onclick="closeShareInvite()">
+        <div class="share-invite-sheet" onclick="event.stopPropagation()">
+            <div class="sis-head">
+                <div class="sis-title">邀请成员</div>
+                <div class="sis-close" onclick="closeShareInvite()">✕</div>
+            </div>
+            <div class="sis-desc">分享小程序给好友，对方点击后登录 / 注册，自动加入本项目</div>
+            <div class="share-card">
+                <div class="sc-thumb">🏠</div>
+                <div class="sc-info">
+                    <div class="sc-title">家装项目协作邀请</div>
+                    <div class="sc-desc">XX小区整体装修 · 点击加入项目</div>
+                </div>
+            </div>
+            <div class="sis-flow">
+                <div><i>1</i>分享邀请卡片</div>
+                <div><i>2</i>好友登录 / 注册</div>
+                <div><i>3</i>自动加入项目</div>
+            </div>
+            <button class="sis-btn" onclick="shareToWechat()">💬 发送给微信好友</button>
+            <div class="sis-note">默认加入项目部，权限：仅公开数据</div>
+        </div>
+    </div>
+
+    </div>
+    <script>
+        // 填充创建人信息：优先使用 newProjectData.customerName，回退到'创建人'
+        (function() {
+            try {
+                var raw = localStorage.getItem('newProjectData');
+                var project = raw ? JSON.parse(raw) : {};
+                var creator = (project.customerName && project.customerName.trim()) ? project.customerName : (project.projectName || '创建人');
+                var avatar = creator.charAt(0) || '创';
+                var nameEl = document.getElementById('creatorName');
+                var avatarEl = document.getElementById('creatorAvatar');
+                var rolesEl = document.getElementById('creatorRoles');
+                if (avatarEl) avatarEl.textContent = avatar;
+                if (nameEl) nameEl.textContent = creator;
+                if (rolesEl) {
+                    // 从 project.creatorRoles 获取角色数组；若无则默认展示 ['项目总','工长']
+                    var roles = (project.creatorRoles && Array.isArray(project.creatorRoles) && project.creatorRoles.length) ? project.creatorRoles : ['项目总','工长'];
+                    rolesEl.innerHTML = roles.map(function(r){ return '<span class="role-tag">' + (r ? r : '') + '</span>'; }).join(' ');
+                }
+            } catch (e) { }
+        })();
+
+        function showShareInvite() { document.getElementById('shareInviteMask').classList.add('show'); }
+        function closeShareInvite() { document.getElementById('shareInviteMask').classList.remove('show'); }
+        function shareToWechat() {
+            closeShareInvite();
+            if (typeof wx !== 'undefined' && wx.miniProgram && wx.miniProgram.shareAppMessage) {
+                wx.miniProgram.shareAppMessage({
+                    title: '邀请你加入我的家装项目',
+                    path: '/pages/invite-join/index?invite=1'
+                });
+            } else {
+                setTimeout(function () { alert('分享成功：对方点击卡片后登录 / 注册，即自动加入项目'); }, 300);
+            }
+        }
+        // 原型演示：?invite=1 直接展开邀请弹窗
+        if (/[?&]invite=1(?:&|$)/.test(window.location.search)) { showShareInvite(); }
+
+        function showPermission(type) {
+            alert(type + ' 权限：全部\n点击此处可进入权限设置（演示）');
+        }
+    </script>
+<script src="../shared/doc-viewer/doc-viewer.js"></script>
+<!-- ===== 公共原型导航（右侧，可折叠，localStorage 记忆；样式沿用 common.css 的 .page-nav） ===== -->
+<div class="page-nav">
+  <div class="page-nav-title" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+  <a href="home.html">首页</a>
+  <a href="invite-join.html">邀请加入（登录注册后入项）</a>
+  <a href="project-detail-initial-v2.html">项目详情（初始-新版）</a>
+  <a href="project-list.html">项目主页（进行中）</a>
+  <a href="project-detail-completed-v2.html">项目详情（已完成-新版）</a>
+  <a href="project-info.html">项目信息</a>
+  <a href="create-project.html">创建项目</a>
+  <a href="task-list.html">任务列表</a>
+  <a href="task-detail.html">任务详情</a>
+  <a href="contract-list.html">合同列表</a>
+  <a href="contract-detail.html">合同详情</a>
+  <a href="mine.html">我的</a>
+</div>
+<script src="js/page-nav.js"></script>
+</body>
+</html>
