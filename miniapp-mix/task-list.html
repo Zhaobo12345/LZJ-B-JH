@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>任务列表 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .seg { display: flex; gap: 8px; padding: 12px 16px; }
+  .seg .s { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #fff; color: var(--text-2); font-size: var(--fs-13); cursor: pointer; }
+  .seg .s.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .tc { background: #fff; border-radius: var(--r-card); margin: 10px 16px; padding: 14px; box-shadow: var(--shadow); cursor: pointer; }
+  .tc .hd { display: flex; align-items: center; justify-content: space-between; }
+  .tc .n { font-size: var(--fs-15); font-weight: 600; }
+  .tc .path { font-size: var(--fs-11); color: var(--text-3); margin-top: 6px; }
+  .tc .stages { margin-top: 10px; }
+  .tc .stage { font-size: var(--fs-12); font-weight: 600; color: var(--text-2); margin: 8px 0 4px; }
+  .tc .it { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: var(--bg); border-radius: 8px; margin: 4px 0; font-size: var(--fs-12); }
+  .tc .it .cnt { font-size: var(--fs-11); color: var(--text-3); }
+  .add-task { margin: 12px 16px; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="任务" data-back="project-detail.html" data-tab="project">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="seg">
+      <div class="s active" id="tAll" onclick="switchScope('all')">全部任务</div>
+      <div class="s" id="tPart" onclick="switchScope('part')">参与任务</div>
+    </div>
+    <div id="list"></div>
+    <div class="add-task" id="addWrap"><button class="btn btn-primary btn-block" onclick="Mix.go('template-list.html?id=' + pid())">＋ 引用模板创建阶段</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('task-list.html' + location.search); return; }
+  if (!canAll()) { scope = 'part'; document.getElementById('tAll').style.display = 'none'; }
+  render();
+})();
+function pid() { return new URLSearchParams(location.search).get('id') || 'p-1'; }
+// 任务查看权限：项目创建人始终全部；其他成员按 project.perm（all=全部任务 / part=仅参与任务，默认 part）
+function canAll() {
+  var p = Store.find('projects', pid());
+  var me = Mix.currentUser();
+  if (p && p.ownerId === me.id) return true;
+  return !!(p && p.perm && p.perm[me.id] === 'all');
+}
+var scope = 'all';
+function switchScope(s) {
+  if (s === 'all' && !canAll()) { Mix.toast('你当前仅可查看参与的任务'); return; }
+  scope = s;
+  document.getElementById('tAll').classList.toggle('active', s === 'all');
+  document.getElementById('tPart').classList.toggle('active', s === 'part');
+  render();
+}
+function render() {
+  var p = Store.find('projects', pid());
+  var me = Mix.currentUser();
+  var isOwner = p && p.ownerId === me.id;
+  document.getElementById('addWrap').style.display = isOwner ? 'block' : 'none';
+  var tasks = Store.byOrder(Store.all('tasks').filter(function (t) { return !p || t.projectId === p.id; }));
+  if (scope === 'part' && !isOwner) {
+    tasks = tasks.filter(function (t) {
+      return (t.items || []).some(function (it) {
+        return it.processes.some(function (x) { return x.executor === me.name || Store.procConfirmers(x).indexOf(me.name) !== -1 || it.evaluator === me.name; });
+      });
+    });
+  }
+  document.getElementById('list').innerHTML = tasks.length ? tasks.map(function (t) {
+    // 每张卡 = 一个阶段，卡下直接列施工项（阶段 → 施工项 → 工序）
+    var stHtml = (t.items || []).map(function (it) {
+      var done = it.processes.filter(function (x) { return x.status === 'done'; }).length;
+      var st = Store.itemStatus(it);
+      var tag = st === 'done' ? '已完成' : (st === 'doing' ? '进行中' : '待开始');
+      return '<div class="it"><span>' + it.name + '</span><span class="cnt">' + done + '/' + it.processes.length + ' · ' + tag + '</span></div>';
+    }).join('');
+    return '<div class="tc" onclick="location.href=\'task-detail.html?id=' + t.id + '&logged=1\'">' +
+      '<div class="hd"><div class="n">' + t.name + '</div><span class="tag tag-primary">' + (t.items || []).length + ' 施工项</span></div>' +
+      '<div class="path">阶段 · 施工项 → 工序（施工流程）</div><div class="stages">' + stHtml + '</div></div>';
+  }).join('') : '<div class="empty"><div class="ic">📋</div><div class="title">暂无任务</div><div class="desc">' + (scope === 'part' ? '你还没有参与的任务' : '引用模板创建阶段') + '</div></div>';
+}
+</script>
+</body>
+</html>

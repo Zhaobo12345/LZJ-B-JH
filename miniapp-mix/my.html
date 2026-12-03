@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .profile-card { background: var(--grad-brand); margin: 16px; border-radius: 14px; padding: 20px; color: #fff; box-shadow: 0 8px 20px rgba(22,119,255,.22); position: relative; cursor: pointer; }
+  .pc-arrow { position: absolute; right: 16px; top: 20px; font-size: 18px; opacity: .75; pointer-events: none; }
+  .profile-top { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; flex-shrink: 0; }
+  .pname { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pcraft { font-size: var(--fs-12); opacity: .85; margin-top: 3px; }
+  .pphone { font-size: var(--fs-11); opacity: .7; margin-top: 2px; }
+  .role-pill { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); background: rgba(255,255,255,.24); font-size: 10px; font-weight: 500; }
+  .role-note { margin: 0 16px 12px; padding: 10px 12px; background: var(--primary-bg); border-radius: 8px; color: var(--primary-deep); font-size: var(--fs-11); line-height: 1.7; }
+  .logout { margin: 20px 16px; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="我的" data-tab="mine">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="pg-guide" id="pgGuide" style="display:none"></div>
+    <div class="profile-card" onclick="Mix.go('profile.html')">
+      <div class="pc-arrow">›</div>
+      <div class="profile-top">
+        <div class="avatar" id="avatar">陈</div>
+        <div>
+          <div class="pname"><span id="pname">陈庄</span><span class="role-pill" id="platformRole" style="display:none">平台管理员</span></div>
+          <div class="pcraft" id="pcraft">平台成员</div>
+          <div class="pphone" id="pphone">138****8000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="role-note" id="roleNote">平台管理员负责小程序层级的人员信息维护；项目权限由各项目创建人独立配置，两者互不影响。</div>
+
+    <div class="group-card">
+      <div class="group-title">协作与通知</div>
+      <div class="menu-row" onclick="Mix.go('message-list.html')">
+        <div class="mr-ic">💬</div><div class="mr-main"><div class="mr-name">消息中心</div><div class="mr-sub">项目通知与审批提醒</div></div><div class="mr-arrow">›</div>
+      </div>
+      <div class="menu-row" onclick="Mix.go('member-list.html')">
+        <div class="mr-ic">👥</div><div class="mr-main"><div class="mr-name">人员信息</div><div class="mr-sub" id="memberSub">查看成员与工种备注</div></div><div class="mr-arrow">›</div>
+      </div>
+      <div class="menu-row" onclick="Mix.go('invite.html')">
+        <div class="mr-ic">✉️</div><div class="mr-main"><div class="mr-name">邀请与成员</div><div class="mr-sub">小程序层级邀请 / 我收到的邀请</div></div><div class="mr-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="group-card">
+      <div class="group-title">其他</div>
+      <div class="menu-row" onclick="Mix.toast('关于平台（原型演示）')">
+        <div class="mr-ic">ℹ️</div><div class="mr-main"><div class="mr-name">关于平台</div><div class="mr-sub">版本与服务说明</div></div><div class="mr-arrow">›</div>
+      </div>
+      <div class="menu-row" onclick="resetDemo()">
+        <div class="mr-ic" style="background:#fff2e6;color:#e8730c">🔄</div><div class="mr-main"><div class="mr-name">重置演示数据</div><div class="mr-sub">恢复初始任务、成员与邀请数据</div></div><div class="mr-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="logout"><button class="btn btn-danger btn-block" onclick="logout()">退出登录</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('my.html'); return; }
+  ProfileGuide.render();
+  var u = Mix.currentUser();
+  var isAdmin = Store.isPlatformAdmin(u);
+  document.getElementById('avatar').textContent = u.avatar || u.name.slice(0, 1);
+  document.getElementById('pname').textContent = u.name;
+  document.getElementById('platformRole').style.display = isAdmin ? '' : 'none';
+  var projects = Store.all('projects').filter(function (p) { return (p.memberIds || []).indexOf(u.id) !== -1; });
+  var owned = projects.filter(function (p) { return Store.isProjectOwner(p, u); }).length;
+  var profileDone = Store.isProfileComplete(u);
+  document.getElementById('pcraft').innerHTML = (isAdmin ? '' : '平台成员')
+    + (owned ? (isAdmin ? '' : ' · ') + '发起 ' + owned + ' 个项目' : '')
+    + ' <span class="profile-status ' + (profileDone ? 'done' : 'todo') + '">' + (profileDone ? '资料已完善' : '资料待完善') + '</span>';
+  document.getElementById('pphone').textContent = u.phone || '';
+  document.getElementById('roleNote').textContent = isAdmin
+    ? '可维护小程序层级的人员信息（备注工种）；项目内权限由各项目创建人独立配置，管理员不默认拥有项目最高权限。'
+    : '项目内权限由各项目创建人按任务配置，你只看到被指派或可见范围内的任务。';
+  document.getElementById('memberSub').textContent = isAdmin ? '备注工种、编辑人员信息' : '查看成员与工种备注';
+})();
+function logout() {
+  Mix.doLogout();
+  Mix.toast('已退出登录');
+  setTimeout(function () { location.href = 'login.html'; }, 600);
+}
+// 重置演示数据：清空本地存储后按当前源码重新播种
+function resetDemo() {
+  if (!confirm('确定重置演示数据？\n任务、成员、邀请等演示数据将恢复为初始状态。')) return;
+  Store.reset();
+  Mix.toast('演示数据已重置');
+  setTimeout(function () { location.reload(); }, 600);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic: 项目详情
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e14]:
+        - generic [ref=e15]: ⋯
+        - generic [ref=e17]: ○
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20] [cursor=pointer]:
+          - generic [ref=e21]:
+            - generic [ref=e22]: 西安全屋整装
+            - generic [ref=e23]: 进行中
+          - generic [ref=e24]: ›
+        - generic [ref=e25]:
+          - generic [ref=e26]: 切换
+          - generic [ref=e27]: ▾
+      - generic:
+        - generic [ref=e28]:
+          - generic [ref=e29] [cursor=pointer]: 全部
+          - generic [ref=e30] [cursor=pointer]: 我发起的
+          - generic [ref=e31] [cursor=pointer]: 我加入的
+        - generic [ref=e33] [cursor=pointer]:
+          - generic [ref=e34]:
+            - text: 西安全屋整装
+            - generic [ref=e35]: 当前
+          - generic [ref=e36]: 📍 西安市雁塔区***号***室
+          - generic [ref=e37]: 我加入 · 4 人 · 进行中
+        - button "＋ 创建项目" [ref=e39] [cursor=pointer]
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: 📍 西安市雁塔区***号***室
+        - generic [ref=e44]: 项目成员 · 平台管理员
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]: "1"
+          - generic [ref=e48]: 任务流程
+        - generic [ref=e49]:
+          - generic [ref=e50]: 4/7
+          - generic [ref=e51]: 工序完成
+      - generic [ref=e52]:
+        - generic [ref=e53]:
+          - generic [ref=e54]: 项目人员
+          - generic [ref=e55]: 4 人
+          - generic "邀请成员加入项目" [ref=e56] [cursor=pointer]: ＋
+        - generic [ref=e57]:
+          - generic [ref=e58]:
+            - generic [ref=e59]:
+              - generic [ref=e60]: 陈
+              - generic [ref=e61]: 陈庄
+            - generic [ref=e62]:
+              - generic [ref=e63]: 王
+              - generic [ref=e64]: 王强
+            - generic [ref=e65]:
+              - generic [ref=e66]: 李
+              - generic [ref=e67]: 李四
+            - generic [ref=e68]:
+              - generic [ref=e69]: 赵
+              - generic [ref=e70]: 赵六
+          - generic [ref=e71]: 查看人员信息 ›
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - generic [ref=e74] [cursor=pointer]: 任务1
+          - generic [ref=e75] [cursor=pointer]: 动态5
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - generic [ref=e78]: 王
+            - generic [ref=e79]:
+              - generic [ref=e80]:
+                - text: 王强
+                - generic [ref=e81]: 任务进度
+                - generic [ref=e82]: 今天
+              - generic [ref=e83]: 完成施工项「布管布线施工」2/5 道工序
+          - generic [ref=e84]:
+            - generic [ref=e85]: 王
+            - generic [ref=e86]:
+              - generic [ref=e87]:
+                - text: 王强
+                - generic [ref=e88]: 任务进度
+                - generic [ref=e89]: 今天
+              - generic [ref=e90]: 完成施工项「材料采购」2/2 道工序
+          - generic [ref=e91]:
+            - generic [ref=e92]: 系
+            - generic [ref=e93]:
+              - generic [ref=e94]:
+                - text: 系统
+                - generic [ref=e95]: 人员加入
+                - generic [ref=e96]: 2026-12-02 10:05
+              - generic [ref=e97]: 赵六 已通过登录完成注册并加入小程序（无需审批）
+          - generic [ref=e98]:
+            - generic [ref=e99]: 系
+            - generic [ref=e100]:
+              - generic [ref=e101]:
+                - text: 系统
+                - generic [ref=e102]: 任务验证
+                - generic [ref=e103]: 2026-12-02 09:15
+              - generic [ref=e104]: 布管布线施工 / 水路打压测试 待确认
+          - generic [ref=e105]:
+            - generic [ref=e106]: 系
+            - generic [ref=e107]:
+              - generic [ref=e108]:
+                - text: 系统
+                - generic [ref=e109]: 人员加入
+                - generic [ref=e110]: 2026-12-01 10:20
+              - generic [ref=e111]: 赵六 已同意加入项目「西安全屋整装」，等待项目发起人审批
+    - generic [ref=e112]:
+      - generic [ref=e113] [cursor=pointer]:
+        - generic [ref=e114]: 📋
+        - generic [ref=e115]: 项目
+      - generic [ref=e116] [cursor=pointer]:
+        - generic [ref=e117]: 👤
+        - generic [ref=e118]: 我的
+  - generic [ref=e119]:
+    - generic "收起 / 展开 原型导航" [ref=e120] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e121]: ▼
+    - generic [ref=e122]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e123] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e124] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e125] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e126] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e127] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e128] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e129] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e130] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与审批" [ref=e131] [cursor=pointer]:
+      - /url: invite.html
+    - generic [ref=e132]: 任务与模板
+    - link "任务列表" [ref=e133] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e134] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e135] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e136] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e137]: 消息
+    - link "消息" [ref=e138] [cursor=pointer]:
+      - /url: message-list.html

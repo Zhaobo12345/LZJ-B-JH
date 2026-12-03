@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>施工项评价 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .ecard { background: #fff; border-radius: var(--r-card); margin: 12px 16px; padding: 14px; box-shadow: var(--shadow); }
+  .ecard .n { font-size: var(--fs-15); font-weight: 600; }
+  .ecard .meta { font-size: var(--fs-11); color: var(--text-3); margin-top: 4px; }
+  .rate-row { display: flex; align-items: center; gap: 2px; margin: 10px 0 4px; }
+  .rate-row .star { font-size: 26px; line-height: 1; color: #d8dfe9; cursor: pointer; padding: 0 2px; }
+  .rate-row .star.on { color: #f5a623; }
+  .rate-row .rnum { font-size: var(--fs-12); color: var(--text-2); margin-left: 6px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .tag-item { padding: 6px 11px; border: 1px solid var(--border); border-radius: var(--r-pill); background: #fff; color: var(--text-2); font-size: var(--fs-12); cursor: pointer; }
+  .tag-item.on { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .ecard textarea { width: 100%; min-height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-13); font-family: inherit; resize: none; outline: none; }
+  .ecard .btn { margin-top: 10px; }
+  .rated { background: var(--success-bg); color: var(--success); padding: 8px 10px; border-radius: 8px; font-size: var(--fs-12); text-align: center; line-height: 1.7; }
+  .rated .rstar { color: #f5a623; font-size: 14px; letter-spacing: 2px; }
+  .sec-title { margin: 16px 16px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text); }
+  .sec-title.done { color: var(--success); }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="施工项评价" data-back="task-list.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="tip" style="margin:12px 16px;padding:10px 12px;background:var(--primary-bg);border-radius:8px;color:var(--primary-deep);font-size:var(--fs-11);line-height:1.7">此处展示<strong>你被指定为评价人</strong>的施工项：验收工序通过后可打分（「待评价」）并查看已提交的评价（「已评价」）。评价人由项目创建人在验收通过时指定。</div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+var TAGS = ['责任心棒', '服务态度好', '专业能力强'];   // 对齐 service-miniapp 任务评价标签
+var ratings = {};   // itemId -> 星级 1..5
+var tagSel = {};    // itemId -> [标签]
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+/* 验收工序通过 = 施工项下所有工序 done（末道验收也已确认） */
+function canEvaluate(it) { return Store.itemStatus(it) === 'done'; }
+function ratingText(r) {
+  if (typeof r === 'number') return r + ' 星';
+  return r || '';   // 兼容旧「好/中/差」
+}
+function render() {
+  var me = Mix.currentUser();
+  var evals = Store.all('evals');
+  var items = [];
+  Store.all('tasks').forEach(function (t) {
+    (t.items || []).forEach(function (it) {
+      // 验收通过即可评价：未指定评价人时任何成员可评价；已指定时仅该评价人可操作
+      if (canEvaluate(it) && (!it.evaluator || it.evaluator === me.name)) items.push({ task: t, item: it });
+    });
+  });
+  // 按是否已评价分组：待评价在上（可立即操作），已评价在下（查看结果）
+  var pending = [], finished = [];
+  items.forEach(function (x) {
+    var ex = evals.filter(function (e) { return e.itemId === x.item.id; })[0];
+    (ex ? finished : pending).push({ task: x.task, item: x.item, existing: ex });
+  });
+  function card(x) {
+    var eid = x.item.id;
+    var existing = x.existing;
+    if (existing) {
+      var stars = typeof existing.rating === 'number' ? '★'.repeat(existing.rating) + '☆'.repeat(5 - existing.rating) : '';
+      return '<div class="ecard"><div class="n">' + esc(x.item.name) + '</div><div class="meta">' + esc(x.task.name) + ' · 评价人：' + esc(existing.evaluator || me.name) + '</div>' +
+        '<div class="rated">✓ 已评价：' + (stars ? '<span class="rstar">' + stars + '</span> ' : ratingText(existing.rating)) +
+        ((existing.tags || []).length ? '<br>标签：' + esc(existing.tags.join('、')) : '') +
+        (existing.comment ? '<br>评语：' + esc(existing.comment) : '') +
+        (existing.time ? '<br>时间：' + esc(existing.time) : '') + '</div></div>';
+    }
+    var sel = tagSel[eid] || [];
+    return '<div class="ecard"><div class="n">' + esc(x.item.name) + '</div><div class="meta">' + esc(x.task.name) + ' · 评价人：' + esc(me.name) + '</div>' +
+      '<div class="rate-row"><span style="font-size:var(--fs-12);color:var(--text-2)">综合评星</span>' +
+      [1,2,3,4,5].map(function (n) {
+        return '<span class="star' + (ratings[eid] >= n ? ' on' : '') + '" onclick="pick(\'' + eid + '\',' + n + ')">★</span>';
+      }).join('') + '<span class="rnum">' + (ratings[eid] ? ratings[eid] + ' 星' : '未评分') + '</span></div>' +
+      '<div class="tag-list">' + TAGS.map(function (tag) {
+        return '<span class="tag-item' + (sel.indexOf(tag) >= 0 ? ' on' : '') + '" onclick="toggleTag(\'' + eid + '\',\'' + tag + '\')">' + tag + '</span>';
+      }).join('') + '</div>' +
+      '<textarea id="cmt-' + eid + '" placeholder="请填写真实评语（选填）"></textarea>' +
+      '<button class="btn btn-primary btn-block" onclick="submit(\'' + eid + '\')">提交评价</button></div>';
+  }
+  var html = '';
+  if (pending.length) html += '<div class="sec-title">待评价（' + pending.length + '）· 点击星星即可评分</div>' + pending.map(card).join('');
+  if (finished.length) html += '<div class="sec-title done">已评价（' + finished.length + '）</div>' + finished.map(card).join('');
+  document.getElementById('list').innerHTML = html || '<div class="empty"><div class="ic">⭐</div><div class="title">暂无可评价的施工项</div><div class="desc">施工项验收通过后，项目创建人指定你为评价人即可评价</div></div>';
+}
+function pick(id, n) {
+  ratings[id] = n;
+  // 局部更新，避免整页 render 冲掉已输入的评语
+  var card = document.getElementById('cmt-' + id).closest('.ecard');
+  var stars = card.querySelectorAll('.rate-row .star');
+  for (var i = 0; i < stars.length; i++) stars[i].classList.toggle('on', i < n);
+  card.querySelector('.rnum').textContent = n + ' 星';
+}
+function toggleTag(id, tag) {
+  var sel = tagSel[id] || (tagSel[id] = []);
+  var i = sel.indexOf(tag);
+  if (i >= 0) sel.splice(i, 1); else sel.push(tag);
+  // 局部更新，避免整页 render 冲掉已输入的评语
+  var card = document.getElementById('cmt-' + id).closest('.ecard');
+  var items = card.querySelectorAll('.tag-item');
+  for (var k = 0; k < items.length; k++) items[k].classList.toggle('on', sel.indexOf(items[k].textContent) >= 0);
+}
+function submit(id) {
+  ProfileGate.require('评价施工项', function () {
+    var r = ratings[id];
+    if (!r) { Mix.toast('请选择综合评星'); return; }
+    var cmt = document.getElementById('cmt-' + id).value.trim();
+    Store.add('evals', {
+      id: Store.uid('ev'), itemId: id, rating: r, tags: tagSel[id] || [], comment: cmt,
+      evaluator: Mix.currentUser().name, time: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16)
+    });
+    Mix.toast('评价已提交');
+    render();
+  });
+}
+/* 启动必须放在所有 var/function 声明之后：否则 IIFE 提前执行时 tagSel/ratings 尚未赋值，render 会抛错导致列表空白 */
+(function () { if (!Mix.isLoggedIn()) { Mix.requireLogin('evaluation.html'); return; } render(); })();
+</script>
+</body>
+</html>

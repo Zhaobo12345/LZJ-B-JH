@@ -1,0 +1,224 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]: 9:41
+    - generic [ref=f1e12]:
+      - generic: 项目详情
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=f1e14]:
+        - generic [ref=f1e15]: ⋯
+        - generic [ref=f1e17]: ○
+    - generic [ref=f1e18]:
+      - generic [ref=f1e19]:
+        - generic [ref=f1e20] [cursor=pointer]:
+          - generic [ref=f1e21]:
+            - generic [ref=f1e22]: 西安全屋整装
+            - generic [ref=f1e23]: 进行中
+          - generic [ref=f1e24]: ›
+        - generic [ref=f1e25]:
+          - generic [ref=f1e26]: 切换
+          - generic [ref=f1e27]: ▾
+      - generic:
+        - generic [ref=f1e28]:
+          - generic [ref=f1e29] [cursor=pointer]: 全部
+          - generic [ref=f1e30] [cursor=pointer]: 我发起的
+          - generic [ref=f1e31] [cursor=pointer]: 我加入的
+        - generic [ref=f1e32]:
+          - generic [ref=f1e33] [cursor=pointer]:
+            - generic [ref=f1e34]:
+              - text: 西安全屋整装
+              - generic [ref=f1e35]: 当前
+            - generic [ref=f1e36]: 📍 西安市雁塔区***号***室
+            - generic [ref=f1e37]: 我发起 · 4 人 · 进行中
+          - generic [ref=f1e38] [cursor=pointer]:
+            - generic [ref=f1e39]: 高新简美软装
+            - generic [ref=f1e40]: 📍 西安市高新区***路***号
+            - generic [ref=f1e41]: 我加入 · 3 人 · 待开始
+        - button "＋ 创建项目" [ref=f1e43] [cursor=pointer]
+    - generic [ref=f1e45]:
+      - generic [ref=f1e46]:
+        - generic [ref=f1e47]: 📍 西安市雁塔区***号***室
+        - generic [ref=f1e48]: 本项目发起人 · 拥有项目最高权限
+      - generic [ref=f1e49]:
+        - generic [ref=f1e50]:
+          - generic [ref=f1e51]: 项目人员
+          - generic [ref=f1e52]: 4 人
+          - generic [ref=f1e53]: 查看人员信息 ›
+        - generic [ref=f1e54]:
+          - generic [ref=f1e55]:
+            - generic [ref=f1e56]:
+              - generic [ref=f1e57]: 陈
+              - generic [ref=f1e58]: 陈庄
+            - generic [ref=f1e59]:
+              - generic [ref=f1e60]: 王
+              - generic [ref=f1e61]: 王强
+            - generic [ref=f1e62]:
+              - generic [ref=f1e63]: 李
+              - generic [ref=f1e64]: 李四
+            - generic [ref=f1e65]:
+              - generic [ref=f1e66]: 赵
+              - generic [ref=f1e67]: 赵六
+          - generic "邀请成员加入项目" [ref=f1e68] [cursor=pointer]: ＋
+      - generic [ref=f1e69] [cursor=pointer]:
+        - generic [ref=f1e70]: ⚠️
+        - generic [ref=f1e71]: 1 条加入申请待审批
+        - generic [ref=f1e72]: 去审批 ›
+      - generic [ref=f1e73]:
+        - generic [ref=f1e74]:
+          - generic [ref=f1e75] [cursor=pointer]:
+            - text: 任务
+            - generic "已完成工序 / 工序总数" [ref=f1e76]: 9/24
+          - generic [ref=f1e77] [cursor=pointer]: 动态10
+        - generic [ref=f1e78]:
+          - generic [ref=f1e79]:
+            - generic [ref=f1e80] [cursor=pointer]:
+              - generic [ref=f1e81]: 水电施工标准流程
+              - generic [ref=f1e82]: 1 阶段 · 4/7 工序
+              - generic [ref=f1e83]: ›
+            - generic [ref=f1e84]:
+              - generic [ref=f1e85] [cursor=pointer]:
+                - generic [ref=f1e87]: 材料进场阶段
+                - generic [ref=f1e88]: 4/7
+                - generic [ref=f1e89]: ▾
+              - generic [ref=f1e90]:
+                - generic [ref=f1e91] [cursor=pointer]:
+                  - generic [ref=f1e92]: ✓
+                  - generic [ref=f1e93]: 材料采购
+                  - generic [ref=f1e94]: 2/2 工序
+                - generic [ref=f1e95] [cursor=pointer]:
+                  - generic [ref=f1e97]: 布管布线施工
+                  - generic [ref=f1e98]: 2/5 工序
+          - generic [ref=f1e99]:
+            - generic [ref=f1e100] [cursor=pointer]:
+              - generic [ref=f1e101]: 签订合同
+              - generic [ref=f1e102]: 1 阶段 · 3/5 工序
+              - generic [ref=f1e103]: ›
+            - generic [ref=f1e104]:
+              - generic [ref=f1e105] [cursor=pointer]:
+                - generic [ref=f1e107]: 合同签订阶段
+                - generic [ref=f1e108]: 3/5
+                - generic [ref=f1e109]: ▾
+              - generic [ref=f1e110]:
+                - generic [ref=f1e111] [cursor=pointer]:
+                  - generic [ref=f1e112]: ✓
+                  - generic [ref=f1e113]: 基础施工合同
+                  - generic [ref=f1e114]: 1/1 工序
+                - generic [ref=f1e115] [cursor=pointer]:
+                  - generic [ref=f1e116]: ✓
+                  - generic [ref=f1e117]: 设计服务合同
+                  - generic [ref=f1e118]: 1/1 工序
+                - generic [ref=f1e119] [cursor=pointer]:
+                  - generic [ref=f1e120]: ✓
+                  - generic [ref=f1e121]: 水电施工合同
+                  - generic [ref=f1e122]: 1/1 工序
+                - generic [ref=f1e123] [cursor=pointer]:
+                  - generic [ref=f1e125]: 拆除施工合同
+                  - generic [ref=f1e126]: 0/1 工序
+                - generic [ref=f1e127] [cursor=pointer]:
+                  - generic [ref=f1e129]: 木作施工合同
+                  - generic [ref=f1e130]: 0/1 工序
+          - generic [ref=f1e131]:
+            - generic [ref=f1e132] [cursor=pointer]:
+              - generic [ref=f1e133]: 交底
+              - generic [ref=f1e134]: 1 阶段 · 2/4 工序
+              - generic [ref=f1e135]: ›
+            - generic [ref=f1e136]:
+              - generic [ref=f1e137] [cursor=pointer]:
+                - generic [ref=f1e139]: 施工交底阶段
+                - generic [ref=f1e140]: 2/4
+                - generic [ref=f1e141]: ▾
+              - generic [ref=f1e142]:
+                - generic [ref=f1e143] [cursor=pointer]:
+                  - generic [ref=f1e144]: ✓
+                  - generic [ref=f1e145]: 基础施工交底
+                  - generic [ref=f1e146]: 1/1 工序
+                - generic [ref=f1e147] [cursor=pointer]:
+                  - generic [ref=f1e148]: ✓
+                  - generic [ref=f1e149]: 水电交底
+                  - generic [ref=f1e150]: 1/1 工序
+                - generic [ref=f1e151] [cursor=pointer]:
+                  - generic [ref=f1e153]: 拆除交底
+                  - generic [ref=f1e154]: 0/1 工序
+                - generic [ref=f1e155] [cursor=pointer]:
+                  - generic [ref=f1e157]: 木作交底
+                  - generic [ref=f1e158]: 0/1 工序
+          - generic [ref=f1e159]:
+            - generic [ref=f1e160] [cursor=pointer]:
+              - generic [ref=f1e161]: 开工准备
+              - generic [ref=f1e162]: 1 阶段 · 0/5 工序
+              - generic [ref=f1e163]: ›
+            - generic [ref=f1e164]:
+              - generic [ref=f1e165] [cursor=pointer]:
+                - generic [ref=f1e167]: 开工准备阶段
+                - generic [ref=f1e168]: 0/5
+                - generic [ref=f1e169]: ▾
+              - generic [ref=f1e170]:
+                - generic [ref=f1e171] [cursor=pointer]:
+                  - generic [ref=f1e173]: 组织全屋放线
+                  - generic [ref=f1e174]: 0/2 工序
+                - generic [ref=f1e175] [cursor=pointer]:
+                  - generic [ref=f1e177]: 组织开工交底与验线
+                  - generic [ref=f1e178]: 0/2 工序
+                - generic [ref=f1e179] [cursor=pointer]:
+                  - generic [ref=f1e181]: 辅料验收
+                  - generic [ref=f1e182]: 0/1 工序
+          - generic [ref=f1e183]:
+            - generic [ref=f1e184] [cursor=pointer]:
+              - generic [ref=f1e185]: 竣工收尾
+              - generic [ref=f1e186]: 1 阶段 · 0/3 工序
+              - generic [ref=f1e187]: ›
+            - generic [ref=f1e188]:
+              - generic [ref=f1e189] [cursor=pointer]:
+                - generic [ref=f1e191]: 竣工收尾阶段
+                - generic [ref=f1e192]: 0/3
+                - generic [ref=f1e193]: ▾
+              - generic [ref=f1e194]:
+                - generic [ref=f1e195] [cursor=pointer]:
+                  - generic [ref=f1e197]: 全屋保洁与成品保护
+                  - generic [ref=f1e198]: 0/1 工序
+                - generic [ref=f1e199] [cursor=pointer]:
+                  - generic [ref=f1e201]: 竣工资料整理与归档
+                  - generic [ref=f1e202]: 0/2 工序
+          - button "＋ 引用模板创建任务" [ref=f1e204] [cursor=pointer]
+    - generic [ref=f1e205]:
+      - generic [ref=f1e206] [cursor=pointer]:
+        - generic [ref=f1e207]: 📋
+        - generic [ref=f1e208]: 项目
+      - generic [ref=f1e209] [cursor=pointer]:
+        - generic [ref=f1e210]: 👤
+        - generic [ref=f1e211]: 我的
+  - generic [ref=f1e212]:
+    - generic "收起 / 展开 原型导航" [ref=f1e213] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=f1e214]: ▼
+    - generic [ref=f1e215]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=f1e216] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=f1e217] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=f1e218] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=f1e219] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=f1e220] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=f1e221] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=f1e222] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=f1e223] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与成员（小程序层级）" [ref=f1e224] [cursor=pointer]:
+      - /url: invite.html
+    - link "项目邀请与审批（项目层级）" [ref=f1e225] [cursor=pointer]:
+      - /url: project-invite.html
+    - generic [ref=f1e226]: 任务与模板
+    - link "任务列表" [ref=f1e227] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=f1e228] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=f1e229] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=f1e230] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=f1e231]: 消息
+    - link "消息" [ref=f1e232] [cursor=pointer]:
+      - /url: message-list.html

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>阶段维护 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  /* ===== 阶段头卡 ===== */
+  .tk-head { background: #fff; border-radius: var(--r-card); margin: 12px 16px; padding: 14px; box-shadow: var(--shadow); }
+  .tk-head .r1 { display: flex; align-items: center; gap: 6px; }
+  .tk-head .nm { font-size: var(--fs-15); font-weight: 700; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tk-head .mt { font-size: var(--fs-11); color: var(--text-3); margin-top: 6px; }
+  /* ===== 小操作按钮 ===== */
+  .mini { display: inline-block; font-size: 11px; line-height: 1; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); background: #fff; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .mini:active { background: var(--bg); }
+  .mini.primary { color: var(--primary); border-color: #bcd8ff; background: var(--primary-bg); }
+  .mini.danger { color: var(--danger); border-color: #ffd3d0; background: var(--danger-bg); }
+
+  /* ===== 施工项卡 ===== */
+  .sc { background: #fff; border-radius: var(--r-card); margin: 10px 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .sc-hd { display: flex; align-items: center; gap: 6px; padding: 12px 14px; background: #f7faff; border-bottom: 1px solid var(--line-light); }
+  .sc-nm { flex: 1; min-width: 0; font-size: var(--fs-13); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ===== 顺序 / 并行 开关 ===== */
+  .seq { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer; }
+  .seq-lb { font-size: 11px; color: var(--text-2); }
+  .sw { width: 30px; height: 17px; border-radius: 9px; background: #d8dfe9; position: relative; display: inline-block; transition: background .18s; }
+  .sw i { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .18s; }
+  .sw.on { background: var(--primary); }
+  .sw.on i { left: 15px; }
+
+  /* ===== 工序 ===== */
+  .pr-list { border-top: 1px solid var(--line-light); }
+  .pr { display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 26px; border-bottom: 1px solid var(--line-light); }
+  .pr:last-child { border-bottom: none; }
+  .pr-idx { font-size: 10px; color: var(--text-3); width: 14px; flex-shrink: 0; }
+  .pr-nm { flex: 1; min-width: 0; font-size: var(--fs-12); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 工序行内的「标准」标记：已配置标准/工艺示例时提示 */
+  .pr-std { font-size: 10px; color: var(--primary); background: var(--primary-bg); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+
+  /* ===== 确认方式：无需确认开关 + 确认人多选（最多 5） ===== */
+  .nc-row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-12); color: var(--text-2); cursor: pointer; margin-bottom: 10px; }
+  .nc-row .nc-sw { margin-left: auto; width: 34px; height: 20px; border-radius: 10px; background: #d6dce5; position: relative; transition: background .15s; flex-shrink: 0; }
+  .nc-row .nc-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .nc-row.on .nc-sw { background: var(--primary); }
+  .nc-row.on .nc-sw::after { left: 16px; }
+  .cf-pick { border: 1px solid var(--border); border-radius: 8px; max-height: 132px; overflow-y: auto; }
+  .cf-pick.off { opacity: .45; pointer-events: none; }
+  .cfp-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: var(--fs-12); color: var(--text-2); cursor: pointer; }
+  .cfp-item + .cfp-item { border-top: 1px dashed var(--line-light); }
+  .cfp-item input { accent-color: var(--primary); }
+  /* ===== 工艺参考示例（一排三张，最多 9 张） ===== */
+  .cf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .cf-grid:empty { display: none; }
+  .cf-item { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .cf-item .cf-ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; color: rgba(255,255,255,.92); }
+  .cf-item .cf-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: 10px; line-height: 1.3; color: #fff; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
+  .cf-item .cf-title:focus { background: rgba(0,0,0,.55); }
+  .cf-item .cf-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,77,79,.92); color: #fff; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; }
+  .cf-empty { grid-column: 1 / -1; padding: 10px 12px; font-size: var(--fs-11); color: var(--text-3); background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; text-align: center; }
+  .cf-add { width: 100%; padding: 8px; border: 1px dashed var(--primary); border-radius: 8px; background: transparent; color: var(--primary); font-size: var(--fs-13); font-weight: 500; font-family: inherit; cursor: pointer; }
+
+  /* ===== 增行 ===== */
+  .add-line { padding: 10px 14px; font-size: var(--fs-12); color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .add-line:active { background: var(--primary-bg); }
+  .add-stage { margin: 4px 16px 0; }
+  .add-stage:last-child { margin-bottom: 24px; }
+
+  /* ===== 表单补充 ===== */
+  .form-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .form-row > * { flex: 1; }
+  .radio-row { display: flex; gap: 8px; }
+  .radio-opt { flex: 1; text-align: center; padding: 10px 0; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-13); color: var(--text-2); cursor: pointer; }
+  .radio-opt.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .warn-box { background: var(--warning-bg); color: #a65a00; border-radius: 8px; padding: 10px 12px; font-size: var(--fs-11); line-height: 1.7; margin-bottom: 14px; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="阶段维护" data-back="project-detail.html">
+<div class="phone-frame">
+  <div class="page-body"><div id="root"></div></div>
+  <!-- 新增 / 编辑 弹层 -->
+  <div class="mask" id="editMask">
+    <div class="sheet" id="editSheet"></div>
+  </div>
+  <!-- 删除确认弹层 -->
+  <div class="mask" id="confirmMask">
+    <div class="sheet">
+      <div class="sheet-title">确认删除</div>
+      <div class="warn-box" id="cfTip"></div>
+      <button class="btn btn-danger btn-block" onclick="doConfirm()">确认删除</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('confirmMask')">取消</div>
+    </div>
+  </div>
+</div>
+<script>
+var taskId = new URLSearchParams(location.search).get('id') || 'task-1';
+var backUrl = Mix.safeUrl(new URLSearchParams(location.search).get('from'), 'project-detail.html');
+var formState = { kind: '', ctx: {}, seq: true, execRefs: [], confirmRefs: [] };
+var confirmState = null;
+
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('task-maintain.html' + location.search); return; }
+  document.body.setAttribute('data-back', backUrl);
+  render();
+})();
+
+/* ---------- 权限：项目创建人 或 被授予「维护施工流程」权限的成员 ---------- */
+function canEdit(task) {
+  var p = Store.find('projects', task.projectId);
+  var me = Mix.currentUser();
+  var demo = false;
+  // 演示态：沿用项目详情页的「角色切换（演示）」开关
+  try { demo = localStorage.getItem('mix_member_demo_role') === 'owner'; } catch (e) {}
+  return Store.canMaintainFlow(p, me, demo);
+}
+function members(task) {
+  var p = Store.find('projects', task.projectId);
+  var ids = (p && p.memberIds) || [];
+  var list = ids.map(function (id) { return Store.find('users', id); }).filter(Boolean);
+  if (!list.length) list = [Mix.currentUser()];
+  return list;
+}
+function defaultExecutor(task) {
+  var p = Store.find('projects', task.projectId);
+  if (p) { var o = Store.find('users', p.ownerId); if (o) return o.name; }
+  return Mix.currentUser().name;
+}
+function memberOptions(task, current) {
+  var list = members(task), html = '', i, hit = false;
+  for (i = 0; i < list.length; i++) {
+    if (current === list[i].name) hit = true;
+    html += '<option value="' + attr(list[i].name) + '"' + (current === list[i].name ? ' selected' : '') + '>' +
+      esc(list[i].name) + '（' + esc(list[i].craft || '成员') + '）</option>';
+  }
+  if (current && !hit) html += '<option value="' + attr(current) + '" selected>' + esc(current) + '</option>';
+  return html;
+}
+
+/* ---------- 渲染：阶段头卡 → 施工项卡（含工序）→ 增加施工项 ---------- */
+function render() {
+  var t = Store.find('tasks', taskId);
+  var root = document.getElementById('root');
+  if (!t) {
+    root.innerHTML = '<div class="empty"><div class="ic">📭</div><div class="title">阶段不存在</div><div class="desc">请从项目详情页的阶段卡片进入维护</div></div>';
+    return;
+  }
+  if (!canEdit(t)) {
+    root.innerHTML = '<div class="empty"><div class="ic">🔒</div><div class="title">暂无维护权限</div>' +
+      '<div class="desc">「' + esc(t.name) + '」仅项目创建人或被授权成员可维护，可返回查看执行情况</div></div>';
+    return;
+  }
+  var p = Store.find('projects', t.projectId);
+  var stat = Store.taskStat(t);
+  var html = '<div class="tk-head"><div class="r1">' +
+    '<div class="nm">' + esc(t.name) + '</div>' +
+    '<span class="mini primary" onclick="openForm(\'task\',{})">改名</span>' +
+    '<span class="mini danger" onclick="askRemove(\'task\',{})">删除</span></div>' +
+    '<div class="mt">' + stat.items + ' 施工项 · ' + stat.processes + ' 工序' +
+    (p ? ' · 所属项目：' + esc(p.name) : '') + '</div></div>';
+
+  // 施工项卡：名称 + 顺序/并行开关 + 编辑/删除，卡下直接列工序
+  html += (t.items || []).map(function (it) {
+    var seq = it.sequential !== false;
+    var prs = (it.processes || []).map(function (pr, pi) {
+      var hasStd = !!(pr.execStandard || pr.confirmStandard || pr.liableStandard);
+      return '<div class="pr"><span class="pr-idx">' + (pi + 1) + '</span>' +
+        '<span class="pr-nm">' + esc(pr.name) + '</span>' +
+        (hasStd ? '<span class="pr-std">标准</span>' : '') +
+        '<span class="mini" onclick="openForm(\'process\',{itemId:\'' + it.id + '\',procId:\'' + pr.id + '\'})">编辑</span>' +
+        '<span class="mini danger" onclick="askRemove(\'process\',{procId:\'' + pr.id + '\'})">删除</span></div>';
+    }).join('');
+    return '<div class="sc"><div class="sc-hd">' +
+      '<span class="sc-nm">' + esc(it.name) + '</span>' +
+      '<span class="seq" onclick="toggleSeq(\'' + it.id + '\')" title="切换顺序执行 / 并行执行">' +
+        '<span class="seq-lb">' + (seq ? '顺序' : '并行') + '</span><span class="sw' + (seq ? ' on' : '') + '"><i></i></span></span>' +
+      '<span class="mini" onclick="openForm(\'item\',{itemId:\'' + it.id + '\'})">编辑</span>' +
+      '<span class="mini danger" onclick="askRemove(\'item\',{itemId:\'' + it.id + '\'})">删除</span></div>' +
+      '<div class="pr-list">' + (prs || '<div class="pr"><span class="pr-idx">—</span><span class="pr-nm" style="color:var(--text-3)">暂无工序</span></div>') + '</div>' +
+      '<div class="add-line" onclick="openForm(\'process\',{itemId:\'' + it.id + '\'})">＋ 增加工序</div></div>';
+  }).join('');
+
+  html += '<div class="add-stage"><button class="btn btn-ghost btn-block" onclick="openForm(\'item\',{})">＋ 增加施工项</button></div>';
+  root.innerHTML = html;
+}
+
+/* ---------- 新增 / 编辑弹层 ---------- */
+function openForm(kind, ctx) {
+  var t = Store.find('tasks', taskId);
+  if (!t) return;
+  ctx = ctx || {};
+  formState = { kind: kind, ctx: ctx, seq: true, execRefs: [], confirmRefs: [] };
+  var title = '', body = '', extra = '';
+
+  if (kind === 'task') {
+    title = '阶段改名';
+    body = '<div class="field"><div class="field-label">阶段名称 <span class="req">*</span></div>' +
+      '<input class="field-input" id="fName" value="' + attr(t.name) + '" placeholder="如：水电施工阶段"></div>';
+    extra = '<div class="form-row">' +
+      '<button class="btn btn-plain" onclick="closeEdit();moveStage(-1)">上移</button>' +
+      '<button class="btn btn-plain" onclick="closeEdit();moveStage(1)">下移</button></div>' +
+      '<button class="btn btn-danger btn-block" style="margin-bottom:10px" onclick="closeEdit();askRemove(\'task\',{})">删除阶段</button>';
+  } else if (kind === 'item') {
+    var it = ctx.itemId ? Store.findItem(t, ctx.itemId) : null;
+    var seq = it ? (it.sequential !== false) : true;
+    formState.seq = seq;
+    title = it ? '编辑施工项' : '增加施工项';
+    body = '<div class="field"><div class="field-label">施工项名称 <span class="req">*</span></div>' +
+      '<input class="field-input" id="fName" value="' + attr(it ? it.name : '') + '" placeholder="如：强弱电"></div>' +
+      '<div class="field"><div class="field-label">工序执行方式</div>' +
+      '<div class="radio-row"><div class="radio-opt' + (seq ? ' active' : '') + '" id="rSeq" onclick="pickSeq(true)">顺序执行</div>' +
+      '<div class="radio-opt' + (!seq ? ' active' : '') + '" id="rPar" onclick="pickSeq(false)">并行执行</div></div>' +
+      '<div class="field-hint">顺序执行：前道工序完成后，下道工序才能开始；并行执行：各工序可同时推进。</div></div>';
+    if (it) {
+      extra = '<div class="form-row">' +
+        '<button class="btn btn-plain" onclick="closeEdit();moveItem(-1,\'' + it.id + '\')">上移</button>' +
+        '<button class="btn btn-plain" onclick="closeEdit();moveItem(1,\'' + it.id + '\')">下移</button></div>' +
+        '<button class="btn btn-danger btn-block" style="margin-bottom:10px" onclick="closeEdit();askRemove(\'item\',{itemId:\'' + it.id + '\'})">删除施工项</button>';
+    }
+  } else if (kind === 'process') {
+    var it2 = Store.findItem(t, ctx.itemId);
+    var pr = ctx.procId ? Store.findProcess(t, ctx.procId) : null;
+    title = pr ? '编辑工序' : '增加工序';
+    // 三类标准：已有工序取已存值；新增工序按施工项预置默认文案（口径同 service-miniapp 编辑任务）
+    var preset = Store.stdPreset(it2 ? it2.name : '');
+    var defExec = (preset.exec || '').replace(/\{n\}/g, '');
+    var defConfirm = (preset.confirm || '').replace(/\{n\}/g, '');
+    var defLiable = (preset.liable || '').replace(/\{n\}/g, '');
+    var execStd = pr ? (pr.execStandard || '') : defExec;
+    var confirmStd = pr ? (pr.confirmStandard || '') : defConfirm;
+    var liableStd = pr ? (pr.liableStandard || '') : defLiable;
+    formState.execRefs = (pr && pr.execRefs) ? pr.execRefs.slice() : [];
+    formState.confirmRefs = (pr && pr.confirmRefs) ? pr.confirmRefs.slice() : [];
+    // 确认方式：无需确认（执行完成即完成）或配置确认人（可多选，最多 5 人）
+    formState.noConfirm = pr ? !!pr.noConfirm : false;
+    formState.confirmers = pr ? Store.procConfirmers(pr).slice() : [defaultExecutor(t)];
+    body = '<div class="field"><div class="field-label">工序名称 <span class="req">*</span></div>' +
+      '<input class="field-input" id="fName" value="' + attr(pr ? pr.name : '') + '" placeholder="如：布线"></div>' +
+      '<div class="field"><div class="field-label">执行人</div><select class="field-select" id="fExecutor">' +
+      memberOptions(t, pr ? pr.executor : defaultExecutor(t)) + '</select>' +
+      '<div class="field-hint">执行人负责现场施工与过程记录。</div></div>' +
+      '<div class="field"><div class="field-label">确认方式</div>' +
+      '<div class="nc-row' + (formState.noConfirm ? ' on' : '') + '" id="ncRow" onclick="toggleNoConfirm()">' +
+      '<span>该工序无需确认（执行完成即工序完成）</span><span class="nc-sw"></span></div>' +
+      '<div id="cfPickWrap"><div class="field-label">确认人（可多选，最多 ' + Store.CONFIRMERS_MAX + ' 人）</div>' +
+      '<div class="cf-pick' + (formState.noConfirm ? ' off' : '') + '" id="fConfirmers"></div>' +
+      '<div class="field-hint">确认人负责结果核验与验收确认；<b>全部确认人确认后工序才算完成</b>。确认人仅可确认，不支持驳回。<b>施工项内最后一个工序自动作为验收工序</b>：需其余工序全部完成才可执行，验收通过后方可评价。</div></div></div>' +
+      '<div class="field"><div class="field-label">执行标准 <span class="req">*</span></div>' +
+      '<textarea class="field-textarea" id="fExecStandard" placeholder="请输入执行标准">' + esc(execStd) + '</textarea>' +
+      '<div class="field-hint">说明本工序的施工动作、工艺要求与过程控制要点。</div></div>' +
+      '<div class="field"><div class="field-label">工艺参考示例（执行标准）</div>' +
+      '<div class="cf-grid" id="cfGrid-exec"></div>' +
+      '<button type="button" class="cf-add" onclick="addRef(\'exec\')">＋ 添加工艺参考</button>' +
+      '<div class="field-hint">最多 9 张，一排三张，用于向施工方提供施工做法图示。</div></div>' +
+      '<div class="field"><div class="field-label">确认标准 <span class="req">*</span></div>' +
+      '<textarea class="field-textarea" id="fConfirmStandard" placeholder="请输入确认标准">' + esc(confirmStd) + '</textarea>' +
+      '<div class="field-hint">说明验收判据，通过后才可确认该工序完成。</div></div>' +
+      '<div class="field"><div class="field-label">工艺参考示例（确认标准）</div>' +
+      '<div class="cf-grid" id="cfGrid-confirm"></div>' +
+      '<button type="button" class="cf-add" onclick="addRef(\'confirm\')">＋ 添加工艺参考</button>' +
+      '<div class="field-hint">最多 9 张，一排三张，用于向确认人提供验收参照。</div></div>' +
+      '<div class="field"><div class="field-label">担责标准 <span class="req">*</span></div>' +
+      '<textarea class="field-textarea" id="fLiableStandard" placeholder="请输入担责标准">' + esc(liableStd) + '</textarea>' +
+      '<div class="field-hint">说明未达标时的返工责任与费用承担方。</div></div>';
+    if (pr) {
+      extra = '<div class="form-row">' +
+        '<button class="btn btn-plain" onclick="closeEdit();moveProc(-1,\'' + ctx.itemId + '\',\'' + pr.id + '\')">上移</button>' +
+        '<button class="btn btn-plain" onclick="closeEdit();moveProc(1,\'' + ctx.itemId + '\',\'' + pr.id + '\')">下移</button></div>' +
+        '<button class="btn btn-danger btn-block" style="margin-bottom:10px" onclick="closeEdit();askRemove(\'process\',{procId:\'' + pr.id + '\'})">删除工序</button>';
+    }
+  }
+
+  document.getElementById('editSheet').innerHTML = '<div class="sheet-title">' + title + '</div>' + body + extra +
+    '<button class="btn btn-primary btn-block" onclick="submitForm()">确定</button>' +
+    '<div class="sheet-close" onclick="Mix.hideSheet(\'editMask\')">取消</div>';
+  if (kind === 'process') { renderRefs('exec'); renderRefs('confirm'); renderCfPick(); }
+  Mix.showSheet('editMask');
+}
+function closeEdit() { Mix.hideSheet('editMask'); }
+
+/* ---------- 确认方式：无需确认开关 + 确认人多选（最多 5 人，全部确认后才完成） ---------- */
+function toggleNoConfirm() {
+  formState.noConfirm = formState.noConfirm !== true;
+  var row = document.getElementById('ncRow'), box = document.getElementById('fConfirmers');
+  if (row) row.classList.toggle('on', formState.noConfirm);
+  if (box) box.classList.toggle('off', formState.noConfirm);
+}
+function renderCfPick() {
+  var t = Store.find('tasks', taskId);
+  var box = document.getElementById('fConfirmers');
+  if (!t || !box) return;
+  box.innerHTML = members(t).map(function (u) {
+    var on = formState.confirmers.indexOf(u.name) !== -1;
+    return '<label class="cfp-item"><input type="checkbox" value="' + attr(u.name) + '"' + (on ? ' checked' : '') +
+      ' onchange="onCfChange(this)">' + esc(u.name) + '（' + esc(u.craft || '成员') + '）</label>';
+  }).join('');
+}
+function onCfChange(input) {
+  var name = input.value;
+  var idx = formState.confirmers.indexOf(name);
+  if (input.checked) {
+    if (idx === -1) {
+      if (formState.confirmers.length >= Store.CONFIRMERS_MAX) {
+        input.checked = false;
+        Mix.toast('确认人最多选择 ' + Store.CONFIRMERS_MAX + ' 人');
+        return;
+      }
+      formState.confirmers.push(name);
+    }
+  } else if (idx !== -1) {
+    formState.confirmers.splice(idx, 1);
+  }
+}
+function pickSeq(on) {
+  formState.seq = on;
+  var a = document.getElementById('rSeq'), b = document.getElementById('rPar');
+  if (a) a.classList.toggle('active', on);
+  if (b) b.classList.toggle('active', !on);
+}
+
+/* ---------- 工艺参考示例（执行标准 / 确认标准各一组，最多 9 张，一排三张） ---------- */
+var REF_MAX = 9;
+var REF_COLORS = ['#6fa8ff', '#82d4c8', '#f6c177', '#b0a4f5', '#f08fa0', '#7fc4e0'];
+function refList(type) { return type === 'confirm' ? formState.confirmRefs : formState.execRefs; }
+function renderRefs(type) {
+  var box = document.getElementById('cfGrid-' + type);
+  if (!box) return;
+  var list = refList(type);
+  if (!list.length) {
+    box.innerHTML = '<div class="cf-empty">暂无工艺参考示例，点击下方按钮添加</div>';
+    return;
+  }
+  box.innerHTML = list.map(function (r, i) {
+    return '<div class="cf-item" style="background:' + esc(r.color || '#cdd5dc') + '">' +
+      '<span class="cf-ic">' + (r.video ? '▶' : '📷') + '</span>' +
+      '<span class="cf-title" contenteditable="true" onblur="renameRef(\'' + type + '\',' + i + ',this.textContent)">' + esc(r.title || '工艺参考') + '</span>' +
+      '<span class="cf-del" onclick="delRef(\'' + type + '\',' + i + ')">×</span></div>';
+  }).join('');
+}
+function renameRef(type, idx, text) {
+  var list = refList(type);
+  if (!list[idx]) return;
+  var v = String(text || '').trim();
+  list[idx].title = v || ('工艺参考 ' + (idx + 1));
+}
+function addRef(type) {
+  var list = refList(type);
+  if (list.length >= REF_MAX) { Mix.toast('最多添加 ' + REF_MAX + ' 张工艺参考示例'); return; }
+  list.push({ title: '工艺参考 ' + (list.length + 1), color: REF_COLORS[list.length % REF_COLORS.length] });
+  renderRefs(type);
+}
+function delRef(type, idx) {
+  var list = refList(type);
+  if (idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  renderRefs(type);
+}
+function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+
+function submitForm() {
+  var t = Store.find('tasks', taskId);
+  var name = val('fName').trim();
+  if (!name) { Mix.toast('请输入名称'); return; }
+  var kind = formState.kind, ctx = formState.ctx;
+  if (!t) return;
+  if (kind === 'task') {
+    t.name = name; Store.saveTask(t);
+  } else if (kind === 'item') {
+    var seq = formState.seq !== false;
+    if (ctx.itemId) { var it = Store.findItem(t, ctx.itemId); if (it) { it.name = name; it.sequential = seq; } Store.saveTask(t); }
+    else { Store.addItem(t, name, seq); }
+  } else if (kind === 'process') {
+    var ex = val('fExecutor');
+    var noCf = formState.noConfirm === true;
+    var cfs = noCf ? [] : formState.confirmers.slice();
+    var execStd = val('fExecStandard').trim();
+    var confirmStd = val('fConfirmStandard').trim();
+    var liableStd = val('fLiableStandard').trim();
+    if (!execStd) { Mix.toast('请输入执行标准'); return; }
+    if (!confirmStd) { Mix.toast('请输入确认标准'); return; }
+    if (!liableStd) { Mix.toast('请输入担责标准'); return; }
+    if (!noCf && !cfs.length) { Mix.toast('请选择确认人，或开启「无需确认」'); return; }
+    var patch = {
+      name: name, executor: ex, confirmers: cfs, noConfirm: noCf,
+      execStandard: execStd, confirmStandard: confirmStd, liableStandard: liableStd,
+      execRefs: formState.execRefs.slice(), confirmRefs: formState.confirmRefs.slice()
+    };
+    if (ctx.procId) {
+      var pr = Store.findProcess(t, ctx.procId);
+      if (pr) { Object.keys(patch).forEach(function (k) { pr[k] = patch[k]; }); }
+      Store.saveTask(t);
+    } else {
+      Store.addProcess(t, ctx.itemId, patch);
+    }
+  }
+  Mix.hideSheet('editMask');
+  render();
+  Mix.toast('已保存');
+}
+
+/* ---------- 删除（二次确认） ---------- */
+function askRemove(kind, ids) {
+  var t = Store.find('tasks', taskId);
+  if (!t) return;
+  ids = ids || {};
+  var tip = '';
+  if (kind === 'task') {
+    tip = '删除阶段「' + t.name + '」及其下全部施工项与工序？删除后不可恢复。';
+  } else if (kind === 'item') {
+    var it = Store.findItem(t, ids.itemId);
+    tip = '删除施工项「' + (it ? it.name : '') + '」及其下全部工序？';
+  } else if (kind === 'process') {
+    var pr = Store.findProcess(t, ids.procId);
+    tip = '删除工序「' + (pr ? pr.name : '') + '」？';
+  }
+  confirmState = { kind: kind, ids: ids };
+  document.getElementById('cfTip').textContent = tip;
+  Mix.showSheet('confirmMask');
+}
+function doConfirm() {
+  var st = confirmState; confirmState = null;
+  Mix.hideSheet('confirmMask');
+  if (!st) return;
+  var t = Store.find('tasks', taskId);
+  if (!t) return;
+  if (st.kind === 'task') {
+    Store.remove('tasks', t.id);
+    Mix.toast('阶段已删除');
+    setTimeout(function () { Mix.go(backUrl); }, 500);
+    return;
+  }
+  if (st.kind === 'item') Store.removeItem(t, st.ids.itemId);
+  else if (st.kind === 'process') Store.removeProcess(t, st.ids.procId);
+  render();
+  Mix.toast('已删除');
+}
+
+/* ---------- 排序与顺序执行开关 ---------- */
+// 阶段排序（上移/下移）：跨阶段交换 order，结果在项目详情的任务 Tab 中可见
+function moveStage(dir) {
+  var t = Store.find('tasks', taskId);
+  if (t && Store.moveTask(t.id, dir)) {
+    Mix.toast(dir < 0 ? '已上移，可在项目详情查看顺序' : '已下移，可在项目详情查看顺序');
+  }
+}
+function moveItem(dir, itemId) {
+  var t = Store.find('tasks', taskId);
+  if (t && Store.moveItem(t, itemId, dir)) { render(); Mix.toast('已调整顺序'); }
+}
+function moveProc(dir, itemId, procId) {
+  var t = Store.find('tasks', taskId);
+  if (t && Store.moveProcess(t, itemId, procId, dir)) { render(); Mix.toast('已调整顺序'); }
+}
+function toggleSeq(itemId) {
+  var t = Store.find('tasks', taskId);
+  if (!t) return;
+  var it = Store.findItem(t, itemId);
+  if (!it) return;
+  var on = (it.sequential === false);   // 当前顺序 → 切并行；当前并行 → 切顺序
+  Store.setSequential(t, itemId, on);
+  render();
+  Mix.toast(on ? '已设为并行执行（各工序可同时推进）' : '已设为顺序执行（前道完成后才能开始下一道）');
+}
+
+/* ---------- 工具 ---------- */
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function attr(s) { return esc(s).replace(/'/g, '&#39;'); }
+</script>
+</body>
+</html>

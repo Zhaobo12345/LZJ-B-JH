@@ -1,0 +1,168 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 9:41
+      - generic [ref=e5]: 📶 🔋
+    - generic [ref=e6]:
+      - generic [ref=e7] [cursor=pointer]: ← 返回
+      - generic [ref=e8]: 工人合同详情
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e10]:
+        - generic [ref=e11]: ⋯
+        - generic [ref=e13]: ○
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]: 合同操作
+        - generic [ref=e17] [cursor=pointer]:
+          - text: 更多
+          - generic [ref=e18]: ▾
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]: 确认中
+          - generic [ref=e22]: 已邀请意向乙方参与此合同，等待对方确认/抢单（第一位确认者成为合同乙方）。
+        - generic [ref=e23]:
+          - generic [ref=e24]: 🤝 合同邀约与乙方（意向乙方 · 首位确认者成乙方）
+          - generic [ref=e26]:
+            - generic [ref=e27]:
+              - generic [ref=e28]: ✏️
+              - generic [ref=e29]: 拟定中
+            - generic [ref=e31]:
+              - generic [ref=e32]: 🤝
+              - generic [ref=e33]: 确认中
+            - generic [ref=e35]:
+              - generic [ref=e36]: 📄
+              - generic [ref=e37]: 已签约
+          - generic [ref=e38]:
+            - generic [ref=e39]:
+              - generic [ref=e40]: 合同名称
+              - generic [ref=e41]: 全屋水电改造合同
+            - generic [ref=e42]:
+              - generic [ref=e43]: 合同类型
+              - generic [ref=e44]: 水电班组服务合同
+            - generic [ref=e45]:
+              - generic [ref=e46]: 合同金额
+              - generic [ref=e47]: 12600 元
+            - generic [ref=e48]:
+              - generic [ref=e49]: 甲方
+              - generic [ref=e50]:
+                - text: 陈庄（工长）
+                - generic "拨打工长电话" [ref=e51] [cursor=pointer]: 📞
+          - generic [ref=e52]:
+            - generic [ref=e53]:
+              - generic [ref=e54]: 张
+              - generic [ref=e55]:
+                - generic [ref=e56]:
+                  - generic [ref=e57]: 乙方
+                  - text: 张水电
+                - generic [ref=e58]: 水电工
+              - generic [ref=e59]: 待确认
+            - generic [ref=e60]:
+              - generic [ref=e61]: 韩
+              - generic [ref=e62]:
+                - generic [ref=e63]: 韩水通
+                - generic [ref=e64]: 水电工
+              - generic [ref=e65]: 待确认
+            - generic [ref=e66]:
+              - generic [ref=e67]: 杨
+              - generic [ref=e68]:
+                - generic [ref=e69]: 杨水明
+                - generic [ref=e70]: 水电工
+                - generic [ref=e71]: 原因：近期已有其他项目安排，无法承接本合同，敬请谅解。
+              - generic [ref=e72]: 已拒绝
+        - generic [ref=e73]:
+          - generic [ref=e74]:
+            - generic [ref=e75] [cursor=pointer]: 合同内容
+            - generic [ref=e76] [cursor=pointer]: 阶段任务
+            - generic [ref=e77] [cursor=pointer]: 附件
+          - generic [ref=e79]:
+            - generic [ref=e81]:
+              - text: 违约责任
+              - textbox [ref=e82]: 1、甲方逾期付款的，按逾期金额千分之三/日支付违约金。 2、乙方工期延误或质量不符的，应无偿返工并承担违约责任。
+            - generic [ref=e84]:
+              - generic [ref=e85]: 固定详细条款
+              - link "查看条款" [ref=e86] [cursor=pointer]:
+                - /url: worker-contract-draft-fulltext-new.html
+            - generic [ref=e87]:
+              - generic [ref=e88]: 补充条款
+              - generic [ref=e90]: 1. 乙方应严格按照施工图纸进行施工，如有变更需经甲方书面确认。2. 材料进场需经甲方或监理方验收合格后方可使用。3. 隐蔽工程验收合格后方可进行下一道工序。
+    - button "撤回确认" [ref=e92] [cursor=pointer]
+    - generic [ref=e93]:
+      - generic [ref=e94]:
+        - generic [ref=e95]: 9:41
+        - generic [ref=e96]: 📶 🔋
+      - generic [ref=e97]:
+        - generic [ref=e98] [cursor=pointer]: ← 返回
+        - generic [ref=e99]: 添加工艺参考示例
+        - generic [ref=e100]: ⋯○
+      - generic [ref=e101]:
+        - generic [ref=e102]: 已选 0 / 9 张
+        - generic [ref=e103]:
+          - generic [ref=e104]: ＋
+          - generic [ref=e105]: 上传图片（可多选）
+      - button "保存" [ref=e107] [cursor=pointer]
+  - generic [ref=e108]:
+    - generic "收起 / 展开 原型导航" [ref=e109] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e110]: ▼
+    - link "项目主页（V2）" [ref=e111] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "项目主页（V3）" [ref=e112] [cursor=pointer]:
+      - /url: project-v3.html
+    - link "登录页" [ref=e113] [cursor=pointer]:
+      - /url: login.html
+    - link "首页" [ref=e114] [cursor=pointer]:
+      - /url: home.html
+    - link "项目主页（进行中）" [ref=e115] [cursor=pointer]:
+      - /url: project-list.html
+    - link "合同详情（非工人）" [ref=e116] [cursor=pointer]:
+      - /url: contract-detail.html
+    - link "消息" [ref=e117] [cursor=pointer]:
+      - /url: message.html
+    - link "工人合同详情（新流程）" [ref=e118] [cursor=pointer]:
+      - /url: worker-contract-detail.html
+    - link "我的" [ref=e119] [cursor=pointer]:
+      - /url: mine.html
+    - generic [ref=e120]:
+      - generic [ref=e121] [cursor=pointer]: 合同状态切换（工人合同）
+      - generic [ref=e122]:
+        - generic [ref=e123] [cursor=pointer]:
+          - generic [ref=e124]: ▼
+          - generic [ref=e125]: 发起方视角
+          - generic [ref=e126]: "5"
+        - generic [ref=e127]:
+          - link "拟定中(发起方)-新" [ref=e128] [cursor=pointer]:
+            - /url: worker-contract-draft-initial-new.html
+          - link "确认中(发起方)" [ref=e129] [cursor=pointer]:
+            - /url: worker-contract-confirming-initiator-new.html
+          - generic [ref=e130] [cursor=pointer]: 拟定中(撤回后)
+          - link "已签约（发起方）-新" [ref=e131] [cursor=pointer]:
+            - /url: worker-contract-signed-initiator-new.html
+          - generic [ref=e132] [cursor=pointer]: 已签约（已履约完成）
+      - generic [ref=e134] [cursor=pointer]:
+        - generic [ref=e135]: ▶
+        - generic [ref=e136]: 受邀方视角
+        - generic [ref=e137]: "5"
+      - generic [ref=e138]:
+        - generic [ref=e139] [cursor=pointer]:
+          - generic [ref=e140]: ▼
+          - generic [ref=e141]: 演示数据
+          - generic [ref=e142]: "2"
+        - generic [ref=e143]:
+          - link "微信服务通知" [ref=e144] [cursor=pointer]:
+            - /url: wechat-service-notice.html
+          - link "应用内顶部通知条（示例）" [ref=e145] [cursor=pointer]:
+            - /url: invite-banner-demo.html
+      - generic [ref=e147] [cursor=pointer]:
+        - generic [ref=e148]: ▶
+        - generic [ref=e149]: 变更阶段
+        - generic [ref=e150]: "4"
+  - button "查看设计文档" [ref=e151] [cursor=pointer]:
+    - generic [ref=e152]: 📄
+    - generic [ref=e153]: 设计文档
+    - generic [ref=e154]: "3"
+  - dialog "设计文档" [ref=e155]:
+    - generic [ref=e156]:
+      - generic [ref=e157]:
+        - generic [ref=e158]: 设计文档
+        - generic [ref=e159]: —
+      - button "复制" [ref=e160] [cursor=pointer]
+      - button "关闭" [ref=e161] [cursor=pointer]: ×

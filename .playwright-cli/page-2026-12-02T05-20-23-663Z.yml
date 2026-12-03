@@ -1,0 +1,74 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 9:41
+      - generic [ref=e5]: 📶 🔋
+    - generic [ref=e6]:
+      - generic [ref=e7]: 🏠 首页
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e9]:
+        - generic [ref=e10]: ⋯
+        - generic [ref=e12]: ○
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - generic [ref=e17]: 🏠
+            - text: 平台介绍
+          - generic [ref=e18] [cursor=pointer]: 展开介绍
+        - img "良善发心 · 平台文化介绍" [ref=e20]
+        - generic [ref=e21]: 良善发心 · 以客户利益为中心 ｜ 透明、公道、自律 ｜ 五心服务体验
+      - generic [ref=e22]:
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - generic [ref=e25]: 📄
+            - text: 我的合同
+          - generic [ref=e26]: 查看全部 >
+        - generic [ref=e27]:
+          - generic [ref=e28]: 📄
+          - generic [ref=e29]:
+            - generic [ref=e30]: XX小区整体装修 · 基础施工合同
+            - generic [ref=e31]: 甲方：陈庄 合同金额：¥500,000
+          - generic [ref=e32]: 已签约
+        - generic [ref=e33]:
+          - generic [ref=e34]: 📝
+          - generic [ref=e35]:
+            - generic [ref=e36]: 水电班组施工合同
+            - generic [ref=e37]: 甲方：陈庄 合同金额：¥32,000
+          - generic [ref=e38]: 确认中
+    - generic [ref=e39]:
+      - generic [ref=e40] [cursor=pointer]:
+        - generic [ref=e41]: 🏠
+        - generic [ref=e42]: 首页
+      - generic [ref=e43] [cursor=pointer]:
+        - generic [ref=e44]: 📋
+        - generic [ref=e45]: 项目
+      - generic [ref=e46] [cursor=pointer]:
+        - generic [ref=e47]: 👤
+        - generic [ref=e48]: 我的
+  - generic [ref=e49]:
+    - generic [ref=e50] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e51]: ▼
+    - link "项目主页（V2）" [ref=e52] [cursor=pointer]:
+      - /url: project-v2.html
+    - link "项目主页（V3）" [ref=e53] [cursor=pointer]:
+      - /url: project-v3.html
+    - link "登录页" [ref=e54] [cursor=pointer]:
+      - /url: login.html
+    - link "首页（有合同）" [ref=e55] [cursor=pointer]:
+      - /url: home.html
+    - link "首页（无合同）" [ref=e56] [cursor=pointer]:
+      - /url: home.html?contracts=none
+    - link "我的" [ref=e57] [cursor=pointer]:
+      - /url: mine.html
+  - button "查看设计文档" [ref=e58] [cursor=pointer]:
+    - generic [ref=e59]: 📄
+    - generic [ref=e60]: 设计文档
+    - generic [ref=e61]: "2"
+  - dialog "设计文档" [ref=e62]:
+    - generic [ref=e63]:
+      - generic [ref=e64]:
+        - generic [ref=e65]: 设计文档
+        - generic [ref=e66]: —
+      - button "复制" [ref=e67] [cursor=pointer]
+      - button "关闭" [ref=e68] [cursor=pointer]: ×

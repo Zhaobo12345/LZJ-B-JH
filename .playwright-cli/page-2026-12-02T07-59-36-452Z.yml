@@ -1,0 +1,103 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 任务详情
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - generic [ref=e22]: 签订合同
+        - generic [ref=e23]: 阶段 → 施工项 → 工序 · 顺序验收
+        - generic [ref=e24]: 平台管理员：平台层级角色，不默认拥有本项目任务操作权限
+      - generic [ref=e25]:
+        - generic [ref=e26]: 阶段 · 合同签订阶段
+        - generic [ref=e27]:
+          - generic [ref=e28]:
+            - generic [ref=e29]: 施工项 · 基础施工合同
+            - generic [ref=e30]: 已完成
+          - generic [ref=e31]:
+            - generic [ref=e32]: ✓
+            - generic [ref=e33]:
+              - generic [ref=e34]: 1. 签订合同
+              - generic [ref=e35]: 已完成 · 执行：王强 · 确认：陈庄
+            - generic "非你的指派工序" [ref=e36] [cursor=pointer]: 非我负责
+          - generic [ref=e37]: 评价人：未指定 评价由项目发起人指定
+        - generic [ref=e38]:
+          - generic [ref=e39]:
+            - generic [ref=e40]: 施工项 · 设计服务合同
+            - generic [ref=e41]: 已完成
+          - generic [ref=e42]:
+            - generic [ref=e43]: ✓
+            - generic [ref=e44]:
+              - generic [ref=e45]: 1. 签订合同
+              - generic [ref=e46]: 已完成 · 执行：王强 · 确认：陈庄
+            - generic "非你的指派工序" [ref=e47] [cursor=pointer]: 非我负责
+          - generic [ref=e48]: 评价人：未指定 评价由项目发起人指定
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - generic [ref=e51]: 施工项 · 水电施工合同
+            - generic [ref=e52]: 已完成
+          - generic [ref=e53]:
+            - generic [ref=e54]: ✓
+            - generic [ref=e55]:
+              - generic [ref=e56]: 1. 签订合同
+              - generic [ref=e57]: 已完成 · 执行：王强 · 确认：陈庄
+            - generic "非你的指派工序" [ref=e58] [cursor=pointer]: 非我负责
+          - generic [ref=e59]: 评价人：未指定 评价由项目发起人指定
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - generic [ref=e62]: 施工项 · 拆除施工合同
+            - generic [ref=e63]: 进行中
+          - generic [ref=e64]:
+            - generic [ref=e66]:
+              - generic [ref=e67]: 1. 签订合同
+              - generic [ref=e68]: 待确认 · 执行：王强 · 确认：陈庄
+            - button "确认完成" [ref=e69] [cursor=pointer]
+            - button "驳回" [ref=e70] [cursor=pointer]
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic [ref=e73]: 施工项 · 木作施工合同
+            - generic [ref=e74]: 待开始
+          - generic [ref=e75]:
+            - generic [ref=e77]:
+              - generic [ref=e78]: 1. 签订合同
+              - generic [ref=e79]: 待执行 · 执行：王强 · 确认：陈庄
+            - generic "非你的指派工序" [ref=e80] [cursor=pointer]: 非我负责
+  - generic [ref=e81]:
+    - generic "收起 / 展开 原型导航" [ref=e82] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e83]: ▼
+    - generic [ref=e84]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e85] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e86] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e87] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e88] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e89] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e90] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e91] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e92] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与审批" [ref=e93] [cursor=pointer]:
+      - /url: invite.html
+    - generic [ref=e94]: 任务与模板
+    - link "任务列表" [ref=e95] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e96] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e97] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e98] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e99]: 消息
+    - link "消息" [ref=e100] [cursor=pointer]:
+      - /url: message-list.html

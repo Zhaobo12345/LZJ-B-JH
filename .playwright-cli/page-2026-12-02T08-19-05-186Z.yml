@@ -1,0 +1,83 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 项目邀请与审批
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: 西安全屋整装
+          - generic [ref=e23]: 4 人 · 项目成员
+        - generic [ref=e24]: 仅查看
+      - generic [ref=e25]:
+        - generic [ref=e26] [cursor=pointer]: 邀请人员加入
+        - generic [ref=e27] [cursor=pointer]: 加入审批
+      - generic [ref=e28]:
+        - generic [ref=e29]: 项目层级邀请流程：① 你发出邀请 → ② 对方同意 → ③ 由本项目发起人审批通过，才算正式加入项目成员。
+        - generic [ref=e30]:
+          - generic [ref=e31] [cursor=pointer]:
+            - generic [ref=e32]: ▦
+            - generic [ref=e33]:
+              - generic [ref=e34]: 二维码邀请
+              - generic [ref=e35]: 生成项目专属小程序码海报，扫码加入
+            - generic [ref=e36]: ›
+          - generic [ref=e37] [cursor=pointer]:
+            - generic [ref=e38]: 💬
+            - generic [ref=e39]:
+              - generic [ref=e40]: 微信好友邀请
+              - generic [ref=e41]: 分享给好友，对方同意后由本项目发起人审批
+            - generic [ref=e42]: ›
+          - generic [ref=e43] [cursor=pointer]:
+            - generic [ref=e44]: 👥
+            - generic [ref=e45]:
+              - generic [ref=e46]: 小程序内人员邀请
+              - generic [ref=e47]: 从平台内已有人员中选择加入本项目
+            - generic [ref=e48]: ›
+        - generic [ref=e49]:
+          - generic [ref=e50]: 本项目已发出的邀请
+          - generic [ref=e52]:
+            - generic [ref=e53]:
+              - generic [ref=e54]: 王强 → 赵六
+              - generic [ref=e55]: 对方已同意·待发起人审批
+            - generic [ref=e56]: 小程序内用户 · 2026-12-01
+  - generic [ref=e57]:
+    - generic "收起 / 展开 原型导航" [ref=e58] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e59]: ▼
+    - generic [ref=e60]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e61] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e62] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e63] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e64] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e65] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e66] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e67] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e68] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与成员（小程序层级）" [ref=e69] [cursor=pointer]:
+      - /url: invite.html
+    - link "项目邀请与审批（项目层级）" [ref=e70] [cursor=pointer]:
+      - /url: project-invite.html
+    - generic [ref=e71]: 任务与模板
+    - link "任务列表" [ref=e72] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e73] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e74] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e75] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e76]: 消息
+    - link "消息" [ref=e77] [cursor=pointer]:
+      - /url: message-list.html

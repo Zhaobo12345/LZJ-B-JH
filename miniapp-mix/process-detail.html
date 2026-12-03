@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>工序详情 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  /* 工序详情：参考 service-miniapp 任务详情（蓝色头 + 流程条 + 人员卡 + 三类标准 + 记录卡） */
+  .phd { background: var(--grad-brand); color: #fff; padding: 16px 16px 18px; }
+  .phd .pn { font-size: 19px; font-weight: 700; }
+  .phd .pbc { font-size: var(--fs-11); opacity: .88; margin-top: 6px; }
+  .phd .prow { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .phd .pst { font-size: 11px; font-weight: 600; border-radius: var(--r-pill); padding: 3px 10px; background: rgba(255,255,255,.22); color: #fff; }
+  .phd .pst.done { background: rgba(255,255,255,.95); color: var(--primary-deep); }
+  .phd .pst.cf { background: #ffd591; color: #874d00; }
+  .phd .ptip { font-size: 10px; opacity: .85; }
+  .card { background: #fff; border-radius: var(--r-card); margin: 10px 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .card .ct { padding: 12px 14px; font-size: var(--fs-13); font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line-light); display: flex; align-items: center; gap: 6px; }
+  .card .ct .ci { font-size: 14px; }
+  .card .ct .fold { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 400; cursor: pointer; }
+  /* 流程步骤条（无需确认工序为三步：待开始→执行中→已完成） */
+  .flow { display: flex; align-items: flex-start; padding: 16px 10px 14px; }
+  .flow .fs { flex: 1; text-align: center; min-width: 0; }
+  .flow .fi { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; background: #eef2f7; color: #aab6c8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+  .flow .fs.on .fi { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px var(--primary-bg); }
+  .flow .fs.past .fi { background: var(--success-bg); color: var(--success); }
+  .flow .fl { font-size: 10px; color: var(--text-3); margin-top: 6px; }
+  .flow .fs.on .fl { color: var(--primary); font-weight: 600; }
+  .flow .ln { flex: 0 0 18px; height: 2px; background: #e8edf4; margin-top: 12px; }
+  .flow .ln.past { background: var(--success); }
+  .fprog { padding: 0 14px 12px; font-size: 10px; color: var(--text-3); }
+  .fprog .bar { height: 4px; background: #e8edf4; border-radius: 2px; overflow: hidden; margin-top: 5px; }
+  .fprog .bar i { display: block; height: 100%; background: var(--grad-brand); }
+  /* 人员卡 */
+  .pc { padding: 12px 14px; }
+  .pc .row { display: flex; align-items: center; gap: 9px; }
+  .pc .av { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .pc .av.ok { background: var(--success-bg); color: var(--success); }
+  .pc .av.wait { background: #f0f2f5; color: var(--text-3); }
+  .pc .nm { font-size: var(--fs-13); font-weight: 600; color: var(--text); }
+  .pc .rl { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: var(--primary-bg); color: var(--primary); margin-left: 6px; }
+  .pc .sub { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+  /* 标准卡 */
+  .std { padding: 8px 14px 12px; }
+  .std .si { display: flex; gap: 7px; padding: 6px 0; font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; }
+  .std .si .num { color: var(--primary); font-weight: 600; flex-shrink: 0; }
+  .std.fold .slist { display: none; }
+  .refs { padding: 4px 14px 12px; }
+  .refs .rt { font-size: 10px; color: var(--text-3); margin-bottom: 6px; }
+  .refs .rm { display: flex; gap: 6px; flex-wrap: wrap; }
+  .refs .mi { width: 62px; }
+  .refs .mi .cap { font-size: 9px; line-height: 1.3; color: var(--text-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .refs .m { width: 62px; height: 48px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: rgba(255,255,255,.9); }
+  /* 记录卡 */
+  .rec { padding: 12px 14px; }
+  .rec .sh { font-size: 11px; color: var(--text-2); font-weight: 600; margin-bottom: 7px; }
+  .rec .mg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rec .mg .m { width: 54px; height: 54px; border-radius: 6px; background: #dfe6f2; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; position: relative; overflow: hidden; }
+  .rec .mg .m img { width: 100%; height: 100%; object-fit: cover; }
+  .rec .mg .m.v { background: #374151; }
+  .rec .mg .m.v .dur { position: absolute; right: 3px; bottom: 3px; font-size: 9px; }
+  .rec .desc { font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; margin-top: 8px; }
+  .rec .time { font-size: 10px; color: var(--text-3); margin-top: 5px; }
+  .rec .empty { font-size: 11px; color: var(--text-3); text-align: center; padding: 12px 0; }
+  /* 确认记录：多确认人逐行展示（已确认 / 待确认） */
+  .cfrow { display: flex; align-items: flex-start; gap: 9px; padding: 8px 0; }
+  .cfrow + .cfrow { border-top: 1px dashed var(--line-light); }
+  .cfrow .av { width: 28px; height: 28px; border-radius: 50%; background: var(--success-bg); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .cfrow .av.wait { background: #f0f2f5; color: var(--text-3); }
+  .cfrow .nm { font-size: var(--fs-12); color: var(--text); font-weight: 600; }
+  .cfrow .tag { font-size: 10px; color: var(--success); background: var(--success-bg); border-radius: 7px; padding: 1px 6px; margin-left: 6px; }
+  .cfrow .tag.wait { color: var(--text-3); background: #f0f2f5; }
+  .cfrow .cm { font-size: 11px; color: var(--text-2); line-height: 1.5; margin-top: 3px; }
+  .cfrow .mg { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .cfrow .mg .m { width: 40px; height: 40px; border-radius: 5px; background: #dfe6f2; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; position: relative; overflow: hidden; }
+  .cfrow .mg .m img { width: 100%; height: 100%; object-fit: cover; }
+  .cfrow .mg .m.v { background: #374151; }
+  .cfrow .tm { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+  /* 底部操作条 */
+  .ops { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 8px; padding: 10px 16px 14px; background: #fff; border-top: 1px solid var(--line-light); }
+  .ops .btn { flex: 1; height: 40px; border-radius: 10px; border: none; font-size: var(--fs-13); font-weight: 600; font-family: inherit; cursor: pointer; }
+  .ops .primary { background: var(--grad-brand); color: #fff; }
+  .ops .disabled { background: #f0f2f5; color: var(--text-3); cursor: not-allowed; }
+  .block-tip { margin: 10px 16px 0; padding: 9px 11px; border-radius: 8px; background: var(--warning-bg); color: #a65a00; font-size: 11px; line-height: 1.6; }
+  .cf-progress { padding: 0 14px 12px; font-size: 11px; color: var(--text-2); }
+  /* ===== 提交 / 确认弹层（置于手机框内）===== */
+  .mgedit { display: flex; gap: 7px; flex-wrap: wrap; padding: 4px 0 10px; }
+  .mgedit .mi { width: 56px; height: 56px; border-radius: 8px; position: relative; overflow: hidden; background: #dfe6f2; display: flex; align-items: center; justify-content: center; }
+  .mgedit .mi img { width: 100%; height: 100%; object-fit: cover; }
+  .mgedit .mi.v { background: #374151; color: #fff; font-size: 11px; text-align: center; word-break: break-all; padding: 3px; }
+  .mgedit .mi .del { position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; border-radius: 0 0 0 8px; cursor: pointer; }
+  .mgedit .add { width: 56px; height: 56px; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; background: #fafbfd; }
+  .src-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
+  .src-btns .sb { height: 34px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text-2); font-size: var(--fs-12); font-family: inherit; cursor: pointer; }
+  .rec-textarea { width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: var(--fs-12); font-family: inherit; resize: none; outline: none; }
+  .rec-textarea:focus { border-color: var(--primary); }
+  .field-label { font-size: var(--fs-12); color: var(--text-2); font-weight: 600; margin: 6px 0 4px; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="工序详情" data-back="project-detail-v2.html">
+<div class="phone-frame">
+  <div class="page-body"><div id="detail"></div></div>
+
+  <!-- 提交执行记录 / 确认记录 弹层（置于手机框内） -->
+  <div class="mask" id="recMask">
+    <div class="sheet">
+      <div class="sheet-title" id="recTitle">提交执行记录</div>
+      <div class="field-label">现场影像（照片 / 视频，最多 9 个）</div>
+      <div class="mgedit" id="recMedia"></div>
+      <div class="src-btns">
+        <button class="sb" onclick="pickMedia('camera')">📷 拍照</button>
+        <button class="sb" onclick="pickMedia('album')">🖼 相册选照片</button>
+        <button class="sb" onclick="pickMedia('vcamera')">🎬 拍摄视频</button>
+        <button class="sb" onclick="pickMedia('valbum')">🎞 相册选视频</button>
+      </div>
+      <div class="field-label">文字描述</div>
+      <textarea class="rec-textarea" id="recDesc" placeholder="补充说明施工 / 核验情况（选填）"></textarea>
+      <button class="btn btn-primary btn-block" style="margin-top:10px" onclick="submitRec()">确定</button>
+      <div class="sheet-close" onclick="closeRec()">取消</div>
+    </div>
+    <!-- 四个媒体入口：拍照 / 相册图片 / 拍摄视频 / 相册视频（真实文件选择） -->
+    <input type="file" id="srcCamera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="srcAlbum" accept="image/*" multiple hidden>
+    <input type="file" id="srcVCamera" accept="video/*" capture="environment" hidden>
+    <input type="file" id="srcVAlbum" accept="video/*" hidden>
+  </div>
+</div>
+<script>
+/* 媒体入口 change 事件静态绑定（拍照 / 相册 / 视频四种来源共用 addFiles） */
+(function () {
+  ['srcCamera', 'srcAlbum', 'srcVCamera', 'srcVAlbum'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', function () { addFiles(el.files); el.value = ''; });
+  });
+})();
+</script>
+<script>
+var q = new URLSearchParams(location.search);
+var TID = q.get('tid') || '', IID = q.get('iid') || '', PID = q.get('pid') || '';
+var FROM = Mix.safeUrl(q.get('from'), 'project-detail-v2.html');
+var STATUS = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' };
+var STATUS_CLS = { todo: '', doing: 'doing', confirming: 'cf', done: 'done' };
+var MEDIA_MAX = 9;   // 单次提交影像总数上限（照片 / 视频合并计数）
+var folded = {};
+function ctx() {
+  var task = Store.find('tasks', TID);
+  var item = task ? Store.findItem(task, IID) : null;
+  var proc = item ? Store.findProcess(task, PID) : null;
+  return { task: task, item: item, proc: proc };
+}
+function saveTask(task) {
+  var all = Store.all('tasks');
+  for (var i = 0; i < all.length; i++) { if (all[i].id === task.id) { all[i] = task; break; } }
+  Store.save('tasks', all);
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function stdLines(kind, name, proc) {
+  // 优先取工序已配置的标准文案；未配置时回落到按工序名生成的通用示例
+  var saved = proc ? (kind === 'exec' ? proc.execStandard : kind === 'confirm' ? proc.confirmStandard : proc.liableStandard) : '';
+  if (saved) return String(saved).split('\n').filter(function (x) { return x.trim(); });
+  if (kind === 'exec') return ['按「' + name + '」施工工艺顺序作业，不得跳步', '进场前核对材料规格与现场条件，确认符合要求', '施工过程中做好成品保护，交叉作业注意避让', '完成后清理现场并自检，留存过程影像资料'];
+  if (kind === 'confirm') return ['「' + name + '」施工结果符合设计与合同约定', '施工做法符合工艺规范，无明显质量缺陷', '现场照片 / 视频资料齐全，可追溯', '相关责任人与确认人已完成现场核验'];
+  return ['未按标准施工导致返工，由执行人承担返工费用', '材料质量不合格，由材料供应商承担相应责任', '确认人确认后发现问题，确认人承担连带责任', '不可抗力造成的损坏，按合同约定另行协商'];
+}
+function refBlocks(kind, proc) {
+  // 工艺参考示例：取工序已配置的两组（执行标准 / 确认标准），未配置时给占位示例
+  var list = proc ? (kind === 'confirm' ? proc.confirmRefs : proc.execRefs) : null;
+  var arr = (list && list.length) ? list : [
+    { title: '施工示例', color: '#6fa8ff' },
+    { title: '节点示例', color: '#82d4c8' },
+    { title: '视频示例', color: '#f6c177', video: true }
+  ];
+  return '<div class="refs"><div class="rt">工艺参考示例</div><div class="rm">' +
+    arr.map(function (r) {
+      return '<div class="mi"><div class="m" style="background:' + esc(r.color || '#cdd5dc') + '">' + (r.video ? '▶' : '📷') + '</div>' +
+        '<div class="cap">' + esc(r.title || '工艺参考') + '</div></div>';
+    }).join('') + '</div></div>';
+}
+function stdCard(kind, title, icon, name, proc) {
+  var isFold = folded[kind] === true;
+  var lines = stdLines(kind, name, proc);
+  var refs = kind === 'liable' ? '' : refBlocks(kind, proc);
+  return '<div class="card"><div class="ct"><span class="ci">' + icon + '</span>' + title +
+    '<span class="fold" onclick="toggleFold(\'' + kind + '\')">' + (isFold ? '展开' : '收起') + '</span></div>' +
+    '<div class="std' + (isFold ? ' fold' : '') + '"><div class="slist">' +
+    lines.map(function (x, i) { return '<div class="si"><span class="num">' + (i + 1) + '.</span><span>' + esc(x) + '</span></div>'; }).join('') +
+    '</div></div>' + refs + '</div>';
+}
+/* 记录影像缩略：照片显示压缩图，视频显示占位块 */
+function mediaGrid(list, small) {
+  if (!list || !list.length) return '';
+  return '<div class="mg">' + list.map(function (m) {
+    if (m.type === 'video') return '<div class="m v"><span class="dur">视频</span>▶</div>';
+    return '<div class="m">' + (m.src ? '<img src="' + esc(m.src) + '">' : '📷') + '</div>';
+  }).join('') + '</div>';
+}
+function nowText() {
+  var d = new Date();
+  function p2(n) { return n < 10 ? '0' + n : '' + n; }
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function render() {
+  var c = ctx();
+  if (!c.task || !c.item || !c.proc) {
+    document.getElementById('detail').innerHTML = '<div class="tab-empty">工序不存在或已被删除</div>';
+    return;
+  }
+  var task = c.task, item = c.item, pr = c.proc;
+  var me = Mix.currentUser();
+  var cfs = Store.procConfirmers(pr);            // 确认人数组（兼容旧数据）
+  var needConfirm = Store.procNeedConfirm(pr);   // 是否需要确认环节
+  var recs = pr.confirmRecs || [];               // 各确认人确认记录
+  function recOf(name) { for (var i = 0; i < recs.length; i++) if (recs[i].by === name) return recs[i]; return null; }
+
+  // 流程步骤条：无需确认工序为三步（待开始→执行中→已完成），跳过「确认中」
+  var FLOW = needConfirm
+    ? [{ k: 'todo', t: '待开始', i: '⏸' }, { k: 'doing', t: '执行中', i: '▶' }, { k: 'confirming', t: '确认中', i: '⏳' }, { k: 'done', t: '已完成', i: '✓' }]
+    : [{ k: 'todo', t: '待开始', i: '⏸' }, { k: 'doing', t: '执行中', i: '▶' }, { k: 'done', t: '已完成', i: '✓' }];
+  var idx = FLOW.map(function (f) { return f.k; }).indexOf(pr.status);
+  if (idx < 0) idx = 0;
+
+  var canStart = Store.canStartProcess(item, pr.id);
+  var reason = Store.processBlockReason(item, pr.id);
+  var blockTip = reason === 'seq' ? '该施工项按顺序执行，需先完成前序工序后才能开始' :
+                 reason === 'final' ? '需前面工序全部完成后方可执行整体验收' : '';
+  var cfText = needConfirm ? cfs.join('、') : '无需确认';
+  var h = '<div class="phd"><div class="pn">' + esc(pr.name) + (pr.isFinal ? ' · 整体验收' : '') + '</div>' +
+    '<div class="pbc">' + esc(task.name) + ' › ' + esc(item.name) + ' › ' + esc(pr.name) + '</div>' +
+    '<div class="prow"><span class="pst ' + STATUS_CLS[pr.status] + '">' + STATUS[pr.status] + '</span>' +
+    '<span class="ptip">执行：' + esc(pr.executor || '未指派') + ' · 确认：' + esc(cfText) + '</span></div></div>';
+
+  h += '<div class="card"><div class="flow">' + FLOW.map(function (f, i) {
+    var seg = '<div class="fs ' + (i === idx ? 'on' : (i < idx ? 'past' : '')) + '"><div class="fi">' + f.i + '</div><div class="fl">' + f.t + '</div></div>';
+    if (i < FLOW.length - 1) seg += '<div class="ln ' + (i < idx ? 'past' : '') + '"></div>';
+    return seg;
+  }).join('') + '</div><div class="fprog"><span>工序进度：' + STATUS[pr.status] +
+    (pr.status === 'confirming' ? '（已确认 ' + recs.length + '/' + cfs.length + '）' : '') + '</span>' +
+    '<div class="bar"><i style="width:' + Math.round((idx + 1) / FLOW.length * 100) + '%"></i></div></div></div>';
+
+  // 执行人 / 确认人（多确认人逐行展示确认状态）
+  h += '<div class="card"><div class="ct"><span class="ci">👤</span>责任人员</div><div class="pc">' +
+    '<div class="row"><div class="av">' + esc((pr.executor || '未')[0]) + '</div><div><div class="nm">' + esc(pr.executor || '未指派') +
+    '<span class="rl">执行人</span></div><div class="sub">负责现场施工与过程记录</div></div></div>';
+  if (needConfirm) {
+    h += cfs.map(function (n) {
+      var r = recOf(n);
+      return '<div class="row" style="margin-top:12px"><div class="av' + (r ? ' ok' : ' wait') + '">' + esc(n[0]) + '</div><div><div class="nm">' + esc(n) +
+        '<span class="rl">' + (r ? '已确认' : '待确认') + '</span></div><div class="sub">' + (r ? '已于 ' + esc(r.time) + ' 确认' : '负责结果核验与验收确认') + '</div></div></div>';
+    }).join('');
+  } else {
+    h += '<div class="row" style="margin-top:12px"><div class="av wait">—</div><div><div class="nm">无需确认<span class="rl">流程说明</span></div>' +
+      '<div class="sub">该工序不设确认环节，执行完成即工序完成</div></div></div>';
+  }
+  h += '</div></div>';
+
+  if (pr.status === 'todo' && !canStart) {
+    h += '<div class="block-tip">🔒 ' + blockTip + '</div>';
+  }
+
+  // 三类标准（取工序实际配置，未配置时回落默认示例）
+  h += stdCard('exec', '执行标准', '📝', pr.name, pr);
+  h += stdCard('confirm', '确认标准', '✅', pr.name, pr);
+  h += stdCard('liable', '担责标准', '⚠️', pr.name, pr);
+
+  // 执行记录：展示执行人真实提交的影像与描述
+  var hasRecord = pr.status === 'doing' || pr.status === 'confirming' || pr.status === 'done';
+  var er = pr.execRec;
+  h += '<div class="card"><div class="ct"><span class="ci">📸</span>执行记录</div><div class="rec">' +
+    (hasRecord && er
+      ? '<div class="sh">执行人提交的内容</div>' + mediaGrid(er.media) +
+        (er.desc ? '<div class="desc">' + esc(er.desc) + '</div>' : '') +
+        '<div class="time">提交人：' + esc(er.by || pr.executor || '执行人') + ' · ' + esc(er.time || '') + '</div>'
+      : hasRecord
+        ? '<div class="empty">执行人已开始，尚未提交影像资料</div>'
+        : '<div class="empty">暂无执行记录，开始执行后可拍照 / 选相册 / 拍视频并添加描述</div>') + '</div></div>';
+
+  // 确认记录：多确认人逐行展示（含各自影像与描述），无确认工序显示说明
+  h += '<div class="card"><div class="ct"><span class="ci">✅</span>确认记录</div><div class="rec">';
+  if (!needConfirm) {
+    h += '<div class="empty">该工序无需确认，执行完成即工序完成</div>';
+  } else {
+    h += cfs.map(function (n) {
+      var r = recOf(n);
+      if (r) return '<div class="cfrow"><div class="av">' + esc(n[0]) + '</div><div style="flex:1;min-width:0"><div class="nm">' + esc(n) + '<span class="tag">已确认</span></div>' +
+        (r.desc ? '<div class="cm">' + esc(r.desc) + '</div>' : '') +
+        (r.media && r.media.length ? '<div class="mg">' + r.media.map(function (m) {
+          return '<div class="m' + (m.type === 'video' ? ' v' : '') + '">' + (m.type === 'video' ? '▶' : (m.src ? '<img src="' + esc(m.src) + '">' : '📷')) + '</div>';
+        }).join('') + '</div>' : '') +
+        '<div class="tm">' + esc(r.time || '') + '</div></div></div>';
+      return '<div class="cfrow"><div class="av wait">' + esc(n[0]) + '</div><div><div class="nm">' + esc(n) + '<span class="tag wait">待确认</span></div>' +
+        '<div class="cm">等待核验确认（仅可确认，不支持驳回）</div></div></div>';
+    }).join('');
+  }
+  h += '</div></div>';
+
+  // 底部操作：确认环节仅可确认（无驳回），全部确认人确认后工序完成
+  var op = '';
+  if (pr.status === 'todo') {
+    op = canStart
+      ? '<button class="btn primary" onclick="act(\'start\')">开始执行</button>'
+      : '<button class="btn disabled" disabled>前置未完成</button>';
+  } else if (pr.status === 'doing') {
+    op = needConfirm
+      ? '<button class="btn primary" onclick="openRec(\'exec\')">提交确认</button>'
+      : '<button class="btn primary" onclick="openRec(\'exec\')">完成工序</button>';
+  } else if (pr.status === 'confirming') {
+    var mine = me ? recOf(me.name) : null;
+    var isCf = me && cfs.indexOf(me.name) !== -1;
+    if (isCf && !mine) op = '<button class="btn primary" onclick="openRec(\'confirm\')">确认完成</button>';
+    else op = '<button class="btn disabled" disabled>' + (mine ? '已确认 · 等待其他确认人' : '等待确认人确认') + '</button>';
+  } else {
+    op = '<button class="btn disabled" disabled>已完成</button>';
+  }
+  h += '<div class="ops">' + op + '</div>';
+  document.getElementById('detail').innerHTML = h;
+}
+function toggleFold(kind) { folded[kind] = folded[kind] !== true; render(); }
+/* 开始执行：todo → 执行中（前置校验防绕过） */
+function act(action) {
+  var c = ctx(); if (!c.proc || action !== 'start') return;
+  if (!Store.canStartProcess(c.item, c.proc.id)) { Mix.toast('前置工序未完成'); return; }
+  c.proc.status = 'doing';
+  saveTask(c.task);
+  Mix.toast('已开始执行');
+  render();
+}
+
+/* ---------- 执行 / 确认提交弹层：真实拍照 / 相册 / 视频（最多 9 个影像）+ 文字描述 ---------- */
+var recMode = 'exec';        // exec=执行提交 | confirm=确认提交
+var recMedia = [];           // [{type:'image',src,name}|{type:'video',name}]
+function openRec(mode) {
+  var c = ctx(); if (!c.proc) return;
+  if (mode === 'confirm' && !c.proc.confirmRecs) c.proc.confirmRecs = [];
+  recMode = mode;
+  recMedia = [];
+  document.getElementById('recDesc').value = '';
+  document.getElementById('recTitle').textContent =
+    mode === 'confirm' ? '确认核验（' + (Store.procConfirmers(c.proc).join('、') || '') + '）' : (Store.procNeedConfirm(c.proc) ? '提交执行记录' : '完成工序');
+  Mix.showSheet('recMask');
+  renderRecMedia();
+}
+function closeRec() { Mix.hideSheet('recMask'); }
+function renderRecMedia() {
+  var box = document.getElementById('recMedia');
+  var h = recMedia.map(function (m, i) {
+    return '<div class="mi' + (m.type === 'video' ? ' v' : '') + '">' +
+      (m.type === 'video' ? '▶ ' + esc((m.name || '').slice(0, 8)) : (m.src ? '<img src="' + esc(m.src) + '">' : '📷')) +
+      '<span class="del" onclick="delMedia(' + i + ')">✕</span></div>';
+  }).join('');
+  if (recMedia.length < MEDIA_MAX) h += '<div class="add" onclick="pickMedia(\'album\')">＋</div>';
+  box.innerHTML = h;
+}
+function delMedia(i) { recMedia.splice(i, 1); renderRecMedia(); }
+function pickMedia(src) {
+  var el = { camera: 'srcCamera', album: 'srcAlbum', vcamera: 'srcVCamera', valbum: 'srcVAlbum' }[src];
+  var input = document.getElementById(el);
+  if (!input) return;
+  input.value = '';
+  input.onchange = function () { addFiles(input.files); };
+  input.click();
+}
+function addFiles(files) {
+  var pending = [];
+  for (var i = 0; i < files.length; i++) pending.push(files[i]);
+  pending = pending.slice(0, MEDIA_MAX - recMedia.length);
+  if (!pending.length) { Mix.toast('最多添加 ' + MEDIA_MAX + ' 个影像'); return; }
+  var done = 0;
+  pending.forEach(function (f) {
+    if (/^video\//.test(f.type)) {
+      recMedia.push({ type: 'video', name: f.name || '视频' });
+      if (++done === pending.length) renderRecMedia();
+      return;
+    }
+    // 图片压缩为缩略 dataURL（控制 localStorage 体积）
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var W = 160, scale = Math.min(1, W / img.width);
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        try { recMedia.push({ type: 'image', src: cv.toDataURL('image/jpeg', 0.7), name: f.name }); }
+        catch (e) { recMedia.push({ type: 'image', src: '', name: f.name }); }
+        if (++done === pending.length) renderRecMedia();
+      };
+      img.onerror = function () { recMedia.push({ type: 'image', src: '', name: f.name }); if (++done === pending.length) renderRecMedia(); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+}
+function submitRec() {
+  var c = ctx(); if (!c.proc) return;
+  var pr = c.proc, me = Mix.currentUser();
+  var desc = document.getElementById('recDesc').value.trim();
+  if (recMode === 'confirm') {
+    // 确认：仅确认人可确认，不支持驳回；全部确认人确认后工序完成
+    var cfs = Store.procConfirmers(pr);
+    if (cfs.indexOf(me.name) === -1) { Mix.toast('仅确认人可进行确认'); return; }
+    pr.confirmRecs = pr.confirmRecs || [];
+    for (var i = 0; i < pr.confirmRecs.length; i++) {
+      if (pr.confirmRecs[i].by === me.name) { pr.confirmRecs.splice(i, 1); break; }
+    }
+    pr.confirmRecs.push({ by: me.name, media: recMedia.slice(), desc: desc, time: nowText() });
+    var confirmed = cfs.filter(function (n) {
+      return pr.confirmRecs.some(function (r) { return r.by === n; });
+    });
+    if (confirmed.length >= cfs.length) {
+      pr.status = 'done';
+      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」全部确认人已确认，工序完成');
+      Mix.toast('全部确认完成，工序已完成');
+    } else {
+      Mix.toast('已记录确认（' + confirmed.length + '/' + cfs.length + '）');
+    }
+  } else {
+    // 执行提交：写入执行记录；无需确认工序直接完成，需确认工序进入确认中
+    pr.execRec = { media: recMedia.slice(), desc: desc, by: me.name, time: nowText() };
+    if (Store.procNeedConfirm(pr)) {
+      pr.status = 'confirming';
+      Mix.toast('已提交确认');
+    } else {
+      pr.status = 'done';
+      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」执行完成');
+      Mix.toast('工序已完成');
+    }
+  }
+  saveTask(c.task);
+  closeRec();
+  render();
+}
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('process-detail.html' + location.search); return; }
+  document.body.setAttribute('data-back', FROM);   // 从哪个项目详情进入就返回哪个
+  render();
+})();
+</script>
+</body>
+</html>

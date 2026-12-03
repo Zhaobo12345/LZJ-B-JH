@@ -1,0 +1,52 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 阶段维护
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e21]:
+      - generic [ref=e22]: 🔒
+      - generic [ref=e23]: 仅项目发起人可维护阶段
+      - generic [ref=e24]: 「开工准备」由项目发起人维护，可返回查看执行情况
+  - generic [ref=e25]:
+    - generic "收起 / 展开 原型导航" [ref=e26] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e27]: ▼
+    - generic [ref=e28]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e29] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e30] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e31] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e32] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e33] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e34] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e35] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e36] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与成员（小程序层级）" [ref=e37] [cursor=pointer]:
+      - /url: invite.html
+    - link "项目邀请与审批（项目层级）" [ref=e38] [cursor=pointer]:
+      - /url: project-invite.html
+    - generic [ref=e39]: 任务与模板
+    - link "任务列表" [ref=e40] [cursor=pointer]:
+      - /url: task-list.html
+    - link "阶段详情 / 执行确认" [ref=e41] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "阶段维护（发起人增删改结构）" [ref=e42] [cursor=pointer]:
+      - /url: task-maintain.html
+    - link "阶段模板" [ref=e43] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e44] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e45]: 消息
+    - link "消息" [ref=e46] [cursor=pointer]:
+      - /url: message-list.html

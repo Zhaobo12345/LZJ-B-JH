@@ -540,9 +540,10 @@ body {
   <!-- ===== 原型导航（框外右上，沿用旧项目主页） ===== -->
   <div class="page-nav">
     <div class="page-nav-title" onclick="togglePageNav()" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+    <a href="login.html">登录页</a>
     <a href="home.html">首页</a>
-    <a href="project-v2.html" class="active" id="navHasProj">项目主页（有项目）</a>
-    <a href="project-v2.html?state=empty" id="navNoProj">项目主页（无项目）</a>
+    <a href="project-v2.html?logged=1" class="active" id="navHasProj">项目主页（有项目）</a>
+    <a href="project-v2.html?state=empty&logged=1" id="navNoProj">项目主页（无项目）</a>
     <a href="project-v3.html">项目主页（V3）</a>
     <a href="project-detail-initial-v2.html">项目详情（初始-新版）</a>
     <a href="project-detail-completed-v2.html">项目详情（已完成-新版）</a>

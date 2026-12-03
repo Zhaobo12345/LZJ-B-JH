@@ -1,0 +1,141 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 任务
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21] [cursor=pointer]: 全部任务
+        - generic [ref=e22] [cursor=pointer]: 参与任务
+      - generic [ref=e23]:
+        - generic [ref=e24] [cursor=pointer]:
+          - generic [ref=e25]:
+            - generic [ref=e26]: 开工准备
+            - generic [ref=e27]: 1 阶段
+          - generic [ref=e28]: 阶段 → 施工项 → 工序（施工流程）
+          - generic [ref=e29]:
+            - generic [ref=e30]: 阶段 · 开工准备阶段
+            - generic [ref=e31]:
+              - generic [ref=e32]: 组织全屋放线
+              - generic [ref=e33]: 0/2 · 待开始
+            - generic [ref=e34]:
+              - generic [ref=e35]: 组织开工交底与验线
+              - generic [ref=e36]: 0/2 · 待开始
+            - generic [ref=e37]:
+              - generic [ref=e38]: 辅料验收
+              - generic [ref=e39]: 0/1 · 待开始
+        - generic [ref=e40] [cursor=pointer]:
+          - generic [ref=e41]:
+            - generic [ref=e42]: 签订合同
+            - generic [ref=e43]: 1 阶段
+          - generic [ref=e44]: 阶段 → 施工项 → 工序（施工流程）
+          - generic [ref=e45]:
+            - generic [ref=e46]: 阶段 · 合同签订阶段
+            - generic [ref=e47]:
+              - generic [ref=e48]: 基础施工合同
+              - generic [ref=e49]: 1/1 · 已完成
+            - generic [ref=e50]:
+              - generic [ref=e51]: 设计服务合同
+              - generic [ref=e52]: 1/1 · 已完成
+            - generic [ref=e53]:
+              - generic [ref=e54]: 水电施工合同
+              - generic [ref=e55]: 1/1 · 已完成
+            - generic [ref=e56]:
+              - generic [ref=e57]: 拆除施工合同
+              - generic [ref=e58]: 0/1 · 进行中
+            - generic [ref=e59]:
+              - generic [ref=e60]: 木作施工合同
+              - generic [ref=e61]: 0/1 · 待开始
+        - generic [ref=e62] [cursor=pointer]:
+          - generic [ref=e63]:
+            - generic [ref=e64]: 交底
+            - generic [ref=e65]: 1 阶段
+          - generic [ref=e66]: 阶段 → 施工项 → 工序（施工流程）
+          - generic [ref=e67]:
+            - generic [ref=e68]: 阶段 · 施工交底阶段
+            - generic [ref=e69]:
+              - generic [ref=e70]: 基础施工交底
+              - generic [ref=e71]: 1/1 · 已完成
+            - generic [ref=e72]:
+              - generic [ref=e73]: 水电交底
+              - generic [ref=e74]: 1/1 · 已完成
+            - generic [ref=e75]:
+              - generic [ref=e76]: 拆除交底
+              - generic [ref=e77]: 0/1 · 进行中
+            - generic [ref=e78]:
+              - generic [ref=e79]: 木作交底
+              - generic [ref=e80]: 0/1 · 待开始
+        - generic [ref=e81] [cursor=pointer]:
+          - generic [ref=e82]:
+            - generic [ref=e83]: 水电施工标准流程
+            - generic [ref=e84]: 1 阶段
+          - generic [ref=e85]: 阶段 → 施工项 → 工序（施工流程）
+          - generic [ref=e86]:
+            - generic [ref=e87]: 阶段 · 材料进场阶段
+            - generic [ref=e88]:
+              - generic [ref=e89]: 材料采购
+              - generic [ref=e90]: 2/2 · 已完成
+            - generic [ref=e91]:
+              - generic [ref=e92]: 布管布线施工
+              - generic [ref=e93]: 2/5 · 进行中
+        - generic [ref=e94] [cursor=pointer]:
+          - generic [ref=e95]:
+            - generic [ref=e96]: 竣工收尾
+            - generic [ref=e97]: 1 阶段
+          - generic [ref=e98]: 阶段 → 施工项 → 工序（施工流程）
+          - generic [ref=e99]:
+            - generic [ref=e100]: 阶段 · 竣工收尾阶段
+            - generic [ref=e101]:
+              - generic [ref=e102]: 全屋保洁与成品保护
+              - generic [ref=e103]: 0/1 · 待开始
+            - generic [ref=e104]:
+              - generic [ref=e105]: 竣工资料整理与归档
+              - generic [ref=e106]: 0/2 · 待开始
+    - generic [ref=e107]:
+      - generic [ref=e108] [cursor=pointer]:
+        - generic [ref=e109]: 📋
+        - generic [ref=e110]: 项目
+      - generic [ref=e111] [cursor=pointer]:
+        - generic [ref=e112]: 👤
+        - generic [ref=e113]: 我的
+  - generic [ref=e114]:
+    - generic "收起 / 展开 原型导航" [ref=e115] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e116]: ▼
+    - generic [ref=e117]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e118] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e119] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e120] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e121] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e122] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e123] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e124] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e125] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与成员（小程序层级）" [ref=e126] [cursor=pointer]:
+      - /url: invite.html
+    - link "项目邀请与审批（项目层级）" [ref=e127] [cursor=pointer]:
+      - /url: project-invite.html
+    - generic [ref=e128]: 任务与模板
+    - link "任务列表" [ref=e129] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e130] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e131] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e132] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e133]: 消息
+    - link "消息" [ref=e134] [cursor=pointer]:
+      - /url: message-list.html

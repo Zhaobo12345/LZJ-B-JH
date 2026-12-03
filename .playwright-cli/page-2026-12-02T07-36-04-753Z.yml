@@ -1,0 +1,74 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 全部项目
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]: ✎
+        - generic [ref=e22]:
+          - generic [ref=e23]: 完善实名资料，解锁完整协作
+          - generic [ref=e24]: 还缺：身份证号 · 创建/加入项目、任务、邀请前需完善
+        - generic [ref=e25] [cursor=pointer]: 去完善
+        - generic "稍后再说" [ref=e26] [cursor=pointer]: ×
+      - generic [ref=e27]:
+        - generic [ref=e28]: 我的项目
+        - button "＋ 创建项目" [ref=e29] [cursor=pointer]
+      - generic [ref=e30]:
+        - generic [ref=e31] [cursor=pointer]: 全部
+        - generic [ref=e32] [cursor=pointer]: 我发起的
+        - generic [ref=e33] [cursor=pointer]: 我加入的
+      - generic [ref=e35] [cursor=pointer]:
+        - generic [ref=e36]:
+          - generic [ref=e37]: 西安全屋整装
+          - generic [ref=e38]: 已加入
+        - generic [ref=e39]: 📍 西安市雁塔区***号***室
+        - generic [ref=e40]:
+          - generic [ref=e41]: 人员 4
+          - generic [ref=e42]: 任务 1
+    - generic [ref=e43]:
+      - generic [ref=e44] [cursor=pointer]:
+        - generic [ref=e45]: 📋
+        - generic [ref=e46]: 项目
+      - generic [ref=e47] [cursor=pointer]:
+        - generic [ref=e48]: 👤
+        - generic [ref=e49]: 我的
+  - generic [ref=e50]:
+    - generic "收起 / 展开 原型导航" [ref=e51] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e52]: ▼
+    - generic [ref=e53]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e54] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e55] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e56] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e57] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e58] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e59] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e60] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e61] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与审批" [ref=e62] [cursor=pointer]:
+      - /url: invite.html
+    - generic [ref=e63]: 任务与模板
+    - link "任务列表" [ref=e64] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e65] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e66] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e67] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e68]: 消息
+    - link "消息" [ref=e69] [cursor=pointer]:
+      - /url: message-list.html

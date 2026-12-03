@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>个人信息 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .prof-head { text-align: center; padding: 22px 0 14px; }
+  .prof-head .avatar { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: var(--grad-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 27px; box-shadow: 0 8px 18px rgba(22,119,255,.25); }
+  .prof-head .n { font-size: 18px; font-weight: 700; }
+  .prof-head .c { font-size: var(--fs-12); color: var(--text-3); margin-top: 4px; }
+  .info-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line-light); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { font-size: var(--fs-13); color: var(--text-2); flex-shrink: 0; }
+  .info-row .v { font-size: var(--fs-13); color: var(--text); font-weight: 500; text-align: right; margin-left: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .info-row .v.muted { color: var(--text-3); font-weight: 400; }
+  .info-row .edit-ic { color: var(--text-3); margin-left: 6px; font-size: 12px; flex-shrink: 0; }
+  .save { margin: 18px 16px 22px; }
+  .desc-box { padding: 12px 16px; background: var(--bg); font-size: var(--fs-12); color: var(--text-2); line-height: 1.7; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="个人信息" data-back="my.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="prof-head">
+      <div class="avatar" id="avatar">陈</div>
+      <div class="n" id="name">陈庄</div>
+      <div class="c" id="roleLine">平台成员 <span class="profile-status todo" id="completeBadge">资料待完善</span></div>
+    </div>
+    <div class="desc-box">手机号、姓名、身份证号为必填实名资料，用于项目实名与责任追溯；身份证号列表中仅显示脱敏信息。描述选填。</div>
+    <div class="group-card">
+      <div class="group-title">实名资料</div>
+      <div class="info-row" onclick="editField('name')"><span class="k">姓名 <span style="color:var(--danger)">*</span></span><span class="v" id="vName">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('phone')"><span class="k">手机号 <span style="color:var(--danger)">*</span></span><span class="v" id="vPhone">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('idCard')"><span class="k">身份证号 <span style="color:var(--danger)">*</span></span><span class="v" id="vIdCard">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('desc')"><span class="k">描述（选填）</span><span class="v muted" id="vDesc">—</span><span class="edit-ic">›</span></div>
+    </div>
+    <div class="group-card">
+      <div class="group-title">角色与账号</div>
+      <div class="info-row"><span class="k">平台角色</span><span class="v muted" id="vPlatformRole">平台成员</span></div>
+      <div class="info-row"><span class="k">登录方式</span><span class="v muted" id="vMethod">手机号一键登录</span></div>
+      <div class="info-row" onclick="Mix.toast('原型演示：暂无更多绑定')"><span class="k">账号绑定</span><span class="v muted">微信 / 手机号 ›</span></div>
+    </div>
+    <div class="save"><button class="btn btn-primary btn-block" onclick="finish()">完成</button></div>
+  </div>
+  <div class="mask" id="editMask">
+    <div class="sheet">
+      <div class="sheet-title" id="editTitle">编辑</div>
+      <div class="field"><input class="field-input" id="editInput" placeholder="请输入"></div>
+      <div class="field-hint" id="editHint"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="saveField()">保存</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('editMask')">取消</div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('profile.html'); return; }
+  render();
+})();
+function render() {
+  var u = Mix.currentUser();
+  var done = Store.isProfileComplete(u);
+  document.getElementById('avatar').textContent = u.avatar || (u.name || '用').slice(0, 1);
+  document.getElementById('name').textContent = u.name || '未填写';
+  var owned = Store.all('projects').filter(function (p) { return Store.isProjectOwner(p, u); }).length;
+  var role = Store.isPlatformAdmin(u) ? '平台管理员' : '平台成员';
+  document.getElementById('roleLine').innerHTML = role + (owned ? ' · 发起 ' + owned + ' 个项目' : '') +
+    ' <span class="profile-status ' + (done ? 'done' : 'todo') + '" id="completeBadge">' + (done ? '资料已完善' : '资料待完善') + '</span>';
+  document.getElementById('vPlatformRole').textContent = role;
+  document.getElementById('vName').textContent = u.name || '未填写';
+  document.getElementById('vPhone').textContent = Store.maskPhone(u.phone);
+  document.getElementById('vIdCard').textContent = Store.maskIdCard(u.idCard);
+  document.getElementById('vDesc').textContent = u.desc || '未填写';
+  var m = localStorage.getItem('mix_login_method');
+  document.getElementById('vMethod').textContent = m === 'wechat' ? '微信一键登录' : (m === 'guest' ? '演示态' : '手机号一键登录');
+}
+var editKey = '';
+function editField(key) {
+  editKey = key;
+  var labels = { name: '姓名', phone: '手机号', idCard: '身份证号', desc: '描述' };
+  var hints = {
+    name: '必填，真实姓名，用于项目实名',
+    phone: '必填，11 位手机号，用于账号与项目联系',
+    idCard: '必填，18 位身份证号，仅用于实名与责任追溯，列表脱敏展示',
+    desc: '选填，个人简介或补充说明'
+  };
+  var u = Mix.currentUser();
+  document.getElementById('editTitle').textContent = '编辑' + labels[key];
+  document.getElementById('editInput').value = u[key] || '';
+  document.getElementById('editHint').textContent = hints[key];
+  Mix.showSheet('editMask');
+}
+function saveField() {
+  var v = document.getElementById('editInput').value.trim();
+  if (editKey !== 'desc' && !v) { Mix.toast('此项为必填'); return; }
+  if (editKey === 'phone' && !/^1\d{10}$/.test(v)) { Mix.toast('请输入 11 位手机号'); return; }
+  if (editKey === 'idCard' && !/^\d{17}[\dXx]$/.test(v)) { Mix.toast('请输入 18 位身份证号'); return; }
+  var patch = {};
+  patch[editKey] = v;
+  if (editKey === 'name') patch.avatar = v.slice(0, 1);
+  Store.saveProfile(patch);
+  Mix.hideSheet('editMask');
+  render();
+  Mix.toast('已保存');
+}
+function finish() {
+  var u = Mix.currentUser();
+  if (!Store.isProfileComplete(u)) { Mix.toast('实名资料未完善，可在需要时再补'); }
+  var back = new URLSearchParams(location.search).get('return');
+  Mix.go(Mix.safeUrl(back, 'my.html'));
+}
+</script>
+</body>
+</html>

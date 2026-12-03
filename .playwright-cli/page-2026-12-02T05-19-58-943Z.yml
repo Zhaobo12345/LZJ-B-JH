@@ -1,0 +1,98 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 9:41
+      - generic [ref=e5]: 📶 🔋
+    - generic [ref=e6]:
+      - generic [ref=e7] [cursor=pointer]: ← 返回
+      - generic [ref=e8]: 全部任务
+      - generic "微信原生胶囊：由微信客户端渲染，开发者不可自定义其内容" [ref=e10]:
+        - generic [ref=e11]: ⋯
+        - generic [ref=e13]: ○
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - textbox "搜索任务名称..." [ref=e16]
+        - button "筛选" [ref=e17] [cursor=pointer]
+      - generic [ref=e18]:
+        - generic [ref=e20]:
+          - button "量房" [ref=e21] [cursor=pointer]
+          - button "初步设计" [ref=e22] [cursor=pointer]
+          - button "设计服务" [ref=e23] [cursor=pointer]
+          - button "基础施工服务" [ref=e24] [cursor=pointer]
+          - button "主材安装" [ref=e25] [cursor=pointer]
+          - button "售后" [ref=e26] [cursor=pointer]
+        - generic [ref=e27]:
+          - button "合同任务 0" [ref=e28] [cursor=pointer]:
+            - text: 合同任务
+            - generic [ref=e29]: "0"
+          - button "临时任务 3" [ref=e30] [cursor=pointer]:
+            - text: 临时任务
+            - generic [ref=e31]: "3"
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - text: 共
+            - generic [ref=e34]: "3"
+            - text: 个任务
+          - generic [ref=e35] [cursor=pointer]: 收起全部
+      - generic [ref=e37]:
+        - text: ↪ 🔒 ↪ 🔒 🔒 🔒 🔒 ↪ 🔒
+        - generic [ref=e41]:
+          - generic [ref=e43]: 该流程项不含合同
+          - generic [ref=e44]: 该项为纯任务流程项，任务统一在「临时任务」中查看
+    - generic [ref=e45]:
+      - generic [ref=e47]:
+        - text: 筛选条件
+        - generic [ref=e48] [cursor=pointer]: ×
+      - generic [ref=e49]:
+        - generic [ref=e50]: 任务归属
+        - generic [ref=e51]:
+          - button "全部 ✓" [ref=e52] [cursor=pointer]
+          - button "我参与" [ref=e53] [cursor=pointer]
+          - button "待我执行" [ref=e54] [cursor=pointer]
+          - button "待我确认" [ref=e55] [cursor=pointer]
+      - generic [ref=e56]:
+        - generic [ref=e57]: 任务状态
+        - generic [ref=e58]:
+          - generic [ref=e59] [cursor=pointer]: ✓ 全部状态
+          - generic [ref=e60] [cursor=pointer]: 待开始
+          - generic [ref=e61] [cursor=pointer]: 待配置
+          - generic [ref=e62] [cursor=pointer]: 执行中
+          - generic [ref=e63] [cursor=pointer]: 确认中
+          - generic [ref=e64] [cursor=pointer]: 已完成
+      - generic [ref=e65]: 已选条件
+      - generic [ref=e67]:
+        - button "重置" [ref=e68] [cursor=pointer]
+        - button "完成" [ref=e69] [cursor=pointer]
+    - generic [ref=e70]:
+      - generic [ref=e71] [cursor=pointer]: 原型导航
+      - link "项目主页（V2）" [ref=e72] [cursor=pointer]:
+        - /url: project-v2.html
+      - link "项目主页（V3）" [ref=e73] [cursor=pointer]:
+        - /url: project-v3.html
+      - link "登录页" [ref=e74] [cursor=pointer]:
+        - /url: login.html
+      - link "首页" [ref=e75] [cursor=pointer]:
+        - /url: home.html
+      - link "项目主页（进行中）" [ref=e76] [cursor=pointer]:
+        - /url: project-list.html
+      - link "任务列表" [ref=e77] [cursor=pointer]:
+        - /url: task-list.html
+      - link "合同详情" [ref=e78] [cursor=pointer]:
+        - /url: contract-detail.html
+      - link "任务详情（非工人）" [ref=e79] [cursor=pointer]:
+        - /url: task-detail.html
+      - link "任务详情（水电）" [ref=e80] [cursor=pointer]:
+        - /url: task-detail-shuidian.html
+      - link "我的" [ref=e81] [cursor=pointer]:
+        - /url: mine.html
+  - button "查看设计文档" [ref=e82] [cursor=pointer]:
+    - generic [ref=e83]: 📄
+    - generic [ref=e84]: 设计文档
+    - generic [ref=e85]: "2"
+  - dialog "设计文档" [ref=e86]:
+    - generic [ref=e87]:
+      - generic [ref=e88]:
+        - generic [ref=e89]: 设计文档
+        - generic [ref=e90]: —
+      - button "复制" [ref=e91] [cursor=pointer]
+      - button "关闭" [ref=e92] [cursor=pointer]: ×

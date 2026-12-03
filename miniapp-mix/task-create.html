@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>创建阶段 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .tip { margin: 12px 16px; padding: 10px 12px; background: var(--primary-bg); border-radius: 8px; color: var(--primary-deep); font-size: var(--fs-11); line-height: 1.7; }
+  .sel { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line-light); cursor: pointer; }
+  .sel .k { font-size: var(--fs-13); color: var(--text-2); }
+  .sel .v { font-size: var(--fs-13); color: var(--primary); font-weight: 600; }
+  .preview { margin: 12px 16px; background: #fff; border-radius: var(--r-card); padding: 14px; }
+  .preview .sec { font-size: var(--fs-12); color: var(--text-3); font-weight: 600; margin-bottom: 8px; }
+  .preview .stage { font-size: var(--fs-13); font-weight: 600; margin: 10px 0 4px; }
+  .preview .item { padding: 8px 10px; background: var(--bg); border-radius: 8px; margin: 4px 0; font-size: var(--fs-12); }
+  .preview .proc { color: var(--text-2); font-size: var(--fs-11); padding-left: 12px; line-height: 1.9; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="创建阶段" data-back="project-detail.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="tip">引用模板后，在项目中生成一个与模板内容相同的阶段（施工项 → 工序），可再指定执行人与确认人。</div>
+    <div class="sel" onclick="Mix.go('template-list.html?id=' + pid())">
+      <div class="k">选择模板</div><div class="v" id="tplName">请选择 →</div>
+    </div>
+    <div class="sel"><div class="k">所属项目</div><div class="v" id="projName">—</div></div>
+    <div class="preview" id="preview"><div class="sec">模板预览</div><div class="empty" style="padding:20px 8px"><div class="ic">📐</div><div class="title">请先选择模板</div></div></div>
+  </div>
+  <div style="padding:0 16px 16px"><button class="btn btn-primary btn-block" onclick="submit()">创建阶段</button></div>
+</div>
+<script>
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('task-create.html' + location.search); return; }
+  var q = new URLSearchParams(location.search);
+  var p = Store.find('projects', q.get('projectId') || 'p-1');
+  document.getElementById('projName').textContent = p ? p.name : '—';
+  var t = Store.find('templates', q.get('templateId') || 't-1');
+  if (t) { document.getElementById('tplName').textContent = t.name; renderPreview(t); }
+})();
+function pid() { return new URLSearchParams(location.search).get('projectId') || 'p-1'; }
+function tplId() { return new URLSearchParams(location.search).get('templateId') || 't-1'; }
+function renderPreview(t) {
+  var h = '<div class="sec">模板预览</div>';
+  (t.items || []).forEach(function (it) {
+    h += '<div class="item">施工项 · ' + it.name + '<div class="proc">' +
+      it.processes.map(function (p, i) { return (i + 1) + '. ' + p.name + (p.isFinal ? '（整体验收）' : ''); }).join('<br>') +
+      '</div></div>';
+  });
+  document.getElementById('preview').innerHTML = h;
+}
+function submit() {
+  var t = Store.find('templates', tplId());
+  var p = Store.find('projects', pid());
+  if (!t) { Mix.toast('请先选择模板'); return; }
+  var members = p ? (p.memberIds || []) : [];
+  // 阶段 = tasks 实体顶层，直接携带施工项（模板已扁平化：items -> processes）
+  var task = {
+    id: Store.uid('task'), projectId: p ? p.id : '', templateId: t.id, name: t.name,
+    order: t.order,   // 继承模板顺序，保证项目内阶段排序与模板口径一致
+    items: (t.items || []).map(function (it) {
+      var preset = Store.stdPreset(it.name);
+      return {
+      id: Store.uid('it'), name: it.name, evaluator: '', sequential: (it.sequential !== false),
+      processes: it.processes.map(function (pr, i) {
+        var n = pr.name || '';
+        return {
+        id: Store.uid('pr'), name: pr.name, isFinal: !!pr.isFinal, status: 'todo',
+        executor: members[i % Math.max(members.length, 1)] ? Store.find('users', members[i % members.length]).name : '未指派',
+        confirmers: [Store.find('users', members[0]) ? Store.find('users', members[0]).name : '未指派'],
+        // 三类标准与工艺参考示例：按施工项预置默认值，可在「阶段维护 - 编辑工序」中修改
+        execStandard: (preset.exec || '').replace(/\{n\}/g, n),
+        confirmStandard: (preset.confirm || '').replace(/\{n\}/g, n),
+        liableStandard: (preset.liable || '').replace(/\{n\}/g, n),
+        execRefs: [{ title: n + '施工示例', color: ['#6fa8ff','#82d4c8','#f6c177','#b0a4f5','#f08fa0','#7fc4e0'][i % 6] }],
+        confirmRefs: [{ title: n + '验收参考', color: ['#7fc4e0','#f08fa0','#b0a4f5','#f6c177','#82d4c8','#6fa8ff'][i % 6] }]
+      }; })
+    }; })
+  };
+  Store.add('tasks', task);
+  Store.addMessage('verify', '施工验证提醒', '新阶段「' + task.name + '」已创建，共 ' + task.items.length + ' 个施工项');
+  Mix.toast('阶段创建成功');
+  setTimeout(function () { location.href = 'task-detail.html?id=' + task.id + '&logged=1'; }, 600);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>创建项目 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=12">
+<style>
+  .form { padding: 16px; }
+  .tip-card { background: var(--primary-bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: var(--fs-12); color: var(--primary-deep); line-height: 1.7; }
+</style>
+<script src="js/app.js?v=12"></script>
+<script src="js/layout.js?v=12"></script>
+<script src="js/nav.js?v=12"></script>
+<script src="js/page-nav.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+</head>
+<body data-title="创建项目" data-back="project-detail.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="form">
+      <div class="tip-card">创建后你即为「该项目创建人」（项目层级），拥有本项目最高权限：审批加入、配置任务权限、指定执行/确认/评价人。这与小程序的平台管理员是两个独立层级；每个人可发起或加入多个项目。</div>
+      <div class="field">
+        <div class="field-label">项目名称 <span class="req">*</span></div>
+        <input class="field-input" id="pname" placeholder="例如：西安全屋整装" maxlength="30">
+      </div>
+      <div class="field">
+        <div class="field-label">项目地址 <span class="req">*</span></div>
+        <input class="field-input" id="paddr" placeholder="请输入施工地址" maxlength="60">
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:24px" onclick="submit()">创建项目</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () { if (!Mix.isLoggedIn()) Mix.requireLogin('project-create.html'); })();
+function submit() {
+  var name = document.getElementById('pname').value.trim();
+  var addr = document.getElementById('paddr').value.trim();
+  if (!name) { Mix.toast('请输入项目名称'); return; }
+  if (!addr) { Mix.toast('请输入项目地址'); return; }
+  ProfileGate.require('创建项目', function () { doCreate(name, addr); });
+}
+function doCreate(name, addr) {
+  var me = Mix.currentUser();
+  var p = {
+    id: Store.uid('p'), name: name, address: addr, ownerId: me.id,
+    memberIds: [me.id], perm: {}, createdAt: new Date().toISOString().slice(0, 10)
+  };
+  p.perm[me.id] = 'all';
+  Store.add('projects', p);
+  Mix.toast('项目创建成功');
+  setTimeout(function () { location.href = 'project-detail.html?id=' + p.id + '&logged=1'; }, 600);
+}
+</script>
+</body>
+</html>

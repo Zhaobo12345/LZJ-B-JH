@@ -1,0 +1,87 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic [ref=e13] [cursor=pointer]: ‹
+      - generic: 任务模板
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e15]:
+        - generic [ref=e16]: ⋯
+        - generic [ref=e18]: ○
+    - generic [ref=e19]:
+      - generic [ref=e20]: 模板为只读流程：阶段 → 施工项 → 工序。引用后生成与模板内容相同的任务，无临时任务概念。
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - generic [ref=e23]: 水电施工标准流程
+          - generic [ref=e24]:
+            - generic [ref=e25]: 阶段 1
+            - generic [ref=e26]: 施工项 2
+            - generic [ref=e27]: 工序 7
+          - generic [ref=e28]: 材料进场阶段：材料采购(2)、布管布线施工(5)
+          - button "引用此模板创建任务" [ref=e30] [cursor=pointer]
+        - generic [ref=e31]:
+          - generic [ref=e32]: 签订合同
+          - generic [ref=e33]:
+            - generic [ref=e34]: 阶段 1
+            - generic [ref=e35]: 施工项 5
+            - generic [ref=e36]: 工序 5
+          - generic [ref=e37]: 合同签订阶段：基础施工合同(1)、设计服务合同(1)、水电施工合同(1)、拆除施工合同(1)、木作施工合同(1)
+          - button "引用此模板创建任务" [ref=e39] [cursor=pointer]
+        - generic [ref=e40]:
+          - generic [ref=e41]: 交底
+          - generic [ref=e42]:
+            - generic [ref=e43]: 阶段 1
+            - generic [ref=e44]: 施工项 4
+            - generic [ref=e45]: 工序 4
+          - generic [ref=e46]: 施工交底阶段：基础施工交底(1)、水电交底(1)、拆除交底(1)、木作交底(1)
+          - button "引用此模板创建任务" [ref=e48] [cursor=pointer]
+        - generic [ref=e49]:
+          - generic [ref=e50]: 开工准备
+          - generic [ref=e51]:
+            - generic [ref=e52]: 阶段 1
+            - generic [ref=e53]: 施工项 3
+            - generic [ref=e54]: 工序 5
+          - generic [ref=e55]: 开工准备阶段：组织全屋放线(2)、组织开工交底与验线(2)、辅料验收(1)
+          - button "引用此模板创建任务" [ref=e57] [cursor=pointer]
+        - generic [ref=e58]:
+          - generic [ref=e59]: 竣工收尾
+          - generic [ref=e60]:
+            - generic [ref=e61]: 阶段 1
+            - generic [ref=e62]: 施工项 2
+            - generic [ref=e63]: 工序 3
+          - generic [ref=e64]: 竣工收尾阶段：全屋保洁与成品保护(1)、竣工资料整理与归档(2)
+          - button "引用此模板创建任务" [ref=e66] [cursor=pointer]
+  - generic [ref=e67]:
+    - generic "收起 / 展开 原型导航" [ref=e68] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e69]: ▼
+    - generic [ref=e70]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e71] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e72] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e73] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e74] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "全部项目" [ref=e75] [cursor=pointer]:
+      - /url: project-list.html
+    - link "创建项目" [ref=e76] [cursor=pointer]:
+      - /url: project-create.html
+    - link "人员信息" [ref=e77] [cursor=pointer]:
+      - /url: member-list.html
+    - link "动态" [ref=e78] [cursor=pointer]:
+      - /url: dynamic-list.html
+    - link "邀请与审批" [ref=e79] [cursor=pointer]:
+      - /url: invite.html
+    - generic [ref=e80]: 任务与模板
+    - link "任务列表" [ref=e81] [cursor=pointer]:
+      - /url: task-list.html
+    - link "任务详情 / 执行确认" [ref=e82] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "模板列表" [ref=e83] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e84] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e85]: 消息
+    - link "消息" [ref=e86] [cursor=pointer]:
+      - /url: message-list.html

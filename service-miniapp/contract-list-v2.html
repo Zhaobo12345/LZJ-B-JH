@@ -218,8 +218,10 @@ body {
 <!-- ===== 公共原型导航（右侧，可折叠，localStorage 记忆） ===== -->
 <div class="page-nav">
   <div class="page-nav-title" onclick="togglePageNav()" title="收起 / 展开 原型导航">原型导航 <span class="toggle-btn" id="pageNavToggle">▼</span></div>
+  <a href="project-v3.html">项目主页（V3）</a>
+  <a href="login.html">登录页</a>
   <a href="home.html">首页</a>
-  <a href="project-v2.html">项目主页（V2）</a>
+  <a href="project-v2.html?logged=1">项目主页（V2）</a>
   <a href="project-detail-initial-v2.html">项目详情（初始-新版）</a>
   <a href="project-detail-completed-v2.html">项目详情（已完成-新版）</a>
   <a href="project-info.html">项目信息</a>
@@ -239,7 +241,7 @@ body {
     </div>
   </div>
   <div class="nav-bar">
-    <a class="nb-back" href="project-v2.html" title="返回项目主页（V2）">‹</a>
+    <a class="nb-back" href="project-v2.html?logged=1" title="返回项目主页（V2）">‹</a>
     <div class="title">合同列表</div>
     <div class="nb-actions" style="right:auto;left:auto;position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px">
       <span class="nb-plus" id="navPlus" onclick="createContract()" title="发起合同">＋</span>
