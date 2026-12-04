@@ -1,0 +1,378 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 9:41
+    - generic [ref=e12]:
+      - generic: 项目详情
+      - generic "微信原生胶囊：由微信客户端渲染" [ref=e14]:
+        - generic [ref=e15]: ⋯
+        - generic [ref=e17]: ○
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20] [cursor=pointer]:
+          - generic [ref=e21]:
+            - generic [ref=e22]: 西安全屋整装
+            - generic [ref=e23]: 进行中
+          - generic [ref=e24]: ›
+        - generic [ref=e25]:
+          - generic [ref=e26]: 切换
+          - generic [ref=e27]: ▾
+      - generic:
+        - generic [ref=e28]:
+          - generic [ref=e29] [cursor=pointer]: 全部
+          - generic [ref=e30] [cursor=pointer]: 我发起的
+          - generic [ref=e31] [cursor=pointer]: 我加入的
+        - generic [ref=e33] [cursor=pointer]:
+          - generic [ref=e34]:
+            - text: 西安全屋整装
+            - generic [ref=e35]: 当前
+          - generic [ref=e36]: 📍 西安市雁塔区***号***室
+          - generic [ref=e37]: 我加入 · 4 人 · 进行中
+        - button "＋ 创建项目" [ref=e39] [cursor=pointer]
+    - generic [ref=e42]:
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45] [cursor=pointer]:
+            - text: 施工流程
+            - generic "已完成工序 / 工序总数" [ref=e46]: 29/51
+          - generic [ref=e47] [cursor=pointer]: 动态8
+          - generic [ref=e48] [cursor=pointer]:
+            - text: 项目人员4
+            - generic "待审批的加入申请" [ref=e49]: "1"
+        - generic [ref=e51]:
+          - generic [ref=e52]:
+            - generic [ref=e53]: 🔍
+            - textbox "搜索阶段/施工项/工序" [ref=e54]
+          - button "筛选" [ref=e55] [cursor=pointer]
+      - generic [ref=e58]:
+        - generic [ref=e59]:
+          - generic [ref=e60] [cursor=pointer]:
+            - generic [ref=e61]:
+              - generic [ref=e63]: 水电施工阶段
+              - generic [ref=e64]: ›
+            - generic [ref=e65]:
+              - generic [ref=e66]: 18/22 工序
+              - generic [ref=e67]: 3 个施工项
+          - generic [ref=e68]:
+            - generic [ref=e69]:
+              - generic [ref=e70] [cursor=pointer]:
+                - generic [ref=e72]: 强弱电
+                - generic [ref=e73]: 6/8 工序
+                - generic [ref=e74]: ▾
+              - generic [ref=e75]:
+                - generic [ref=e76] [cursor=pointer]:
+                  - generic [ref=e77]: ✓
+                  - generic [ref=e78]: 1. 交底
+                  - generic [ref=e79]: 已完成
+                - generic [ref=e80] [cursor=pointer]:
+                  - generic [ref=e81]: ✓
+                  - generic [ref=e82]: 2. 材料验收
+                  - generic [ref=e83]: 已完成
+                - generic [ref=e84] [cursor=pointer]:
+                  - generic [ref=e85]: ✓
+                  - generic [ref=e86]: 3. 放线
+                  - generic [ref=e87]: 已完成
+                - generic [ref=e88] [cursor=pointer]:
+                  - generic [ref=e89]: ✓
+                  - generic [ref=e90]: 4. 开槽
+                  - generic [ref=e91]: 已完成
+                - generic [ref=e92] [cursor=pointer]:
+                  - generic [ref=e93]: ✓
+                  - generic [ref=e94]: 5. 布线
+                  - generic [ref=e95]: 已完成
+                - generic [ref=e96] [cursor=pointer]:
+                  - generic [ref=e97]: ✓
+                  - generic [ref=e98]: 6. 穿线
+                  - generic [ref=e99]: 已完成
+                - generic [ref=e100] [cursor=pointer]:
+                  - generic [ref=e102]: 7. 出水口位置调整
+                  - generic [ref=e103]: 待执行
+                - generic [ref=e104] [cursor=pointer]:
+                  - generic [ref=e106]: 8. 验收 整体验收
+                  - generic [ref=e107]: 待执行
+            - generic [ref=e108]:
+              - generic [ref=e109] [cursor=pointer]:
+                - generic [ref=e110]: ✓
+                - generic [ref=e111]: 给水
+                - generic [ref=e112]: 7/7 工序
+                - generic [ref=e113]: ▾
+              - generic [ref=e114]:
+                - generic [ref=e115] [cursor=pointer]:
+                  - generic [ref=e116]: ✓
+                  - generic [ref=e117]: 1. 交底
+                  - generic [ref=e118]: 已完成
+                - generic [ref=e119] [cursor=pointer]:
+                  - generic [ref=e120]: ✓
+                  - generic [ref=e121]: 2. 材料验收
+                  - generic [ref=e122]: 已完成
+                - generic [ref=e123] [cursor=pointer]:
+                  - generic [ref=e124]: ✓
+                  - generic [ref=e125]: 3. 放线
+                  - generic [ref=e126]: 已完成
+                - generic [ref=e127] [cursor=pointer]:
+                  - generic [ref=e128]: ✓
+                  - generic [ref=e129]: 4. 开槽
+                  - generic [ref=e130]: 已完成
+                - generic [ref=e131] [cursor=pointer]:
+                  - generic [ref=e132]: ✓
+                  - generic [ref=e133]: 5. 布管
+                  - generic [ref=e134]: 已完成
+                - generic [ref=e135] [cursor=pointer]:
+                  - generic [ref=e136]: ✓
+                  - generic [ref=e137]: 6. 水路打压测试
+                  - generic [ref=e138]: 已完成
+                - generic [ref=e139] [cursor=pointer]:
+                  - generic [ref=e140]: ✓
+                  - generic [ref=e141]: 7. 验收 整体验收
+                  - generic [ref=e142]: 已完成
+            - generic [ref=e143]:
+              - generic [ref=e144] [cursor=pointer]:
+                - generic [ref=e146]: 排水
+                - generic [ref=e147]: 5/7 工序
+                - generic [ref=e148]: ▾
+              - generic [ref=e149]:
+                - generic [ref=e150] [cursor=pointer]:
+                  - generic [ref=e151]: ✓
+                  - generic [ref=e152]: 1. 交底
+                  - generic [ref=e153]: 已完成
+                - generic [ref=e154] [cursor=pointer]:
+                  - generic [ref=e155]: ✓
+                  - generic [ref=e156]: 2. 材料验收
+                  - generic [ref=e157]: 已完成
+                - generic [ref=e158] [cursor=pointer]:
+                  - generic [ref=e159]: ✓
+                  - generic [ref=e160]: 3. 放线
+                  - generic [ref=e161]: 已完成
+                - generic [ref=e162] [cursor=pointer]:
+                  - generic [ref=e163]: ✓
+                  - generic [ref=e164]: 4. 开槽
+                  - generic [ref=e165]: 已完成
+                - generic [ref=e166] [cursor=pointer]:
+                  - generic [ref=e167]: ✓
+                  - generic [ref=e168]: 5. 布管
+                  - generic [ref=e169]: 已完成
+                - generic [ref=e170] [cursor=pointer]:
+                  - generic [ref=e172]: 6. 闭水试验
+                  - generic [ref=e173]: 待确认
+                - generic [ref=e174] [cursor=pointer]:
+                  - generic [ref=e176]: 7. 验收 整体验收
+                  - generic [ref=e177]: 待执行
+        - generic [ref=e178]:
+          - generic [ref=e179] [cursor=pointer]:
+            - generic [ref=e180]:
+              - generic [ref=e182]: 木工施工阶段
+              - generic [ref=e183]: ›
+            - generic [ref=e184]:
+              - generic [ref=e185]: 6/10 工序
+              - generic [ref=e186]: 3 个施工项
+          - generic [ref=e187]:
+            - generic [ref=e188]:
+              - generic [ref=e189] [cursor=pointer]:
+                - generic [ref=e190]: ✓
+                - generic [ref=e191]: 吊顶与基层
+                - generic [ref=e192]: 5/5 工序
+                - generic [ref=e193]: ▾
+              - generic [ref=e194]:
+                - generic [ref=e195] [cursor=pointer]:
+                  - generic [ref=e196]: ✓
+                  - generic [ref=e197]: 1. 现场测量
+                  - generic [ref=e198]: 已完成
+                - generic [ref=e199] [cursor=pointer]:
+                  - generic [ref=e200]: ✓
+                  - generic [ref=e201]: 2. 深化图纸
+                  - generic [ref=e202]: 已完成
+                - generic [ref=e203] [cursor=pointer]:
+                  - generic [ref=e204]: ✓
+                  - generic [ref=e205]: 3. 轻钢龙骨吊顶封板
+                  - generic [ref=e206]: 已完成
+                - generic [ref=e207] [cursor=pointer]:
+                  - generic [ref=e208]: ✓
+                  - generic [ref=e209]: 4. 背景墙基层与造型制作
+                  - generic [ref=e210]: 已完成
+                - generic [ref=e211] [cursor=pointer]:
+                  - generic [ref=e212]: ✓
+                  - generic [ref=e213]: 5. 验收 整体验收
+                  - generic [ref=e214]: 已完成
+            - generic [ref=e215]:
+              - generic [ref=e216] [cursor=pointer]:
+                - generic [ref=e218]: 柜体制作
+                - generic [ref=e219]: 1/4 工序
+                - generic [ref=e220]: ▾
+              - generic [ref=e221]:
+                - generic [ref=e222] [cursor=pointer]:
+                  - generic [ref=e223]: ✓
+                  - generic [ref=e224]: 1. 现场柜体下料
+                  - generic [ref=e225]: 已完成
+                - generic [ref=e226] [cursor=pointer]:
+                  - generic [ref=e228]: 2. 柜体组装
+                  - generic [ref=e229]: 执行中
+                - generic [ref=e230] [cursor=pointer]:
+                  - generic [ref=e232]: 3. 五金安装
+                  - generic [ref=e233]: 待执行
+                - generic [ref=e234] [cursor=pointer]:
+                  - generic [ref=e236]: 4. 验收 整体验收
+                  - generic [ref=e237]: 待执行
+            - generic [ref=e238]:
+              - generic [ref=e239] [cursor=pointer]:
+                - generic [ref=e241]: 木工完工验收
+                - generic [ref=e242]: 0/1 工序
+                - generic [ref=e243]: ▾
+              - generic [ref=e245] [cursor=pointer]:
+                - generic [ref=e247]: 1. 木工工程完工验收 整体验收
+                - generic [ref=e248]: 待执行
+        - generic [ref=e249]:
+          - generic [ref=e250] [cursor=pointer]:
+            - generic [ref=e251]:
+              - generic [ref=e253]: 瓦工施工阶段
+              - generic [ref=e254]: ›
+            - generic [ref=e255]:
+              - generic [ref=e256]: 5/9 工序
+              - generic [ref=e257]: 3 个施工项
+          - generic [ref=e258]:
+            - generic [ref=e259]:
+              - generic [ref=e260] [cursor=pointer]:
+                - generic [ref=e261]: ✓
+                - generic [ref=e262]: 防水防渗
+                - generic [ref=e263]: 4/4 工序
+                - generic [ref=e264]: ▾
+              - generic [ref=e265]:
+                - generic [ref=e266] [cursor=pointer]:
+                  - generic [ref=e267]: ✓
+                  - generic [ref=e268]: 1. 地面找平
+                  - generic [ref=e269]: 已完成
+                - generic [ref=e270] [cursor=pointer]:
+                  - generic [ref=e271]: ✓
+                  - generic [ref=e272]: 2. 高分子防水刷制
+                  - generic [ref=e273]: 已完成
+                - generic [ref=e274] [cursor=pointer]:
+                  - generic [ref=e275]: ✓
+                  - generic [ref=e276]: 3. 闭水试验48小时
+                  - generic [ref=e277]: 已完成
+                - generic [ref=e278] [cursor=pointer]:
+                  - generic [ref=e279]: ✓
+                  - generic [ref=e280]: 4. 验收 整体验收
+                  - generic [ref=e281]: 已完成
+            - generic [ref=e282]:
+              - generic [ref=e283] [cursor=pointer]:
+                - generic [ref=e285]: 墙地砖铺贴
+                - generic [ref=e286]: 1/4 工序
+                - generic [ref=e287]: ▾
+              - generic [ref=e288]:
+                - generic [ref=e289] [cursor=pointer]:
+                  - generic [ref=e290]: ✓
+                  - generic [ref=e291]: 1. 墙砖铺贴
+                  - generic [ref=e292]: 已完成
+                - generic [ref=e293] [cursor=pointer]:
+                  - generic [ref=e295]: 2. 地砖铺贴
+                  - generic [ref=e296]: 待确认
+                - generic [ref=e297] [cursor=pointer]:
+                  - generic [ref=e299]: 3. 窗台石与门槛石安装
+                  - generic [ref=e300]: 待执行
+                - generic [ref=e301] [cursor=pointer]:
+                  - generic [ref=e303]: 4. 验收 整体验收
+                  - generic [ref=e304]: 待执行
+            - generic [ref=e305]:
+              - generic [ref=e306] [cursor=pointer]:
+                - generic [ref=e308]: 瓦工完工验收
+                - generic [ref=e309]: 0/1 工序
+                - generic [ref=e310]: ▾
+              - generic [ref=e312] [cursor=pointer]:
+                - generic [ref=e314]: 1. 泥瓦工程完工验收 整体验收
+                - generic [ref=e315]: 待执行
+        - generic [ref=e316]:
+          - generic [ref=e317] [cursor=pointer]:
+            - generic [ref=e318]:
+              - generic [ref=e320]: 油工施工阶段
+              - generic [ref=e321]: ›
+            - generic [ref=e322]:
+              - generic [ref=e323]: 0/10 工序
+              - generic [ref=e324]: 3 个施工项
+          - generic [ref=e325]:
+            - generic [ref=e326]:
+              - generic [ref=e327] [cursor=pointer]:
+                - generic [ref=e329]: 墙面基层
+                - generic [ref=e330]: 0/4 工序
+                - generic [ref=e331]: ▾
+              - generic [ref=e332]:
+                - generic [ref=e333] [cursor=pointer]:
+                  - generic [ref=e335]: 1. 墙面铲除
+                  - generic [ref=e336]: 待执行
+                - generic [ref=e337] [cursor=pointer]:
+                  - generic [ref=e339]: 2. 墙面挂网
+                  - generic [ref=e340]: 待执行
+                - generic [ref=e341] [cursor=pointer]:
+                  - generic [ref=e343]: 3. 批刮腻子三遍
+                  - generic [ref=e344]: 待执行
+                - generic [ref=e345] [cursor=pointer]:
+                  - generic [ref=e347]: 4. 验收 整体验收
+                  - generic [ref=e348]: 待执行
+            - generic [ref=e349]:
+              - generic [ref=e350] [cursor=pointer]:
+                - generic [ref=e352]: 乳胶漆涂饰
+                - generic [ref=e353]: 0/5 工序
+                - generic [ref=e354]: ▾
+              - generic [ref=e355]:
+                - generic [ref=e356] [cursor=pointer]:
+                  - generic [ref=e358]: 1. 打磨
+                  - generic [ref=e359]: 待执行
+                - generic [ref=e360] [cursor=pointer]:
+                  - generic [ref=e362]: 2. 底漆
+                  - generic [ref=e363]: 待执行
+                - generic [ref=e364] [cursor=pointer]:
+                  - generic [ref=e366]: 3. 顶面乳胶漆滚涂两遍
+                  - generic [ref=e367]: 待执行
+                - generic [ref=e368] [cursor=pointer]:
+                  - generic [ref=e370]: 4. 木作油漆与收口补缝
+                  - generic [ref=e371]: 待执行
+                - generic [ref=e372] [cursor=pointer]:
+                  - generic [ref=e374]: 5. 验收 整体验收
+                  - generic [ref=e375]: 待执行
+            - generic [ref=e376]:
+              - generic [ref=e377] [cursor=pointer]:
+                - generic [ref=e379]: 油工完工验收
+                - generic [ref=e380]: 0/1 工序
+                - generic [ref=e381]: ▾
+              - generic [ref=e383] [cursor=pointer]:
+                - generic [ref=e385]: 1. 基础施工完工验收 整体验收
+                - generic [ref=e386]: 待执行
+    - generic [ref=e387]:
+      - generic [ref=e388] [cursor=pointer]:
+        - generic [ref=e389]: 📋
+        - generic [ref=e390]: 项目
+      - generic [ref=e391] [cursor=pointer]:
+        - generic [ref=e392]: 👤
+        - generic [ref=e393]: 我的
+  - generic [ref=e394]:
+    - generic [ref=e395]: 角色切换（演示）
+    - generic [ref=e396] [cursor=pointer]: 普通成员
+    - generic [ref=e397] [cursor=pointer]: 项目创建人
+  - generic [ref=e398]:
+    - generic "收起 / 展开 原型导航" [ref=e399] [cursor=pointer]:
+      - text: 原型导航
+      - generic [ref=e400]: ▼
+    - generic [ref=e401]: 闭环主流程
+    - link "登录 / 注册（启动页）" [ref=e402] [cursor=pointer]:
+      - /url: login.html
+    - link "我的" [ref=e403] [cursor=pointer]:
+      - /url: my.html
+    - link "个人信息" [ref=e404] [cursor=pointer]:
+      - /url: profile.html
+    - link "项目主页 / 详情" [ref=e405] [cursor=pointer]:
+      - /url: project-detail.html
+    - link "创建项目" [ref=e406] [cursor=pointer]:
+      - /url: project-create.html
+    - link "邀请（小程序层级）" [ref=e407] [cursor=pointer]:
+      - /url: invite.html
+    - link "项目邀请与审批（项目层级）" [ref=e408] [cursor=pointer]:
+      - /url: project-invite.html
+    - generic [ref=e409]: 任务与模板
+    - link "阶段详情 / 执行确认" [ref=e410] [cursor=pointer]:
+      - /url: task-detail.html
+    - link "阶段维护（项目创建人增删改结构）" [ref=e411] [cursor=pointer]:
+      - /url: task-maintain.html
+    - link "施工流程模板" [ref=e412] [cursor=pointer]:
+      - /url: template-list.html
+    - link "施工项评价" [ref=e413] [cursor=pointer]:
+      - /url: evaluation.html
+    - generic [ref=e414]: 消息
+    - link "消息" [ref=e415] [cursor=pointer]:
+      - /url: message-list.html

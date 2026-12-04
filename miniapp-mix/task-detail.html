@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>阶段详情 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<link rel="stylesheet" href="common.css?v=14">
 <style>
   .hd { background: var(--grad-brand); color: #fff; padding: 16px; }
   .hd .n { font-size: 18px; font-weight: 700; }
@@ -48,13 +48,13 @@
   .hd .maint { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: var(--r-pill); background: #fff; color: var(--primary); font-size: 11px; border: none; cursor: pointer; }
   .mode-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; color: var(--text-2); background: var(--bg); margin-left: 6px; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
-<body data-title="阶段详情" data-back="task-list.html">
+<body data-title="阶段详情" data-back="project-detail.html">
 <div class="phone-frame">
   <div class="page-body"><div id="detail"></div></div>
   <div class="mask" id="evalMask">
@@ -194,7 +194,8 @@ function doAct(itemId, procId, action) {
   for (var i = 0; i < allTasks.length; i++) { if (allTasks[i].id === t.id) { allTasks[i] = t; break; } }
   Store.save('tasks', allTasks);
   if (action === 'confirm') {
-    Store.addMessage('verify', '施工验证提醒', '工序「' + p.name + '」已确认完成');
+    Store.addMessage('verify', '施工验证提醒', '工序「' + p.name + '」已确认完成',
+      Store.procDoneExtra(t, item, p));
     if (p.isFinal && Store.itemStatus(item) === 'done') {
       Store.addMessage('verify', '施工验证提醒', '施工项「' + item.name + '」已整体完成，可指定评价人');
       Mix.toast('末道工序完成，施工项已整体验收通过');

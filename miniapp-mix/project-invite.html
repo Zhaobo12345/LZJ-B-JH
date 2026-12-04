@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>项目邀请与审批 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<link rel="stylesheet" href="common.css?v=14">
 <style>
   .seg { display: flex; gap: 8px; padding: 12px 16px; }
   .seg .s { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #fff; color: var(--text-2); font-size: var(--fs-13); cursor: pointer; }
@@ -29,11 +29,11 @@
   .qr { text-align: center; padding: 24px; }
   .qr .box { width: 180px; height: 180px; margin: 0 auto 14px; border: 2px dashed var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 64px; color: var(--primary); background: #fff; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
 <body data-title="项目邀请与审批" data-back="project-detail.html">
 <div class="phone-frame">
@@ -56,7 +56,7 @@
       </div>
     </div>
     <div id="approveView" style="display:none">
-      <div class="steps">加入项目需本项目创建人审批通过。仅项目创建人可执行「同意加入 / 拒绝」，其他成员仅可查看申请进度。</div>
+      <div class="steps">加入项目需本项目创建人或被授予「用户加入项目审批」权限的成员审批通过。无审批权限的成员仅可查看申请进度。</div>
       <div id="approveList" style="margin-top:12px"></div>
     </div>
   </div>
@@ -117,10 +117,10 @@ function render() {
     document.getElementById('approveList').innerHTML = '<div class="empty"><div class="ic">📋</div><div class="title">暂无项目</div></div>';
     return;
   }
-  var isOwner = Store.isProjectOwner(p, me);
+  var canApprove = Store.canApproveJoin(p, me);
   head.innerHTML = '<div class="main"><div class="pn">' + p.name + '</div><div class="ps">' +
-    (p.memberIds || []).length + ' 人 · ' + (isOwner ? '本项目创建人' : '项目成员') + '</div></div>' +
-    '<span class="tag ' + (isOwner ? 'tag-primary' : 'tag-gray') + ' role">' + (isOwner ? '可审批' : '仅查看') + '</span>';
+    (p.memberIds || []).length + ' 人 · ' + (canApprove ? '可审批加入申请' : '项目成员') + '</div></div>' +
+    '<span class="tag ' + (canApprove ? 'tag-primary' : 'tag-gray') + ' role">' + (canApprove ? '可审批' : '仅查看') + '</span>';
 
   // 本项目已发出的邀请（仅项目层级）
   var sent = Store.all('invites').filter(function (iv) { return iv.projectId === p.id; });
@@ -130,16 +130,16 @@ function render() {
       '<div class="meta">' + iv.target + ' · ' + iv.createdAt + '</div></div>';
   }).join('') : '<div class="empty"><div class="ic">✉️</div><div class="title">本项目暂无邀请记录</div></div>';
 
-  // 加入审批：仅本项目、仅「对方已同意待审批」状态
+  // 加入审批：仅本项目、仅「对方已同意待审批」状态；可审批者（创建人 / 被授权成员）可操作
   var pend = sent.filter(function (iv) { return iv.status === 'accepted'; });
   document.getElementById('approveList').innerHTML = pend.length ? pend.map(function (iv) {
     return '<div class="inv"><div class="hd"><div class="n">' + (iv.targetName || iv.target) + '</div>' +
       '<span class="tag tag-warning">待审批</span></div>' +
       '<div class="meta">邀请人：' + iv.from + ' · ' + iv.createdAt + '</div>' +
-      (isOwner
+      (canApprove
         ? '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approve(\'' + iv.id + '\',true)">同意加入</button>' +
           '<button class="btn btn-plain btn-sm" onclick="approve(\'' + iv.id + '\',false)">拒绝</button></div>'
-        : '<div class="meta" style="margin-top:8px">仅本项目创建人可审批，你仅可查看</div>') +
+        : '<div class="meta" style="margin-top:8px">需项目创建人或被授权成员审批，你仅可查看</div>') +
       '</div>';
   }).join('') : '<div class="empty"><div class="ic">✅</div><div class="title">暂无待审批申请</div></div>';
 }
@@ -182,7 +182,7 @@ function approve(id, ok) {
   var me = Mix.currentUser();
   var proj = Store.find('projects', iv.projectId);
   if (!proj) { Mix.toast('项目不存在'); return; }
-  if (!Store.canManageProject(proj, me)) { Mix.toast('仅该项目创建人可审批'); return; }
+  if (!Store.canApproveJoin(proj, me)) { Mix.toast('你没有该项目的审批权限'); return; }
   Store.update('invites', id, { status: ok ? 'approved' : 'rejected' });
   if (ok) {
     var ids = proj.memberIds || [];
@@ -192,9 +192,12 @@ function approve(id, ok) {
       var perm = proj.perm || {}; perm[u.id] = 'part';
       Store.update('projects', proj.id, { memberIds: ids, perm: perm });
     }
-    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 已由项目创建人审批通过，正式加入项目「' + proj.name + '」');
+    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已审批通过，正式加入项目');
     Mix.toast('已同意加入');
-  } else { Mix.toast('已拒绝'); }
+  } else {
+    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已被驳回');
+    Mix.toast('已拒绝');
+  }
   render();
 }
 </script>

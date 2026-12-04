@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>消息 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<link rel="stylesheet" href="common.css?v=14">
 <style>
   .mcard { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line-light); cursor: pointer; }
   .mcard .ic { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
@@ -15,20 +15,34 @@
   .mcard .txt { font-size: var(--fs-12); color: var(--text-2); margin-top: 4px; line-height: 1.6; }
   .mcard .time { font-size: var(--fs-11); color: var(--text-3); margin-top: 6px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex-shrink: 0; }
+  /* ===== 我收到的邀请（自邀请页融合） ===== */
+  .inv-hd { display: flex; align-items: center; gap: 8px; padding: 14px 16px 8px; font-size: var(--fs-12); color: var(--text-3); }
+  .inv { background: #fff; border-radius: var(--r-card); margin: 0 16px 10px; padding: 14px; box-shadow: var(--shadow); }
+  .inv .row { display: flex; align-items: center; justify-content: space-between; }
+  .inv .n { font-size: var(--fs-15); font-weight: 600; }
+  .inv .meta { font-size: var(--fs-11); color: var(--text-3); margin-top: 4px; }
+  .inv .acts { display: flex; gap: 8px; margin-top: 12px; }
+  .inv .acts .btn { flex: 1; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
 <body data-title="消息" data-tab="project">
 <div class="phone-frame">
-  <div class="page-body"><div id="list"></div></div>
+  <div class="page-body">
+    <div id="inviteBox"></div>
+    <div id="approveBox"></div>
+    <div id="list"></div>
+  </div>
 </div>
 <script>
 (function () { if (!Mix.isLoggedIn()) { Mix.requireLogin('message-list.html'); return; } render(); })();
 function render() {
+  renderInvites();
+  renderJoinApprovals();
   var list = Store.all('messages');
   document.getElementById('list').innerHTML = list.length ? list.map(function (m) {
     return '<div class="mcard" onclick="read(\'' + m.id + '\')">' +
@@ -36,6 +50,83 @@ function render() {
       '<div class="main"><div class="t">' + m.title + (m.read ? '' : '<span class="dot"></span>') + '</div>' +
       '<div class="txt">' + m.text + '</div><div class="time">' + m.time + '</div></div></div>';
   }).join('') : '<div class="empty"><div class="ic">💬</div><div class="title">暂无消息</div></div>';
+}
+
+/* ===== 我收到的邀请：被邀请人视角（小程序邀请登录即注册；项目邀请需先同意，再由项目创建人审批） ===== */
+function renderInvites() {
+  var me = Mix.currentUser();
+  var mine = Store.all('invites').filter(function (iv) { return iv.status === 'invited' && iv.targetName === me.name; });
+  var html = mine.length ? '<div class="inv-hd">待确认邀请（' + mine.length + '）</div>' +
+    mine.map(function (iv) {
+      var isApp = Store.isAppInvite(iv);
+      return '<div class="inv"><div class="row"><div class="n">' + (isApp ? '小程序邀请' : (iv.projectName || '项目') + ' · 项目邀请') + '</div>' +
+        '<span class="tag tag-gray">待我确认</span></div>' +
+        '<div class="meta">邀请人：' + iv.from + ' · ' + iv.createdAt + (isApp ? '' : ' · 同意后由项目创建人审批') + '</div>' +
+        '<div class="acts"><button class="btn btn-primary btn-sm" onclick="acceptInvite(\'' + iv.id + '\')">同意加入</button></div></div>';
+    }).join('') : '';
+  document.getElementById('inviteBox').innerHTML = html;
+  document.getElementById('inviteBox').style.display = html ? '' : 'none';
+}
+function acceptInvite(id) {
+  var iv = Store.find('invites', id);
+  var isApp = iv ? Store.isAppInvite(iv) : true;
+  ProfileGate.require(isApp ? '加入小程序' : '加入项目', function () {
+    // 小程序：登录即注册直接加入；项目：先同意，转「待项目创建人审批」
+    Store.update('invites', id, { status: isApp ? 'joined' : 'accepted' });
+    var cur = Store.find('invites', id);
+    Store.addMessage('join', '人员加入提醒', isApp
+      ? cur.targetName + ' 已同意加入小程序（无需审批）'
+      : cur.targetName + ' 已同意加入项目「' + (cur.projectName || '') + '」，等待项目创建人审批');
+    render();
+    Mix.toast(isApp ? '已加入小程序' : '已同意加入，等待项目创建人审批');
+  });
+}
+
+/* ===== 加入审批：项目创建人或被授予「用户加入项目审批」权限的成员，可同意 / 驳回加入申请 ===== */
+function renderJoinApprovals() {
+  var me = Mix.currentUser();
+  var rows = [];
+  Store.all('projects').forEach(function (p) {
+    if (!Store.canApproveJoin(p, me)) return;
+    Store.all('invites').forEach(function (iv) {
+      if (iv.status === 'accepted' && iv.projectId === p.id) rows.push({ iv: iv, p: p });
+    });
+  });
+  var html = rows.length ? '<div class="inv-hd">加入审批（' + rows.length + '）</div>' +
+    rows.map(function (r) {
+      return '<div class="inv"><div class="row"><div class="n">' + (r.iv.targetName || r.iv.target) + ' · 申请加入「' + r.p.name + '」</div>' +
+        '<span class="tag tag-warning">待审批</span></div>' +
+        '<div class="meta">邀请人：' + r.iv.from + ' · ' + r.iv.createdAt + ' · 对方已同意，等待你审批</div>' +
+        '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',true)">同意加入</button>' +
+        '<button class="btn btn-plain btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',false)">驳回</button></div></div>';
+    }).join('') : '';
+  var box = document.getElementById('approveBox');
+  box.innerHTML = html;
+  box.style.display = html ? '' : 'none';
+}
+function approveJoin(id, yes) {
+  var iv = Store.find('invites', id);
+  if (!iv) return;
+  var me = Mix.currentUser();
+  var proj = Store.find('projects', iv.projectId);
+  if (!proj) { Mix.toast('项目不存在'); return; }
+  if (!Store.canApproveJoin(proj, me)) { Mix.toast('你没有该项目的审批权限'); return; }
+  Store.update('invites', id, { status: yes ? 'approved' : 'rejected' });
+  if (yes) {
+    var ids = proj.memberIds || [];
+    var u = Store.all('users').filter(function (x) { return x.name === iv.targetName; })[0];
+    if (u && ids.indexOf(u.id) === -1) {
+      ids.push(u.id);
+      var perm = proj.perm || {}; perm[u.id] = 'part';
+      Store.update('projects', proj.id, { memberIds: ids, perm: perm });
+    }
+    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已审批通过，正式加入项目');
+    Mix.toast('已同意加入');
+  } else {
+    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已被驳回');
+    Mix.toast('已驳回');
+  }
+  render();
 }
 function read(id) {
   Store.update('messages', id, { read: true });

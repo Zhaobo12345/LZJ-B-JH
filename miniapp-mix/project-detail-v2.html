@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>项目详情（工序清单） - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<link rel="stylesheet" href="common.css?v=14">
 <style>
   /* ===== 顶部项目切换条（交互参考 service-miniapp/project-v2.html） ===== */
   .topbar { flex-shrink: 0; background: #fff; padding: 8px 12px; position: relative; z-index: 30; border-bottom: 1px solid var(--line-light); }
@@ -37,7 +37,7 @@
   .proj-new-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: var(--grad-brand); color: #fff; font-size: var(--fs-13); font-weight: 500; font-family: inherit; cursor: pointer; }
   .proj-empty { text-align: center; font-size: var(--fs-12); color: var(--text-3); padding: 18px 0; }
 
-  /* ===== 项目人员卡（人员展示 + 查看人员信息 + 邀请入口合并） ===== */
+  /* ===== 项目成员卡（人员展示 + 查看人员信息 + 邀请入口合并） ===== */
   .pcard { background: #fff; border-radius: var(--r-card); margin: 12px 16px; box-shadow: var(--shadow); }
   .pcard .ph { display: flex; align-items: center; padding: 12px 14px 4px; }
   .pcard .ph .t { font-size: var(--fs-13); font-weight: 600; color: var(--text); }
@@ -85,9 +85,9 @@
   /* 施工流程 Tab 的工序完成进度胶囊（与动态 Tab 的纯数量角标区分） */
   .tabs .tb .c.pg { display: inline-block; padding: 1px 7px; border-radius: var(--r-pill); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
   .tabs .tb.active .c.pg { background: var(--primary); color: #fff; }
-  /* 项目人员 Tab：待审批角标（按权限展示，红色数字） */
+  /* 项目成员 Tab：待审批角标（按权限展示，红色数字） */
   .tabs .tb .c.ab { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 3px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; }
-  /* ===== 项目人员 Tab 内容 ===== */
+  /* ===== 项目成员 Tab 内容 ===== */
   .mem-wrap { padding-bottom: 12px; }
   .mem-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
   .mem-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 11px; border-radius: var(--r-pill); background: #f3f6fa; }
@@ -244,12 +244,39 @@
   .act-media .m { width: 48px; height: 48px; border-radius: 6px; position: relative; overflow: hidden; background: #dfe6f2; }
   .act-media .m .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
   .act-media .m .play::after { content: ''; width: 0; height: 0; border-left: 11px solid rgba(255,255,255,.95); border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  /* 工序完成动态：所属施工项区块（浅灰卡片 + 工序名称+状态清单） */
+  .act-scope { margin-top: 8px; border: 1px solid var(--line-light); border-radius: 8px; background: var(--bg); padding: 8px 10px; }
+  .act-scope .sc-hd { display: flex; align-items: center; gap: 6px; font-size: var(--fs-11); color: var(--text-2); font-weight: 600; }
+  .act-scope .sc-hd .sc-badge { display: inline-block; font-size: 10px; color: var(--primary); background: var(--primary-bg); border-radius: 4px; padding: 1px 6px; font-weight: 500; }
+  .act-scope .sc-task { font-size: 10px; color: var(--text-3); font-weight: 400; }
+  .act-scope .sc-list { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .act-scope .sc-row { display: flex; align-items: center; gap: 6px; font-size: var(--fs-11); color: var(--text-2); padding: 2px 0; }
+  .act-scope .sc-row .sc-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act-scope .sc-row .sc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .act-scope .sc-row.done .sc-dot { background: var(--success); }
+  .act-scope .sc-row.doing .sc-dot { background: var(--primary); }
+  .act-scope .sc-row.confirming .sc-dot { background: #fa8c16; }
+  .act-scope .sc-row .sc-st { font-size: 10px; color: var(--text-3); flex-shrink: 0; }
+  .act-scope .sc-row.done .sc-st { color: var(--success); }
+  .act-scope .sc-row.cur { background: var(--primary-bg); border-radius: 4px; margin: 0 -4px; padding: 2px 4px; color: var(--primary); font-weight: 600; }
+  .act-scope .sc-row.cur .sc-st { color: var(--primary); }
+  /* 当前工序最后一次操作的影像与描述：嵌在工序清单对应工序行下方 */
+  .act-scope .pr-rec { margin: 4px 0 6px 11px; padding: 7px 9px; background: #fff; border-left: 2px solid var(--primary); border-radius: 0 6px 6px 0; }
+  .act-scope .pr-hd { font-size: 10px; color: var(--text-2); font-weight: 600; }
+  .act-scope .pr-hd .pr-tag { display: inline-block; font-size: 10px; color: var(--primary); background: var(--primary-bg); border-radius: 4px; padding: 1px 5px; margin-right: 5px; font-weight: 500; }
+  .act-scope .pr-media { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .act-scope .pr-media .m { width: 44px; height: 44px; border-radius: 5px; overflow: hidden; position: relative; background: #dfe6f2; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; }
+  .act-scope .pr-media .m img { width: 100%; height: 100%; object-fit: cover; }
+  .act-scope .pr-media .m.v { background: #374151; font-size: 18px; }
+  .act-scope .pr-media .m.v .vt { position: absolute; right: 2px; bottom: 2px; font-size: 8px; color: #fff; }
+  .act-scope .pr-desc { font-size: var(--fs-11); color: var(--text-2); line-height: 1.55; margin-top: 6px; word-break: break-all; }
+  .act-scope .pr-empty { font-size: 10px; color: var(--text-3); margin-top: 5px; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
 <body data-title="项目详情" data-tab="project">
 <div class="phone-frame">
@@ -350,21 +377,22 @@ function render() {
   // 头部身份徽章已取消（冗余）；地址也不在此展示（查看走顶部项目名称右侧 › 图标展开的面板，内含各项目地址）
   var html = '';
 
-  // 待审批数：对方已同意、待本项目创建人审批（用于「项目人员」Tab 角标，按权限展示）
+  // 待审批数：对方已同意、待本项目创建人审批（用于「项目成员」Tab 角标，按权限展示）
   var pend = Store.all('invites').filter(function (iv) {
     return iv.status === 'accepted' && iv.projectId === p.id;
   });
 
-  // 施工流程 / 动态 / 项目人员 横向 Tab（项目人员已由独立卡片移入第三项；Tab+搜索+筛选整体吸顶）
+  // 施工流程 / 动态 / 项目成员 横向 Tab（项目成员已由独立卡片移入第三项；Tab+搜索+筛选整体吸顶）
   var dynCount = dynamicList(p).length;
   var memberCount = (p.memberIds || []).length;
-  // 审核人数按权限：创建人（含演示视角）显示待审批数，普通成员不显示
-  var auditBadge = isOwner && pend.length ? '<span class="c ab" title="待审批的加入申请">' + pend.length + '</span>' : '';
+  // 审核人数按权限：项目创建人或被授予「用户加入项目审批」权限者（含演示视角）显示待审批数，其他成员不显示
+  var canApprove = Store.canApproveJoin(p, me, demoRole() === 'owner');
+  var auditBadge = canApprove && pend.length ? '<span class="c ab" title="待审批的加入申请">' + pend.length + '</span>' : '';
   html += '<div class="card-wrap"><div class="flow-head" id="flowHead">' +
     '<div class="tabs">' +
     '<div class="tb' + (tab === 'task' ? ' active' : '') + '" onclick="switchTab(\'task\')">施工流程<span class="c pg" title="已完成工序 / 工序总数">' + done + '/' + procs + '</span></div>' +
     '<div class="tb' + (tab === 'dyn' ? ' active' : '') + '" onclick="switchTab(\'dyn\')">动态<span class="c">' + dynCount + '</span></div>' +
-    '<div class="tb' + (tab === 'member' ? ' active' : '') + '" onclick="switchTab(\'member\')">项目人员<span class="c">' + memberCount + '</span>' + auditBadge + '</div>' +
+    '<div class="tb' + (tab === 'member' ? ' active' : '') + '" onclick="switchTab(\'member\')">项目成员<span class="c">' + memberCount + '</span>' + auditBadge + '</div>' +
     '</div>' +
     (tab === 'task' ? renderFlowSearch() : '') +
     '</div><div class="tab-body" id="tabBody">' + renderTabBody(p, me) + '</div></div>';
@@ -677,16 +705,16 @@ function maintainTask(e, tid) {
   var back = 'project-detail-v2.html?id=' + encodeURIComponent(currentId());
   Mix.go('task-maintain.html?id=' + tid + '&from=' + encodeURIComponent(back));
 }
-/* 成员管理入口：项目创建人且有待审批申请时弹「邀请 / 审批」二选一面板；否则直接进邀请 */
+/* 成员管理入口：可审批者（创建人 / 被授权成员，含演示视角）且有待审批申请时弹「邀请 / 审批」二选一面板；否则直接进邀请 */
 function memberAction() {
   var p = Store.find('projects', currentId());
   if (!p) return;
   var me = Mix.currentUser();
-  var isOwner = Store.isProjectOwner(p, me) || demoRole() === 'owner';
+  var canApprove = Store.canApproveJoin(p, me, demoRole() === 'owner');
   var pend = Store.all('invites').filter(function (iv) {
     return iv.status === 'accepted' && iv.projectId === p.id;
   });
-  if (!isOwner || !pend.length) { inviteMember(); return; }   // 无待办 / 非项目创建人 → 直接邀请
+  if (!canApprove || !pend.length) { inviteMember(); return; }   // 无待办 / 无审批权限 → 直接邀请
   var n = document.getElementById('aiNum');
   if (n) n.textContent = pend.length;
   Mix.showSheet('memberActMask');
@@ -712,11 +740,20 @@ function dynamicList(p) {
     return !m.projectId || m.projectId === p.id;
   });
   msgs.forEach(function (m) {
-    acts.push({
+    var d = {
       id: m.id, projectId: p.id, userId: '', time: m.time, dateLabel: dateLabel(m.time),
       text: m.text, highlight: '', source: m.title || '', media: [],
       isSystem: true, msgType: m.type
-    });
+    };
+    // 工序完成动态：透传结构化字段（所属施工项 / 本工序 / 施工项工序清单快照）
+    if (m.procDone) {
+      d.procDone = true; d.taskId = m.taskId; d.taskName = m.taskName;
+      d.itemId = m.itemId; d.itemName = m.itemName;
+      d.procId = m.procId; d.procName = m.procName; d.itemProcs = m.itemProcs || [];
+      // 当前工序的执行 / 确认影像与描述（完成当时快照）
+      d.execRec = m.execRec || null; d.confirmRecs = m.confirmRecs || [];
+    }
+    acts.push(d);
   });
   // 时间倒序（系统消息按其时间参与排序）
   return acts.sort(function (a, b) { return a.time < b.time ? 1 : (a.time > b.time ? -1 : 0); });
@@ -752,7 +789,7 @@ function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
-/* ===== 项目人员 Tab：人员列表 + 权限编辑（角色切换在手机框外） ===== */
+/* ===== 项目成员 Tab：人员列表 + 权限编辑（角色切换在手机框外） ===== */
 function renderMemberTab(p, me) {
   var realOwner = Store.isProjectOwner(p, me);
   var isOwnerView = realOwner || demoRole() === 'owner';
@@ -763,7 +800,8 @@ function renderMemberTab(p, me) {
     return iv.status === 'accepted' && iv.projectId === p.id;
   });
   var html = '<div class="mem-wrap">';
-  // 搜索 + 邀请入口（整合图标，保留原审核角标语义）
+  // 搜索 + 邀请入口（整合图标，待审批角标按审批权限展示：创建人 / 被授权成员，含演示视角）
+  var canApproveView = Store.canApproveJoin(p, me, demoRole() === 'owner');
   html += '<div class="mem-bar"><div class="mem-search"><span class="ic">🔍</span>' +
     '<input id="memKw" placeholder="搜索姓名 / 工种" value="' + esc(memberKw) + '" oninput="memberSearch(this.value)">' +
     (memberKw ? '<span class="mem-clear" onclick="memberSearch(\'\')">✕</span>' : '') + '</div>' +
@@ -771,7 +809,7 @@ function renderMemberTab(p, me) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' +
         '<line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
-      (isOwnerView && pend.length ? '<span class="bdg">' + pend.length + '</span>' : '') +
+      (canApproveView && pend.length ? '<span class="bdg">' + pend.length + '</span>' : '') +
     '</div></div>';
   var kw = memberKw.trim();
   var shown = kw ? members.filter(function (u) { return (u.name + (u.craft || '')).indexOf(kw) !== -1; }) : members;
@@ -796,7 +834,10 @@ function memPermText(v) { return v === 'all' ? '全部任务' : '仅参与任务
 function memGetPerm(p, uid) { return (p.perm && p.perm[uid]) || (p.ownerId === uid ? 'all' : 'part'); }
 function memPermSummary(p, uid) {
   if (p.ownerId === uid) return memPermText(memGetPerm(p, uid)) + ' · 创建人';
-  return memPermText(memGetPerm(p, uid)) + (Store.hasFlowPerm(p, uid) ? ' · 可维护流程' : '');
+  var s = memPermText(memGetPerm(p, uid));
+  if (Store.hasApprovePerm(p, uid)) s += ' · 可审批加入';
+  if (Store.hasFlowPerm(p, uid)) s += ' · 可维护流程';
+  return s;
 }
 var memberKw = '';
 function memberSearch(v) {
@@ -828,21 +869,28 @@ function memSaveCraft() {
   render();
   Mix.toast('已保存工种备注');
 }
-var memPermId = '', memPermVal = 'part', memFlow = false;
+var memPermId = '', memPermVal = 'part', memFlow = false, memApprove = false;
 function memOpenPerm(id) {
   memPermId = id;
   var p = Store.find('projects', currentId());
   var u = Store.find('users', id);
   memPermVal = memGetPerm(p, id);
   memFlow = p.ownerId === id ? true : Store.hasFlowPerm(p, id);
+  memApprove = p.ownerId === id ? true : Store.hasApprovePerm(p, id);
   document.getElementById('memPermName').textContent = u.name;
   memPickPerm(memPermVal);
   memPickFlow(memFlow);
+  memPickApprove(memApprove);
   var opt = document.getElementById('memOptFlow');
   if (opt) {
     opt.style.display = '';
     // 项目创建人本人：只读展示（默认拥有维护施工流程，不可改派），非创建人可编辑
     opt.classList.toggle('ro', p.ownerId === id);
+  }
+  var ap = document.getElementById('memOptApprove');
+  if (ap) {
+    ap.style.display = '';
+    ap.classList.toggle('ro', p.ownerId === id);   // 创建人本人：审批权限同样只读（默认拥有）
   }
   Mix.showSheet('memPermMask');
 }
@@ -861,15 +909,66 @@ function memToggleFlow() {
   if (opt && opt.classList.contains('ro')) return;   // 项目创建人本人只读态，不可改派
   memPickFlow(!memFlow);
 }
+function memPickApprove(on) {
+  memApprove = !!on;
+  var opt = document.getElementById('memOptApprove');
+  if (opt) opt.classList.toggle('active', memApprove);
+}
+function memToggleApprove() {
+  var opt = document.getElementById('memOptApprove');
+  if (opt && opt.classList.contains('ro')) return;   // 项目创建人本人只读态，不可改派
+  memPickApprove(!memApprove);
+}
 function memSavePerm() {
   var p = Store.find('projects', currentId());
   var perm = Object.assign({}, p.perm || {});
   perm[memPermId] = memPermVal;
   Store.update('projects', p.id, { perm: perm });
-  if (p.ownerId !== memPermId) Store.setFlowPerm(p, memPermId, memFlow);
+  if (p.ownerId !== memPermId) {
+    Store.setFlowPerm(p, memPermId, memFlow);
+    Store.setApprovePerm(p, memPermId, memApprove);
+  }
   Mix.hideSheet('memPermMask');
   render();
   Mix.toast('已保存成员权限');
+}
+/* 工序完成动态：所属施工项区块
+   - 本工序：仅在对应工序行下方展示触发本条动态的最后一次操作（影像/描述），清单内高亮标识
+   - 非本工序：仅展示工序名称 + 状态 */
+/* 只取最后一次操作：有确认记录取最后一条，否则取执行记录；不展示生成该动态前的动作过程 */
+function procRecHtml(d) {
+  if (!d.procDone) return '';
+  var cfs = d.confirmRecs || [];
+  var lastConfirm = cfs.length ? cfs[cfs.length - 1] : null;
+  var rec = lastConfirm || d.execRec;
+  if (!rec) return '';
+  var label = lastConfirm ? '确认记录' : '执行记录';
+  var media = (rec.media || []).map(function (m) {
+    if (m.type === 'video') return '<div class="m v">▶<span class="vt">视频</span></div>';
+    return '<div class="m">' + (m.src ? '<img src="' + esc(m.src) + '" alt="">' : '📷') + '</div>';
+  }).join('');
+  var meta = [rec.by, rec.time].filter(Boolean).map(function (x) { return esc(x); }).join(' · ');
+  return '<div class="pr-rec">' +
+    '<div class="pr-hd"><span class="pr-tag">' + label + '</span>' + meta + '</div>' +
+    (media ? '<div class="pr-media">' + media + '</div>' : '') +
+    (rec.desc ? '<div class="pr-desc">' + esc(rec.desc) + '</div>' : '') +
+    (!media && !rec.desc ? '<div class="pr-empty">未提交影像与描述</div>' : '') +
+    '</div>';
+}
+function procScopeHtml(d) {
+  if (!d.procDone || !d.itemName) return '';
+  var rows = (d.itemProcs || []).map(function (sp) {
+    var cur = sp.id === d.procId;
+    var row = '<div class="sc-row ' + esc(sp.status || '') + (cur ? ' cur' : '') + '">' +
+      '<span class="sc-dot"></span>' +
+      '<span class="sc-n">' + (cur ? '★ ' : '') + esc(sp.name) + '</span>' +
+      '<span class="sc-st">' + esc(sp.statusText || '') + '</span></div>';
+    return row + (cur ? procRecHtml(d) : '');
+  }).join('');
+  return '<div class="act-scope">' +
+    '<div class="sc-hd"><span class="sc-badge">施工项</span>' + esc(d.itemName) +
+      (d.taskName ? '<span class="sc-task">' + esc(d.taskName) + '</span>' : '') + '</div>' +
+    '<div class="sc-list">' + rows + '</div></div>';
 }
 function renderDynTab(p) {
   var list = dynamicList(p);
@@ -884,6 +983,8 @@ function renderDynTab(p) {
           return '<div class="m" style="background:' + m.color + '">' + (m.video ? '<div class="play"></div>' : '') + '</div>';
         }).join('') + '</div>'
       : '';
+    // 工序完成动态：本工序主内容保持动态原有字段，下方展示其隶属施工项（其他工序仅名称+状态）
+    var scopeHtml = procScopeHtml(d);
     return '<div class="act-item">' +
       '<div class="act-hd">' +
         '<div class="act-av" style="background:' + color + '">' + esc(avatar) + '</div>' +
@@ -895,7 +996,7 @@ function renderDynTab(p) {
       '</div>' +
       '<div class="act-txt">' + hlText(d.text, d.highlight) + '</div>' +
       (d.source ? '<div class="act-src">来源：' + esc(d.source) + '</div>' : '') +
-      mediaHtml +
+      mediaHtml + scopeHtml +
       '</div>';
   }).join('') + '</div>';
 }
@@ -1006,7 +1107,7 @@ function bindStickyTabs() {
     <div class="sheet-close" onclick="Mix.hideSheet('memberActMask')">取消</div>
   </div>
 </div>
-<!-- 项目人员 Tab：工种备注 -->
+<!-- 项目成员 Tab：工种备注 -->
 <div class="mask" id="memEditMask">
   <div class="sheet">
     <div class="sheet-title">备注工种</div>
@@ -1016,7 +1117,7 @@ function bindStickyTabs() {
     <div class="sheet-close" onclick="Mix.hideSheet('memEditMask')">取消</div>
   </div>
 </div>
-<!-- 项目人员 Tab：成员权限（任务查看范围 + 功能权限） -->
+<!-- 项目成员 Tab：成员权限（任务查看范围 + 功能权限） -->
 <div class="mask" id="memPermMask">
   <div class="sheet">
     <div class="sheet-title">成员权限设置</div>
@@ -1032,6 +1133,9 @@ function bindStickyTabs() {
     </div>
     <div class="field-label">功能权限</div>
     <div class="perm-opts">
+      <div class="perm-opt" id="memOptApprove" onclick="memToggleApprove()">
+        <div class="po-main"><div class="po-t">用户加入项目审批</div><div class="po-s">可同意 / 驳回他人的加入申请（项目创建人默认拥有）</div></div><div class="po-check">✓</div>
+      </div>
       <div class="perm-opt" id="memOptFlow" onclick="memToggleFlow()">
         <div class="po-main"><div class="po-t">维护施工流程</div><div class="po-s">可增加阶段、维护阶段结构（项目创建人默认拥有）</div></div><div class="po-check">✓</div>
       </div>

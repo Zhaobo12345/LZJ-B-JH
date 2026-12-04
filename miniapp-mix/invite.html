@@ -3,56 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>邀请与成员 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<title>邀请 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=14">
 <style>
-  .seg { display: flex; gap: 8px; padding: 12px 16px; }
-  .seg .s { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #fff; color: var(--text-2); font-size: var(--fs-13); cursor: pointer; }
-  .seg .s.active { background: var(--primary); color: #fff; font-weight: 600; }
   .way { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line-light); cursor: pointer; }
+  .way:last-child { border-bottom: none; }
   .way .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
   .way .main { flex: 1; min-width: 0; }
   .way .t { font-size: var(--fs-15); font-weight: 600; }
   .way .s { font-size: var(--fs-11); color: var(--text-3); margin-top: 3px; }
   .way .arrow { color: var(--text-3); flex-shrink: 0; }
-  .steps { margin: 0 16px; padding: 12px 14px; background: var(--warning-bg); border-radius: 10px; font-size: var(--fs-12); color: #a65a00; line-height: 1.8; }
-  .inv { background: #fff; border-radius: var(--r-card); margin: 10px 16px; padding: 14px; box-shadow: var(--shadow); }
-  .inv .hd { display: flex; align-items: center; justify-content: space-between; }
-  .inv .n { font-size: var(--fs-15); font-weight: 600; }
-  .inv .meta { font-size: var(--fs-11); color: var(--text-3); margin-top: 4px; }
-  .inv .acts { display: flex; gap: 8px; margin-top: 12px; }
-  .inv .acts .btn { flex: 1; }
+  .steps { margin: 12px 16px 0; padding: 12px 14px; background: var(--warning-bg); border-radius: 10px; font-size: var(--fs-12); color: #a65a00; line-height: 1.8; }
   .qr { text-align: center; padding: 24px; }
   .qr .box { width: 180px; height: 180px; margin: 0 auto 14px; border: 2px dashed var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 64px; color: var(--primary); background: #fff; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
-<body data-title="邀请与成员" data-back="my.html">
+<body data-title="邀请" data-back="my.html">
 <div class="phone-frame">
   <div class="page-body">
-    <div class="seg">
-      <div class="s active" id="tabSend" onclick="switchTab('send')">邀请加入小程序</div>
-      <div class="s" id="tabReceive" onclick="switchTab('receive')">我收到的邀请</div>
-    </div>
-    <div id="sendView">
-      <div class="steps">小程序层级邀请：对方登录即完成注册并加入，无需任何人审批。若要把对方加入某个具体项目，请前往「项目详情 → 邀请成员」发起项目邀请。</div>
-      <div class="group-card" style="margin-top:12px">
-        <div class="way" onclick="showQR()"><div class="ic">▦</div><div class="main"><div class="t">二维码邀请</div><div class="s">生成小程序码海报，扫码即注册加入</div></div><div class="arrow">›</div></div>
-        <div class="way" onclick="Mix.toast('微信好友邀请（原型演示）：将唤起微信会话选择好友')"><div class="ic">💬</div><div class="main"><div class="t">微信好友邀请</div><div class="s">分享给好友，对方登录即完成注册</div></div><div class="arrow">›</div></div>
-        <div class="way" onclick="inviteInApp()"><div class="ic">👥</div><div class="main"><div class="t">小程序内人员邀请</div><div class="s">从平台内已有人员中选择</div></div><div class="arrow">›</div></div>
-      </div>
-      <div class="group-card" style="margin-top:12px">
-        <div class="group-title">我发出的邀请</div>
-        <div id="myInvites"></div>
-      </div>
-    </div>
-    <div id="receiveView" style="display:none">
-      <div class="steps">收到的小程序邀请点「同意加入」即可完成注册并加入，无需审批；加入前需已完善实名资料（姓名 / 手机号 / 身份证号）。</div>
-      <div id="receiveList" style="margin-top:12px"></div>
+    <div class="steps">小程序层级邀请：对方登录即完成注册并加入，无需任何人审批，邀请不做记录。若要把对方加入某个具体项目，请前往「项目详情 → 邀请成员」发起项目邀请；我收到的邀请请在「消息」中查看。</div>
+    <div class="group-card" style="margin-top:12px">
+      <div class="way" onclick="showQR()"><div class="ic">▦</div><div class="main"><div class="t">二维码邀请</div><div class="s">生成小程序码海报，扫码即注册加入</div></div><div class="arrow">›</div></div>
+      <div class="way" onclick="Mix.toast('微信好友邀请（原型演示）：将唤起微信会话选择好友')"><div class="ic">💬</div><div class="main"><div class="t">微信好友邀请</div><div class="s">分享给好友，对方登录即完成注册</div></div><div class="arrow">›</div></div>
     </div>
   </div>
   <div class="mask" id="qrMask">
@@ -63,95 +40,12 @@
       <div class="sheet-close" onclick="Mix.hideSheet('qrMask')">关闭</div>
     </div>
   </div>
-  <div class="mask" id="userMask">
-    <div class="sheet">
-      <div class="sheet-title">选择平台内人员</div>
-      <div id="userList"></div>
-      <div class="sheet-close" onclick="Mix.hideSheet('userMask')">取消</div>
-    </div>
-  </div>
 </div>
 <script>
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('invite.html' + location.search); return; }
-  var t = new URLSearchParams(location.search).get('tab');
-  switchTab(t === 'receive' ? 'receive' : 'send');
-  render();
 })();
-function switchTab(t) {
-  document.getElementById('sendView').style.display = t === 'send' ? '' : 'none';
-  document.getElementById('receiveView').style.display = t === 'receive' ? '' : 'none';
-  document.getElementById('tabSend').classList.toggle('active', t === 'send');
-  document.getElementById('tabReceive').classList.toggle('active', t === 'receive');
-}
-function statusText(s) {
-  return { invited: '已邀请·待对方同意', joined: '已加入·登录即注册', accepted: '对方已同意·待项目创建人审批', approved: '已加入', rejected: '已拒绝' }[s] || s;
-}
-function statusTag(s) {
-  return { invited: 'tag-gray', joined: 'tag-success', accepted: 'tag-warning', approved: 'tag-success', rejected: 'tag-danger' }[s] || 'tag-gray';
-}
-function render() {
-  var me = Mix.currentUser();
-  var invites = Store.all('invites');
-
-  // 我发出的邀请：小程序层级记录（无 projectId）
-  var sent = invites.filter(function (iv) { return Store.isAppInvite(iv); });
-  document.getElementById('myInvites').innerHTML = sent.length ? sent.map(function (iv) {
-    return '<div class="inv"><div class="hd"><div class="n">' + iv.from + ' → ' + (iv.targetName || iv.target) + '</div>' +
-      '<span class="tag ' + statusTag(iv.status) + '">' + statusText(iv.status) + '</span></div>' +
-      '<div class="meta">' + iv.target + ' · ' + iv.createdAt + '</div></div>';
-  }).join('') : '<div class="empty"><div class="ic">✉️</div><div class="title">暂无邀请</div></div>';
-
-  // 我收到的邀请：被邀请人视角（小程序邀请登录即注册；项目邀请需先同意，再由项目创建人审批）
-  var mine = invites.filter(function (iv) { return iv.status === 'invited' && iv.targetName === me.name; });
-  document.getElementById('receiveList').innerHTML = mine.length ? mine.map(function (iv) {
-    var isApp = Store.isAppInvite(iv);
-    return '<div class="inv"><div class="hd"><div class="n">' + (isApp ? '小程序邀请' : (iv.projectName || '项目') + ' · 项目邀请') + '</div>' +
-      '<span class="tag tag-gray">待我确认</span></div>' +
-      '<div class="meta">邀请人：' + iv.from + ' · ' + iv.createdAt + (isApp ? '' : ' · 同意后由项目创建人审批') + '</div>' +
-      '<div class="acts"><button class="btn btn-primary btn-sm" onclick="acceptInvite(\'' + iv.id + '\')">同意加入</button></div></div>';
-  }).join('') : '<div class="empty"><div class="ic">✉️</div><div class="title">暂无待确认邀请</div></div>';
-}
-function acceptInvite(id) {
-  var iv = Store.find('invites', id);
-  var isApp = iv ? Store.isAppInvite(iv) : true;
-  ProfileGate.require(isApp ? '加入小程序' : '加入项目', function () {
-    // 小程序：登录即注册直接加入；项目：先同意，转「待项目创建人审批」
-    Store.update('invites', id, { status: isApp ? 'joined' : 'accepted' });
-    var cur = Store.find('invites', id);
-    Store.addMessage('join', '人员加入提醒', isApp
-      ? cur.targetName + ' 已同意加入小程序（无需审批）'
-      : cur.targetName + ' 已同意加入项目「' + (cur.projectName || '') + '」，等待项目创建人审批');
-    render();
-    Mix.toast(isApp ? '已加入小程序' : '已同意加入，等待项目创建人审批');
-  });
-}
 function showQR() { Mix.showSheet('qrMask'); }
-function inviteInApp() {
-  var me = Mix.currentUser();
-  var users = Store.all('users').filter(function (u) { return u.id !== me.id; });
-  document.getElementById('userList').innerHTML = users.length ? users.map(function (u) {
-    return '<div class="menu-row" onclick="sendInvite(\'' + u.id + '\',\'' + u.name + '\')"><div class="mr-ic">' + (u.avatar || u.name.slice(0,1)) + '</div>' +
-      '<div class="mr-main"><div class="mr-name">' + u.name + '</div><div class="mr-sub">' + (u.craft || '未备注工种') + '</div></div><div class="mr-arrow">›</div></div>';
-  }).join('') : '<div class="empty"><div class="title">没有其他可邀请用户</div></div>';
-  Mix.showSheet('userMask');
-}
-function sendInvite(uid, name) {
-  Mix.hideSheet('userMask');
-  ProfileGate.require('发出邀请', function () { doSendInvite(name); });
-}
-function doSendInvite(name) {
-  var me = Mix.currentUser();
-  // 小程序层级：登录即注册，发出即视为已加入，不产生审批
-  Store.add('invites', {
-    id: Store.uid('iv'), from: me.name, target: '小程序', targetName: name,
-    projectId: '', projectName: '', status: 'joined',
-    createdAt: new Date().toISOString().slice(0, 10)
-  });
-  Store.addMessage('join', '人员加入提醒', name + ' 已收到小程序邀请，登录即完成注册并加入（无需审批）');
-  Mix.toast('邀请已发出，对方登录即注册加入，无需审批');
-  render();
-}
 </script>
 </body>
 </html>

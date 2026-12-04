@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>工序详情 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=12">
+<link rel="stylesheet" href="common.css?v=14">
 <style>
   /* 工序详情：参考 service-miniapp 任务详情（蓝色头 + 流程条 + 人员卡 + 三类标准 + 记录卡） */
   .phd { background: var(--grad-brand); color: #fff; padding: 16px 16px 18px; }
@@ -97,11 +97,11 @@
   .rec-textarea:focus { border-color: var(--primary); }
   .field-label { font-size: var(--fs-12); color: var(--text-2); font-weight: 600; margin: 6px 0 4px; }
 </style>
-<script src="js/app.js?v=12"></script>
-<script src="js/layout.js?v=12"></script>
-<script src="js/nav.js?v=12"></script>
-<script src="js/page-nav.js?v=12"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=14"></script>
+<script src="js/page-nav.js?v=14"></script>
+<script src="js/store.js?v=14"></script>
 </head>
 <body data-title="工序详情" data-back="project-detail-v2.html">
 <div class="phone-frame">
@@ -417,7 +417,8 @@ function submitRec() {
     });
     if (confirmed.length >= cfs.length) {
       pr.status = 'done';
-      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」全部确认人已确认，工序完成');
+      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」全部确认人已确认，工序完成',
+        Store.procDoneExtra(c.task, c.item, pr));
       Mix.toast('全部确认完成，工序已完成');
     } else {
       Mix.toast('已记录确认（' + confirmed.length + '/' + cfs.length + '）');
@@ -430,7 +431,8 @@ function submitRec() {
       Mix.toast('已提交确认');
     } else {
       pr.status = 'done';
-      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」执行完成');
+      Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」执行完成',
+        Store.procDoneExtra(c.task, c.item, pr));
       Mix.toast('工序已完成');
     }
   }

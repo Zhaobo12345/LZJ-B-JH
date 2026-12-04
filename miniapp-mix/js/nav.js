@@ -1,6 +1,6 @@
 /* ==========================================================================
    miniapp-mix/js/nav.js — 右侧原型导航（统一注入）
-   页面清单对齐交付阶段规格（14 页）
+   页面清单对齐交付阶段规格（12 页）
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,17 +11,13 @@
     { href: 'my.html',            text: '我的' },
     { href: 'profile.html',       text: '个人信息' },
     { href: 'project-detail.html',text: '项目主页 / 详情' },
-    { href: 'project-list.html',  text: '全部项目' },
     { href: 'project-create.html',text: '创建项目' },
-    { href: 'member-list.html',   text: '人员信息' },
-    { href: 'dynamic-list.html',  text: '动态' },
-    { href: 'invite.html',        text: '邀请与成员（小程序层级）' },
+    { href: 'invite.html',        text: '邀请（小程序层级）' },
     { href: 'project-invite.html', text: '项目邀请与审批（项目层级）' },
     { group: '任务与模板' },
-    { href: 'task-list.html',     text: '任务列表' },
     { href: 'task-detail.html',   text: '阶段详情 / 执行确认' },
     { href: 'task-maintain.html', text: '阶段维护（项目创建人增删改结构）' },
-    { href: 'template-list.html', text: '阶段模板' },
+    { href: 'template-list.html', text: '施工流程模板' },
     { href: 'evaluation.html',    text: '施工项评价' },
     { group: '消息' },
     { href: 'message-list.html',  text: '消息' }

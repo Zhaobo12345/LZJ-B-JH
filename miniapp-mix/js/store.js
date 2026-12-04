@@ -130,11 +130,13 @@
     ];
     var projects = [
       { id: 'p-1', name: '西安全屋整装', address: '西安市雁塔区***号***室', ownerId: 'u-wang',
-        memberIds: ['u-admin','u-wang','u-li','u-zhao'], perm: { 'u-admin':'all','u-wang':'all','u-li':'part','u-zhao':'part' }, createdAt: '2026-11-20' },
+        memberIds: ['u-admin','u-wang','u-li','u-zhao'], perm: { 'u-admin':'all','u-wang':'all','u-li':'part','u-zhao':'part' },
+        // 功能权限演示：王强授予陈庄「用户加入项目审批」权限，可在消息 / 项目邀请页审批加入申请
+        approvePerm: { 'u-admin': true }, createdAt: '2026-11-20' },
       { id: 'p-2', name: '高新简美软装', address: '西安市高新区***路***号', ownerId: 'u-li',
         memberIds: ['u-li','u-wang','u-zhao'], perm: { 'u-li':'all','u-wang':'all','u-zhao':'part' }, createdAt: '2026-11-28' }
     ];
-    // 模板：阶段模板，引用后生成项目中的一个阶段；层级：施工项 -> 工序
+    // 模板：施工流程模板，引用后生成项目中的一个阶段；层级：施工项 -> 工序
     var templates = [
       { id: 't-1', name: '水电施工阶段', order: 1, items: [
         { name: '强弱电', processes: [
@@ -346,10 +348,43 @@
       // 待被邀请人确认：用于演示「收到邀请 → 加入项目」时校验实名资料
       { id: 'iv-2', userId: 'u-admin', target: '小程序内用户', targetName: '陈庄', projectId: 'p-2', projectName: '高新简美软装', status: 'invited', from: '李四', createdAt: '2026-12-02' }
     ];
+    // 工序记录示例缩略图（纯色占位，避免外链；与 process-detail 提交后的真实缩略图同结构）
+    var THUMB_BLUE = 'data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2780%27 height=%2780%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%236fa8ff%27/%3E%3C/svg%3E';
+    var THUMB_TEAL = 'data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2780%27 height=%2780%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%2382d4c8%27/%3E%3C/svg%3E';
     var messages = [
       { id: 'm-0', type: 'join', title: '人员加入提醒', text: '赵六 已通过登录完成注册并加入小程序（无需审批）', read: false, time: '2026-12-02 10:05' },
       { id: 'm-1', type: 'join', title: '人员加入提醒', text: '赵六 已同意加入项目「西安全屋整装」，等待项目创建人审批', read: false, time: '2026-12-01 10:20' },
-      { id: 'm-2', type: 'verify', title: '施工验证提醒', text: '强弱电 / 穿线 待确认', read: false, time: '2026-12-02 09:15' }
+      { id: 'm-2', type: 'verify', title: '施工验证提醒', text: '工序「穿线」执行完成', read: false, time: '2026-12-02 09:15',
+        procDone: true, projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
+        itemId: 'it-1', itemName: '强弱电', procId: 'pr-6', procName: '穿线',
+        // 当前工序的执行 / 确认影像与描述快照（动态为历史记录，不随工序后续编辑变化）
+        execRec: {
+          by: '陈庄', time: '2026-12-02 09:10',
+          desc: '穿线完成：线管内导线无接头，强弱电分槽间距符合工艺要求，线头已做绝缘保护，现场影像已留档。',
+          media: [
+            { type: 'image', src: THUMB_BLUE, name: '穿线施工.jpg' },
+            { type: 'video', name: '穿线过程.mp4' },
+            { type: 'image', src: THUMB_TEAL, name: '线盒整理.jpg' }
+          ]
+        },
+        confirmRecs: [
+          { by: '王强', time: '2026-12-02 09:15', desc: '现场核验通过：回路标识清晰，线径符合合同约定，强弱电间距达标。',
+            media: [
+              { type: 'image', src: THUMB_TEAL, name: '核验照片.jpg' },
+              { type: 'video', name: '穿线核验视频.mp4' }
+            ] }
+        ],
+        // 施工项工序清单快照（动态为历史记录，状态不随后续进度变化）
+        itemProcs: [
+          { id: 'pr-1', name: '交底', status: 'done', statusText: '已完成' },
+          { id: 'pr-2', name: '材料验收', status: 'done', statusText: '已完成' },
+          { id: 'pr-3', name: '放线', status: 'done', statusText: '已完成' },
+          { id: 'pr-4', name: '开槽', status: 'done', statusText: '已完成' },
+          { id: 'pr-5', name: '布线', status: 'done', statusText: '已完成' },
+          { id: 'pr-6', name: '穿线', status: 'done', statusText: '已完成' },
+          { id: 'pr-7', name: '出水口位置调整', status: 'todo', statusText: '待执行' },
+          { id: 'pr-8', name: '验收', status: 'todo', statusText: '待执行' }
+        ] }
     ];
     // 项目动态（对齐 service-miniapp 项目详情页「今日动态」的数据结构）
     // media：图片/视频缩略图占位，video=true 显示播放三角
@@ -471,11 +506,44 @@
     if (ps.some(function (p) { return p.status !== 'todo'; })) return 'doing';
     return 'todo';
   }
-  function addMessage(type, title, text) {
-    add('messages', {
+  // extra：工序完成动态的结构化字段（procDone / projectId / taskId / itemId / procId /
+  //        procName / itemName / taskName / itemProcs 工序名+状态快照 /
+  //        execRec + confirmRecs 当前工序的影像与描述快照），供动态展示层渲染所属施工项与执行记录
+  function addMessage(type, title, text, extra) {
+    var m = {
       id: uid('m'), type: type, title: title, text: text, read: false,
       time: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16)
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
+    add('messages', m);
+    return m;
+  }
+  var ACT_STATUS = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' };
+  // 工序完成动态的结构化载荷：项目/阶段/施工项/本工序 + 本工序执行/确认记录 + 施工项工序清单快照
+  function procDoneExtra(task, item, proc) {
+    var snapshot = (item && item.processes || []).map(function (p) {
+      return { id: p.id, name: p.name, status: p.status, statusText: ACT_STATUS[p.status] || '' };
     });
+    // 影像与描述按提交时快照写入动态，避免后续重新提交覆盖历史记录
+    function recSnap(r) {
+      if (!r) return null;
+      return {
+        by: r.by || '', time: r.time || '', desc: r.desc || '',
+        media: (r.media || []).map(function (m) {
+          return { type: m.type || 'image', src: m.src || '', name: m.name || '' };
+        })
+      };
+    }
+    return {
+      procDone: true,
+      projectId: task && task.projectId || '',
+      taskId: task && task.id || '', taskName: task && task.name || '',
+      itemId: item && item.id || '', itemName: item && item.name || '',
+      procId: proc && proc.id || '', procName: proc && proc.name || '',
+      execRec: recSnap(proc && proc.execRec),
+      confirmRecs: (proc && proc.confirmRecs || []).map(recSnap),
+      itemProcs: snapshot
+    };
   }
 
   /* ---------- 阶段结构维护（仅项目创建人） ----------
@@ -663,6 +731,22 @@
     if (on) fp[uid] = true; else delete fp[uid];
     update('projects', project.id, { flowPerm: fp });
   }
+  /* ---------- 功能权限：用户加入项目审批 ----------
+     项目创建人天然拥有；其他成员可由项目创建人在「成员权限设置」中单独授予（project.approvePerm[uid] = true）。
+     demoOwner：原型演示的角色切换视角，与真实项目创建人等价。
+  */
+  function hasApprovePerm(project, uid) { return !!(project && uid && project.approvePerm && project.approvePerm[uid]); }
+  function canApproveJoin(project, user, demoOwner) {
+    if (!project || !user) return false;
+    if (isProjectOwner(project, user) || demoOwner || hasApprovePerm(project, user.id)) return true;
+    return false;
+  }
+  function setApprovePerm(project, uid, on) {
+    if (!project || !uid) return;
+    var ap = Object.assign({}, project.approvePerm || {});
+    if (on) ap[uid] = true; else delete ap[uid];
+    update('projects', project.id, { approvePerm: ap });
+  }
   // 角色标签（仅用于「我的」等说明性展示，项目内不展示角色标识）
   function roleLabels(user) {
     var a = [];
@@ -832,7 +916,7 @@
 
   w.Store = {
     K: K, all: all, save: save, find: find, update: update, add: add, remove: remove, reset: reset,
-    canStartProcess: canStartProcess, itemStatus: itemStatus, addMessage: addMessage, uid: uid,
+    canStartProcess: canStartProcess, itemStatus: itemStatus, addMessage: addMessage, procDoneExtra: procDoneExtra, uid: uid,
     procConfirmers: procConfirmers, procNeedConfirm: procNeedConfirm, CONFIRMERS_MAX: CONFIRMERS_MAX,
     isSequential: isSequential, processBlockReason: processBlockReason,
     saveTask: saveTask, findItem: findItem, findProcess: findProcess, stdPreset: stdPreset,
@@ -847,6 +931,7 @@
     isPlatformAdmin: isPlatformAdmin, isProjectOwner: isProjectOwner,
     canMaintainMembers: canMaintainMembers, canManageProject: canManageProject, roleLabels: roleLabels,
     hasFlowPerm: hasFlowPerm, canMaintainFlow: canMaintainFlow, setFlowPerm: setFlowPerm,
+    hasApprovePerm: hasApprovePerm, canApproveJoin: canApproveJoin, setApprovePerm: setApprovePerm,
     roleTag: roleTag, avatarColor: avatarColor, byOrder: byOrder
   };
 })(window);
