@@ -74,12 +74,22 @@
   .radio-opt { flex: 1; text-align: center; padding: 10px 0; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-13); color: var(--text-2); cursor: pointer; }
   .radio-opt.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
   .warn-box { background: var(--warning-bg); color: #a65a00; border-radius: 8px; padding: 10px 12px; font-size: var(--fs-11); line-height: 1.7; margin-bottom: 14px; }
+
+  /* ===== 角色切换（演示）控件：手机框外，与 project-detail 同款，共用 mix_member_demo_role 开关状态 ===== */
+  .demo-role { position: fixed; top: 50%; transform: translateY(-50%); z-index: 90; width: 128px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); right: 14px; }
+  .demo-role .dr-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 2px; }
+  .demo-role .dr-opt { font-size: var(--fs-12); text-align: center; padding: 7px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; }
+  .demo-role .dr-opt + .dr-opt { margin-top: 6px; }
+  .demo-role .dr-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
+  .demo-role .dr-hint { font-size: 10px; line-height: 1.5; text-align: center; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line-light); color: var(--text-3); }
+  .demo-role .dr-hint.ok { color: #0b7a6b; font-weight: 600; }
+  .demo-role .dr-hint.no { color: var(--danger); font-weight: 600; }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="阶段维护" data-back="project-detail.html">
 <div class="phone-frame">
@@ -93,10 +103,17 @@
     <div class="sheet">
       <div class="sheet-title">确认删除</div>
       <div class="warn-box" id="cfTip"></div>
-      <button class="btn btn-danger btn-block" onclick="doConfirm()">确认删除</button>
+      <button class="btn btn-danger btn-block" id="cfBtn" onclick="doConfirm()">确认删除</button>
       <div class="sheet-close" onclick="Mix.hideSheet('confirmMask')">取消</div>
     </div>
   </div>
+</div>
+<!-- 角色切换（演示）：手机框外，与 project-detail 同款共用开关状态；本页用于演示「有 / 无维护权限」两种视图 -->
+<div class="demo-role" id="demoRole">
+  <div class="dr-title">角色切换（演示）</div>
+  <div class="dr-opt" id="drOwner" onclick="setDemoRole('owner')">有权限（创建人）</div>
+  <div class="dr-opt" id="drMember" onclick="setDemoRole('member')">无权限（成员）</div>
+  <div class="dr-hint" id="drHint"></div>
 </div>
 <script>
 var taskId = new URLSearchParams(location.search).get('id') || 'task-1';
@@ -107,18 +124,57 @@ var confirmState = null;
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('task-maintain.html' + location.search); return; }
   document.body.setAttribute('data-back', backUrl);
+  syncDemoRole();
   render();
+  placeDemoRole();
 })();
 
 /* ---------- 权限：项目创建人 或 被授予「维护施工流程」权限的成员 ---------- */
 function canEdit(task) {
   var p = Store.find('projects', task.projectId);
   var me = Mix.currentUser();
-  var demo = false;
-  // 演示态：沿用项目详情页的「角色切换（演示）」开关
-  try { demo = localStorage.getItem('mix_member_demo_role') === 'owner'; } catch (e) {}
+  // 演示态：沿用项目详情页的「角色切换（演示）」开关（owner 视角等同项目创建人）
+  var demo = demoRole() === 'owner';
   return Store.canMaintainFlow(p, me, demo);
 }
+
+/* ---------- 角色切换（演示）：手机框外控件，与 project-detail 同款共用开关状态 ---------- */
+function demoRole() { try { return localStorage.getItem('mix_member_demo_role') || 'member'; } catch (e) { return 'member'; } }
+function syncDemoRole() {
+  var r = demoRole();
+  var dm = document.getElementById('drMember'), dow = document.getElementById('drOwner');
+  if (dm) dm.classList.toggle('active', r !== 'owner');
+  if (dow) dow.classList.toggle('active', r === 'owner');
+}
+function setDemoRole(r) {
+  try { localStorage.setItem('mix_member_demo_role', r); } catch (e) {}
+  syncDemoRole();
+  render();
+  Mix.toast(r === 'owner' ? '已切换：创建人视角（有权限）' : '已切换：普通成员视角');
+}
+function updateDemoHint(can) {
+  var hint = document.getElementById('drHint');
+  if (!hint) return;
+  hint.textContent = can ? '当前判定：有维护权限' : '当前判定：无维护权限';
+  hint.className = 'dr-hint ' + (can ? 'ok' : 'no');
+}
+function placeDemoRole() {
+  var el = document.getElementById('demoRole');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var nav = document.querySelector('.page-nav');
+  var navLeft = nav ? nav.getBoundingClientRect().left : window.innerWidth;
+  var w = el.offsetWidth;
+  var left = r.right + 8;                       // 默认贴手机框右侧（手机框外）
+  if (left + w > navLeft - 8) left = Math.max(r.right + 8, navLeft - w - 8);  // 空间不足时贴导航面板左侧，仍保证在手机框外
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = (r.top + r.height / 2) + 'px';
+  el.style.transform = 'translateY(-50%)';
+  el.style.zIndex = '1001';                     // 窄屏兜底：不被右侧导航面板遮挡
+}
+window.addEventListener('resize', placeDemoRole);
 function members(task) {
   var p = Store.find('projects', task.projectId);
   var ids = (p && p.memberIds) || [];
@@ -151,10 +207,13 @@ function render() {
     return;
   }
   if (!canEdit(t)) {
+    updateDemoHint(false);
     root.innerHTML = '<div class="empty"><div class="ic">🔒</div><div class="title">暂无维护权限</div>' +
-      '<div class="desc">「' + esc(t.name) + '」仅项目创建人或被授权成员可维护，可返回查看执行情况</div></div>';
+      '<div class="desc">「' + esc(t.name) + '」仅项目创建人或被授权成员可维护，可返回查看执行情况</div>' +
+      '<div class="desc">演示：点击手机框外「角色切换」切换为创建人视角查看维护功能</div></div>';
     return;
   }
+  updateDemoHint(true);
   var p = Store.find('projects', t.projectId);
   var stat = Store.taskStat(t);
   var html = '<div class="tk-head"><div class="r1">' +
@@ -239,15 +298,18 @@ function openForm(kind, ctx) {
     // 确认方式：无需确认（执行完成即完成）或配置确认人（可多选，最多 5 人）
     formState.noConfirm = pr ? !!pr.noConfirm : false;
     formState.confirmers = pr ? Store.procConfirmers(pr).slice() : [defaultExecutor(t)];
+    // S6 变更保护：已完成工序的确认方式与确认人锁定为只读
+    formState.locked = !!(pr && pr.status === 'done');
     body = '<div class="field"><div class="field-label">工序名称 <span class="req">*</span></div>' +
       '<input class="field-input" id="fName" value="' + attr(pr ? pr.name : '') + '" placeholder="如：布线"></div>' +
       '<div class="field"><div class="field-label">执行人</div><select class="field-select" id="fExecutor">' +
       memberOptions(t, pr ? pr.executor : defaultExecutor(t)) + '</select>' +
       '<div class="field-hint">执行人负责现场施工与过程记录。</div></div>' +
       '<div class="field"><div class="field-label">确认方式</div>' +
-      '<div class="nc-row' + (formState.noConfirm ? ' on' : '') + '" id="ncRow" onclick="toggleNoConfirm()">' +
+      '<div class="nc-row' + (formState.noConfirm ? ' on' : '') + (formState.locked ? ' off' : '') + '" id="ncRow" onclick="toggleNoConfirm()">' +
       '<span>该工序无需确认（执行完成即工序完成）</span><span class="nc-sw"></span></div>' +
-      '<div id="cfPickWrap"><div class="field-label">确认人（可多选，最多 ' + Store.CONFIRMERS_MAX + ' 人）</div>' +
+      '<div id="cfPickWrap"><div class="field-label">确认人（可多选，最多 ' + Store.CONFIRMERS_MAX + ' 人）' +
+      (formState.locked ? '<span style="font-size:11px;color:var(--text-3);margin-left:6px">🔒 工序已完成，确认方式与确认人不可修改</span>' : '') + '</div>' +
       '<div class="cf-pick' + (formState.noConfirm ? ' off' : '') + '" id="fConfirmers"></div>' +
       '<div class="field-hint">确认人负责结果核验与验收确认；<b>全部确认人确认后工序才算完成</b>。确认人仅可确认，不支持驳回。<b>施工项内最后一个工序自动作为验收工序</b>：需其余工序全部完成才可执行，验收通过后方可评价。</div></div></div>' +
       '<div class="field"><div class="field-label">执行标准 <span class="req">*</span></div>' +
@@ -285,6 +347,7 @@ function closeEdit() { Mix.hideSheet('editMask'); }
 
 /* ---------- 确认方式：无需确认开关 + 确认人多选（最多 5 人，全部确认后才完成） ---------- */
 function toggleNoConfirm() {
+  if (formState.locked) { Mix.toast('工序已完成，确认方式不可修改'); return; }
   formState.noConfirm = formState.noConfirm !== true;
   var row = document.getElementById('ncRow'), box = document.getElementById('fConfirmers');
   if (row) row.classList.toggle('on', formState.noConfirm);
@@ -296,11 +359,14 @@ function renderCfPick() {
   if (!t || !box) return;
   box.innerHTML = members(t).map(function (u) {
     var on = formState.confirmers.indexOf(u.name) !== -1;
+    // S6：已完成工序确认人只读
     return '<label class="cfp-item"><input type="checkbox" value="' + attr(u.name) + '"' + (on ? ' checked' : '') +
+      (formState.locked ? ' disabled' : '') +
       ' onchange="onCfChange(this)">' + esc(u.name) + '（' + esc(u.craft || '成员') + '）</label>';
   }).join('');
 }
 function onCfChange(input) {
+  if (formState.locked) { input.checked = !input.checked; Mix.toast('工序已完成，确认人不可修改'); return; }
   var name = input.value;
   var idx = formState.confirmers.indexOf(name);
   if (input.checked) {
@@ -392,8 +458,16 @@ function submitForm() {
     };
     if (ctx.procId) {
       var pr = Store.findProcess(t, ctx.procId);
-      if (pr) { Object.keys(patch).forEach(function (k) { pr[k] = patch[k]; }); }
-      Store.saveTask(t);
+      // S6：确认中（confirming）的工序修改确认方式 / 确认人名单时，二次确认后再保存
+      var cfChanged = pr && pr.status === 'confirming' &&
+        (!!pr.noConfirm !== noCf || JSON.stringify(Store.procConfirmers(pr).slice().sort()) !== JSON.stringify(cfs.slice().sort()));
+      if (cfChanged) {
+        var cfDone = (pr.confirmRecs || []).length;
+        askConfirm('工序「' + (pr.name || name) + '」正在确认中（已有 ' + cfDone + '/' + (Store.procConfirmers(pr).length || cfs.length) + ' 人确认）。修改确认方式或确认人名单将影响完成判定（新增确认人需重新确认），确定保存？',
+          '确认保存', function () { applyProcessPatch(t, ctx, patch); });
+        return;
+      }
+      if (pr) { applyProcessPatch(t, ctx, patch); }
     } else {
       Store.addProcess(t, ctx.itemId, patch);
     }
@@ -402,8 +476,23 @@ function submitForm() {
   render();
   Mix.toast('已保存');
 }
+function applyProcessPatch(t, ctx, patch) {
+  var pr = Store.findProcess(t, ctx.procId);
+  if (pr) { Object.keys(patch).forEach(function (k) { pr[k] = patch[k]; }); }
+  Store.saveTask(t);
+  Mix.hideSheet('editMask');
+  render();
+  Mix.toast('已保存');
+}
 
-/* ---------- 删除（二次确认） ---------- */
+/* ---------- 通用二次确认（删除 / 确认中改名单等） ---------- */
+function askConfirm(tip, btnText, fn) {
+  confirmState = { fn: fn };
+  document.getElementById('cfTip').textContent = tip;
+  var btn = document.getElementById('cfBtn');
+  if (btn) btn.textContent = btnText || '确认';
+  Mix.showSheet('confirmMask');
+}
 function askRemove(kind, ids) {
   var t = Store.find('tasks', taskId);
   if (!t) return;
@@ -417,15 +506,23 @@ function askRemove(kind, ids) {
   } else if (kind === 'process') {
     var pr = Store.findProcess(t, ids.procId);
     tip = '删除工序「' + (pr ? pr.name : '') + '」？';
+    // S6 死链警示：仅对有执行/确认记录、或被历史消息引用的工序追加，无记录工序维持原样
+    var referenced = pr && Store.all('messages').some(function (m) { return m.procId === pr.id; });
+    if (pr && (pr.execRec || (pr.confirmRecs && pr.confirmRecs.length) || referenced)) {
+      tip += '该工序已有历史记录（执行/确认记录或相关消息），删除后记录保留，但点击消息将不再跳转至该工序。';
+    }
   }
   confirmState = { kind: kind, ids: ids };
   document.getElementById('cfTip').textContent = tip;
+  var btn = document.getElementById('cfBtn');
+  if (btn) btn.textContent = '确认删除';
   Mix.showSheet('confirmMask');
 }
 function doConfirm() {
   var st = confirmState; confirmState = null;
   Mix.hideSheet('confirmMask');
   if (!st) return;
+  if (st.fn) { st.fn(); return; }
   var t = Store.find('tasks', taskId);
   if (!t) return;
   if (st.kind === 'task') {

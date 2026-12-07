@@ -16,12 +16,21 @@
   .role-pill { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); background: rgba(255,255,255,.24); font-size: 10px; font-weight: 500; }
   .role-note { margin: 0 16px 12px; padding: 10px 12px; background: var(--primary-bg); border-radius: 8px; color: var(--primary-deep); font-size: var(--fs-11); line-height: 1.7; }
   .logout { margin: 20px 16px; }
+  /* P2-3（S11）切换演示身份弹层 */
+  .us-tip { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; margin-bottom: 10px; }
+  .us-row { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--line-light); cursor: pointer; }
+  .us-row:last-child { border-bottom: none; }
+  .us-row:active { background: var(--bg); }
+  .us-row .us-av { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+  .us-row .us-main { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-14); color: var(--text); }
+  .us-row .us-main i { font-style: normal; font-size: var(--fs-11); color: var(--text-3); margin-top: 2px; }
+  .us-row.cur { cursor: default; }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="我的" data-tab="mine">
 <div class="phone-frame">
@@ -56,12 +65,25 @@
       <div class="menu-row" onclick="Mix.toast('关于平台（原型演示）')">
         <div class="mr-ic">ℹ️</div><div class="mr-main"><div class="mr-name">关于平台</div><div class="mr-sub">版本与服务说明</div></div><div class="mr-arrow">›</div>
       </div>
+      <div class="menu-row" onclick="openUserSwitch()">
+        <div class="mr-ic" style="background:#eef4ff;color:#3a6fd8">🧑</div><div class="mr-main"><div class="mr-name">切换演示身份</div><div class="mr-sub">以陈庄 / 王强 / 李四 / 赵六视角演示</div></div><div class="mr-arrow">›</div>
+      </div>
       <div class="menu-row" onclick="resetDemo()">
         <div class="mr-ic" style="background:#fff2e6;color:#e8730c">🔄</div><div class="mr-main"><div class="mr-name">重置演示数据</div><div class="mr-sub">恢复初始任务、成员与邀请数据</div></div><div class="mr-arrow">›</div>
       </div>
     </div>
 
     <div class="logout"><button class="btn btn-danger btn-block" onclick="logout()">退出登录</button></div>
+  </div>
+
+  <!-- P2-3（S11）切换演示身份弹层 -->
+  <div class="mask" id="userSwitchMask">
+    <div class="sheet">
+      <div class="sheet-title">切换演示身份</div>
+      <div class="us-tip">切换后以所选身份进入各页面，用于演示不同视角的权限与链路（如被邀请人 → 同意 → 审批）。</div>
+      <div id="userSwitchList"></div>
+      <div class="sheet-close" onclick="Mix.hideSheet('userSwitchMask')">取消</div>
+    </div>
   </div>
 </div>
 <script>
@@ -95,6 +117,25 @@ function resetDemo() {
   Store.reset();
   Mix.toast('演示数据已重置');
   setTimeout(function () { location.reload(); }, 600);
+}
+/* ===== P2-3（S11）切换演示身份 ===== */
+function openUserSwitch() {
+  var me = Mix.currentUser();
+  document.getElementById('userSwitchList').innerHTML = Store.all('users').map(function (u) {
+    var cur = u.id === me.id;
+    return '<div class="us-row' + (cur ? ' cur' : '') + '" onclick="switchDemoUser(\'' + u.id + '\')">' +
+      '<span class="us-av">' + (u.avatar || u.name.slice(0, 1)) + '</span>' +
+      '<span class="us-main"><b>' + u.name + '</b><i>' + (u.craft || '成员') + (cur ? ' · 当前身份' : '') + '</i></span>' +
+      (cur ? '<span class="tag tag-primary">当前</span>' : '') + '</div>';
+  }).join('');
+  Mix.showSheet('userSwitchMask');
+}
+function switchDemoUser(uid) {
+  if (Mix.currentUser().id === uid) { Mix.toast('已是当前身份'); return; }
+  Mix.doLogin(uid);
+  Mix.hideSheet('userSwitchMask');
+  Mix.toast('已切换演示身份');
+  setTimeout(function () { location.reload(); }, 500);
 }
 </script>
 </body>

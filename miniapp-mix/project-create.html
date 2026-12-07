@@ -8,12 +8,46 @@
 <style>
   .form { padding: 16px; }
   .tip-card { background: var(--primary-bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: var(--fs-12); color: var(--primary-deep); line-height: 1.7; }
+  /* 引用模板：多选卡片 */
+  .tpl-sec { font-size: var(--fs-13); font-weight: 600; margin: 20px 0 4px; }
+  .tpl-sub { font-size: var(--fs-11); color: var(--text-3); margin-bottom: 10px; line-height: 1.6; }
+  .tpl-list { display: flex; flex-direction: column; gap: 8px; }
+  .tpl-card { display: flex; align-items: center; gap: 10px; padding: 11px 12px; background: #fff; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+  .tpl-card.on { border-color: var(--primary); background: var(--primary-bg); }
+  .tpl-card .tc-main { flex: 1; min-width: 0; }
+  .tpl-card .tc-name { font-size: var(--fs-13); font-weight: 600; }
+  .tpl-card .tc-desc { font-size: var(--fs-11); color: var(--text-2); margin-top: 2px; line-height: 1.6; }
+  .tpl-card .tc-meta { font-size: var(--fs-11); color: var(--text-3); margin-top: 2px; }
+  .tpl-card .tc-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: transparent; }
+  .tpl-card.on .tc-check { border-color: var(--primary); background: var(--primary); color: #fff; }
+  /* 已选模板预览 */
+  .tpl-preview { margin-top: 10px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .tpl-preview .pv-stage { font-size: var(--fs-12); font-weight: 600; margin: 8px 0 4px; }
+  .tpl-preview .pv-stage:first-child { margin-top: 0; }
+  .tpl-preview .pv-items { font-size: var(--fs-11); color: var(--text-2); line-height: 1.8; padding-left: 10px; }
+  /* 引用模板确认弹层（预览 → 确认引用，两步交互） */
+  .cf-head { font-size: var(--fs-14); font-weight: 600; margin-bottom: 4px; }
+  .cf-sub { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; margin-bottom: 12px; }
+  .cf-sum { display: block; background: var(--primary-bg); border-radius: 8px; padding: 9px 12px; font-size: var(--fs-12); color: var(--primary-deep); line-height: 1.8; margin-bottom: 12px; }
+  .cf-sum b { font-size: var(--fs-13); }
+  .cf-preview { background: var(--bg); border-radius: 10px; padding: 12px; max-height: 300px; overflow-y: auto; margin-bottom: 14px; }
+  .cf-preview .cf-stage { font-size: var(--fs-12); font-weight: 600; margin: 10px 0 4px; }
+  .cf-preview .cf-stage:first-child { margin-top: 0; }
+  .cf-preview .cf-item { padding: 8px 10px; background: #fff; border: 1px solid var(--line-light); border-radius: 8px; margin: 4px 0; font-size: var(--fs-11); }
+  .cf-preview .cf-proc { color: var(--text-3); padding-left: 10px; line-height: 1.8; }
+  /* 创建成功效果页（弹层内） */
+  .ok-wrap { text-align: center; padding: 6px 0 2px; }
+  .ok-ic { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; background: var(--status-success-surface, #e6f7ef); color: var(--status-success, #18a566); font-size: 26px; display: flex; align-items: center; justify-content: center; }
+  .ok-title { font-size: var(--fs-15); font-weight: 600; margin-bottom: 6px; }
+  .ok-desc { font-size: var(--fs-12); color: var(--text-2); line-height: 1.8; margin-bottom: 14px; }
+  .ok-summary { background: var(--bg); border-radius: 10px; padding: 12px; text-align: left; font-size: var(--fs-12); color: var(--text-2); line-height: 1.9; margin-bottom: 16px; }
+  .ok-summary b { color: var(--text); }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="创建项目" data-back="project-detail.html">
 <div class="phone-frame">
@@ -28,18 +62,117 @@
         <div class="field-label">项目地址 <span class="req">*</span></div>
         <input class="field-input" id="paddr" placeholder="请输入施工地址" maxlength="60">
       </div>
+      <div class="tpl-sec">引用施工流程模板 <span style="font-weight:400;color:var(--text-3);font-size:var(--fs-11)">（可选，选一套）</span></div>
+      <div class="tpl-sub">一套模板包含完整施工流程的多个阶段（阶段 → 施工项 → 工序）。选中后先预览完整结构，确认引用后创建项目时自动生成全部阶段；执行人后续在「阶段维护」中指派。</div>
+      <div class="tpl-list" id="tplList"></div>
+      <div id="tplPreviewWrap"></div>
       <button class="btn btn-primary btn-block" style="margin-top:24px" onclick="submit()">创建项目</button>
+    </div>
+  </div>
+  <!-- 引用模板确认弹层：预览所选模板完整结构，确认后才开始创建 -->
+  <div class="mask" id="cfMask">
+    <div class="sheet">
+      <div class="cf-head">确认引用模板</div>
+      <div class="cf-sub">创建项目时将按模板内的阶段顺序生成阶段（施工项 → 工序），引用后可在「阶段维护」中调整。</div>
+      <div class="cf-sum" id="cfSum"></div>
+      <div class="cf-preview" id="cfPreview"></div>
+      <button class="btn btn-primary btn-block" onclick="confirmCreate()">确认引用并创建项目</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('cfMask')">取消</div>
+    </div>
+  </div>
+  <!-- 创建成功效果页 -->
+  <div class="mask" id="okMask">
+    <div class="sheet" style="text-align:center">
+      <div class="ok-wrap">
+        <div class="ok-ic">✓</div>
+        <div class="ok-title">项目创建成功</div>
+        <div class="ok-desc" id="okDesc"></div>
+        <div class="ok-summary" id="okSummary" style="display:none"></div>
+        <button class="btn btn-primary btn-block" onclick="enterProject()">进入项目</button>
+        <div class="sheet-close" onclick="createAnother()">再创建一个</div>
+      </div>
     </div>
   </div>
 </div>
 <script>
 (function () { if (!Mix.isLoggedIn()) Mix.requireLogin('project-create.html'); })();
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+/* 可选模板清单（一套模板 = 多个阶段的完整流程，单选）：卡片展示说明与阶段/施工项/工序规模 */
+var selTpl = '';
+function tplItemProcCount(t) {
+  var items = 0, procs = 0;
+  (t.stages || []).forEach(function (st) { (st.items || []).forEach(function (it) { items++; procs += (it.processes || []).length; }); });
+  return { items: items, procs: procs };
+}
+function renderTplList() {
+  var box = document.getElementById('tplList');
+  var list = Store.all('templates');
+  box.innerHTML = list.map(function (t) {
+    var on = selTpl === t.id;
+    var c = tplItemProcCount(t);
+    return '<div class="tpl-card' + (on ? ' on' : '') + '" onclick="toggleTpl(\'' + t.id + '\')">' +
+      '<div class="tc-main"><div class="tc-name">' + esc(t.name) + '</div>' +
+      '<div class="tc-desc">' + esc(t.desc || '') + '</div>' +
+      '<div class="tc-meta">' + (t.stages || []).length + ' 个阶段 · ' + c.items + ' 个施工项 · ' + c.procs + ' 道工序</div></div>' +
+      '<div class="tc-check">✓</div></div>';
+  }).join('');
+  renderTplPreview();
+}
+function toggleTpl(id) {
+  selTpl = (selTpl === id) ? '' : id;
+  renderTplList();
+}
+function renderTplPreview() {
+  var wrap = document.getElementById('tplPreviewWrap');
+  if (!selTpl) { wrap.innerHTML = ''; return; }
+  var t = Store.find('templates', selTpl);
+  if (!t) { wrap.innerHTML = ''; return; }
+  var h = '<div class="tpl-preview">';
+  (t.stages || []).forEach(function (st, i) {
+    h += '<div class="pv-stage">阶段 ' + (i + 1) + ' · ' + esc(st.name) + '</div><div class="pv-items">' +
+      (st.items || []).map(function (it) { return esc(it.name) + '（' + (it.processes || []).length + ' 道工序）'; }).join('<br>') + '</div>';
+  });
+  wrap.innerHTML = h + '</div>';
+}
 function submit() {
   var name = document.getElementById('pname').value.trim();
   var addr = document.getElementById('paddr').value.trim();
   if (!name) { Mix.toast('请输入项目名称'); return; }
   if (!addr) { Mix.toast('请输入项目地址'); return; }
-  ProfileGate.require('创建项目', function () { doCreate(name, addr); });
+  // 两步交互：引用了模板 → 先预览确认再创建；未引用 → 直接走实名门创建
+  if (selTpl) {
+    window.__pendingName = name;
+    window.__pendingAddr = addr;
+    showTplConfirm();
+  } else {
+    ProfileGate.require('创建项目', function () { doCreate(name, addr); });
+  }
+}
+/* 引用模板确认弹层：完整预览所选模板的 阶段 → 施工项 → 工序 结构 */
+function showTplConfirm() {
+  var t = Store.find('templates', selTpl);
+  if (!t) return;
+  var c = tplItemProcCount(t);
+  var h = '';
+  (t.stages || []).forEach(function (st, i) {
+    h += '<div class="cf-stage">阶段 ' + (i + 1) + ' · ' + esc(st.name) + '</div>';
+    (st.items || []).forEach(function (it) {
+      h += '<div class="cf-item">' + esc(it.name) + '<div class="cf-proc">' +
+        it.processes.map(function (pr, j) { return (j + 1) + '. ' + esc(pr.name) + (pr.isFinal ? '（整体验收）' : ''); }).join('<br>') +
+        '</div></div>';
+    });
+  });
+  document.getElementById('cfSum').innerHTML = '将引用模板「<b>' + esc(t.name) + '</b>」生成 <b>' + (t.stages || []).length +
+    '</b> 个阶段 · ' + c.items + ' 个施工项 · ' + c.procs + ' 道工序';
+  document.getElementById('cfPreview').innerHTML = h;
+  Mix.showSheet('cfMask');
+}
+/* 确认引用：过实名资料门后执行创建 */
+function confirmCreate() {
+  Mix.hideSheet('cfMask');
+  ProfileGate.require('创建项目', function () { doCreate(window.__pendingName, window.__pendingAddr); });
 }
 function doCreate(name, addr) {
   var me = Mix.currentUser();
@@ -49,9 +182,43 @@ function doCreate(name, addr) {
   };
   p.perm[me.id] = 'all';
   Store.add('projects', p);
-  Mix.toast('项目创建成功');
-  setTimeout(function () { location.href = 'project-detail.html?id=' + p.id + '&logged=1'; }, 600);
+  // 引用模板：一套模板按阶段顺序批量生成阶段（order 顺延、执行人未指派、确认人=项目创建人），与「项目详情引用模板创建」共用同一构建函数
+  var created = [];
+  var set = Store.find('templates', selTpl);
+  if (set) {
+    Store.buildTasksFromTemplateSet(set, p.id, Store.nextTaskOrder(p.id)).forEach(function (task) {
+      Store.add('tasks', task); created.push(task.name);
+    });
+  }
+  if (created.length) {
+    Store.addMessage('verify', '施工准备提醒', '项目「' + name + '」已创建，引用模板「' + set.name + '」生成 ' + created.length + ' 个阶段：' + created.join('、'));
+  }
+  // 创建成功效果页：摘要 + 进入项目 / 再创建一个
+  document.getElementById('okDesc').textContent = name;
+  var sum = document.getElementById('okSummary');
+  if (created.length) {
+    sum.style.display = '';
+    sum.innerHTML = '已引用模板「<b>' + esc(set.name) + '</b>」生成 <b>' + created.length + '</b> 个阶段：<br>' +
+      created.map(function (n) { return '· ' + esc(n); }).join('<br>') +
+      '<br><span style="color:var(--text-3)">工序执行人暂为「未指派」，可在「阶段维护」中指派</span>';
+  } else {
+    sum.style.display = 'none';
+  }
+  window.__newPid = p.id;
+  Mix.showSheet('okMask');
 }
+function enterProject() {
+  location.href = 'project-detail.html?id=' + window.__newPid + '&logged=1';
+}
+function createAnother() {
+  Mix.hideSheet('okMask');
+  document.getElementById('pname').value = '';
+  document.getElementById('paddr').value = '';
+  selTpl = '';
+  renderTplList();
+  Mix.toast('可继续创建下一个项目');
+}
+renderTplList();
 </script>
 </body>
 </html>

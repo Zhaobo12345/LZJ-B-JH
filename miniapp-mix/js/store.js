@@ -19,7 +19,59 @@
     seedVersion: 'mix_seed_version',
     seedFp: 'mix_seed_fingerprint'
   };
-  var SEED_VER = 'v9-stage-flat';
+  var SEED_VER = 'v12-p2-invite';   // v12：新增 iv-3（李四邀请赵六加入 p-2，待确认）支撑身份切换演示链路；v11：m-2 去掉确认记录
+
+  /* ---------- 用户身份解析（id 优先、姓名回落）----------
+     6 个比对字段 ID 化：executorId / confirmerIds / evaluatorId / invites.userId /
+     messages.toUserId / confirmRecs[].byId。展示文案仍用姓名历史快照，不参与比对。
+     旧 localStorage 缺 ID 时按姓名回落，保证平滑升级。 */
+  function userIdByName(name, list) {
+    if (!name) return '';
+    var users = list || all('users');
+    for (var i = 0; i < users.length; i++) if (users[i].name === name) return users[i].id;
+    return '';
+  }
+  function resolveUser(id, name) {
+    var u = id ? find('users', id) : null;
+    if (u) return u;
+    return name ? (userIdByName(name) ? find('users', userIdByName(name)) : null) : null;
+  }
+  function procExecutorId(pr) {
+    if (!pr) return '';
+    return pr.executorId || userIdByName(pr.executor) || '';
+  }
+  function procConfirmerIds(pr) {
+    if (!pr) return [];
+    if (Array.isArray(pr.confirmerIds) && pr.confirmerIds.length) return pr.confirmerIds.filter(Boolean);
+    return procConfirmers(pr).map(function (n) { return userIdByName(n); }).filter(Boolean);
+  }
+  function evaluatorIdOf(it) {
+    if (!it) return '';
+    return it.evaluatorId || userIdByName(it.evaluator) || '';
+  }
+  function inviteUserId(iv) {
+    if (!iv) return '';
+    return iv.userId || userIdByName(iv.targetName) || '';
+  }
+  function msgToUserId(m) {
+    if (!m) return '';
+    return m.toUserId || userIdByName(m.toUser) || '';
+  }
+  function recByUserId(r) {
+    if (!r) return '';
+    return r.byId || userIdByName(r.by) || '';
+  }
+  /* 邀请状态机：统一 6 态文案与样式，消除三套硬编码分支 */
+  var INVITE_STATUS = {
+    joined:    { text: '已加入',          cls: '' },
+    invited:   { text: '待我确认',        cls: 'tag-gray' },
+    accepted:  { text: '已同意 · 待审批', cls: 'tag-warning' },
+    approved:  { text: '已通过 · 已加入', cls: 'tag-success' },
+    rejected:  { text: '已驳回',          cls: '' },
+    declined:  { text: '对方已放弃',      cls: '' },
+    withdrawn: { text: '已撤回',          cls: '' }
+  };
+  function inviteStatusMeta(st) { return INVITE_STATUS[st] || { text: st || '未知', cls: '' }; }
 
   // 种子内容指纹：数据源任意变动都会改变指纹，触发自动重建。
   // 解决「版本号已写入但数据未落盘」导致的旧数据被永久焊死（Ctrl+F5 也无法恢复）。
@@ -114,6 +166,54 @@
     var p = STD_PRESETS[itemName] || STD_PRESETS._default;
     return { exec: p.exec, confirm: p.confirm, liable: p.liable };
   }
+  /* ---------- 模板 → 阶段构建（共用：创建阶段 / 创建项目引用模板） ----------
+     P2-5 口径：order 由调用方传入（项目内顺延）；执行人默认「未指派」；确认人取项目创建人。
+     返回 task 实体（未入库），调用方自行 Store.add('tasks', task)。 */
+  function buildTaskFromTemplate(t, projectId, order) {
+    if (!t) return null;
+    var p = find('projects', projectId);
+    var owner = p ? find('users', p.ownerId) : null;
+    var ownerName = owner ? owner.name : '未指派';
+    return {
+      id: uid('task'), projectId: projectId || '', templateId: t.id, name: t.name,
+      order: order || 1,
+      items: (t.items || []).map(function (it) {
+        var preset = stdPreset(it.name);
+        return {
+          id: uid('it'), name: it.name, evaluator: '', sequential: (it.sequential !== false),
+          processes: (it.processes || []).map(function (pr, i) {
+            var n = pr.name || '';
+            return {
+              id: uid('pr'), name: pr.name, isFinal: !!pr.isFinal, status: 'todo',
+              executor: '未指派',
+              confirmers: [ownerName],
+              execStandard: (preset.exec || '').replace(/\{n\}/g, n),
+              confirmStandard: (preset.confirm || '').replace(/\{n\}/g, n),
+              liableStandard: (preset.liable || '').replace(/\{n\}/g, n),
+              execRefs: [{ title: n + '施工示例', color: ['#6fa8ff','#82d4c8','#f6c177','#b0a4f5','#f08fa0','#7fc4e0'][i % 6] }],
+              confirmRefs: [{ title: n + '验收参考', color: ['#7fc4e0','#f08fa0','#b0a4f5','#f6c177','#82d4c8','#6fa8ff'][i % 6] }]
+            };
+          })
+        };
+      })
+    };
+  }
+  // 项目内阶段 order 顺延：取现有最大 order + 1（可传 startOrder 起始批量顺延时由调用方自行计算）
+  function nextTaskOrder(projectId) {
+    var max = 0;
+    all('tasks').forEach(function (x) { if (x.projectId === projectId && (x.order || 0) > max) max = x.order; });
+    return max + 1;
+  }
+  /* ---------- 模板套引用（共用：创建项目引用模板 / 项目详情引用模板创建） ----------
+     一套模板包含多个阶段（阶段 -> 施工项 -> 工序），引用后按阶段顺序在项目内批量生成阶段。
+     startOrder 缺省自动取 nextTaskOrder 顺延；返回 task 实体数组（未入库），调用方自行逐个 Store.add('tasks', task)。 */
+  function buildTasksFromTemplateSet(set, projectId, startOrder) {
+    if (!set || !(set.stages || []).length) return [];
+    var order = startOrder || nextTaskOrder(projectId);
+    return set.stages.map(function (st) {
+      return buildTaskFromTemplate({ id: set.id, name: st.name, items: st.items }, projectId, order++);
+    });
+  }
 
   /* ---------- 演示数据 ---------- */
   function seed() {
@@ -129,16 +229,18 @@
       { id: 'u-zhao',  name: '赵六', craft: '油漆工',     phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
     ];
     var projects = [
-      { id: 'p-1', name: '西安全屋整装', address: '西安市雁塔区***号***室', ownerId: 'u-wang',
+      { id: 'p-1', name: '西安全屋整装', address: '西安市雁塔区***号***室', ownerId: 'u-wang', status: 'ongoing',
         memberIds: ['u-admin','u-wang','u-li','u-zhao'], perm: { 'u-admin':'all','u-wang':'all','u-li':'part','u-zhao':'part' },
         // 功能权限演示：王强授予陈庄「用户加入项目审批」权限，可在消息 / 项目邀请页审批加入申请
         approvePerm: { 'u-admin': true }, createdAt: '2026-11-20' },
       { id: 'p-2', name: '高新简美软装', address: '西安市高新区***路***号', ownerId: 'u-li',
-        memberIds: ['u-li','u-wang','u-zhao'], perm: { 'u-li':'all','u-wang':'all','u-zhao':'part' }, createdAt: '2026-11-28' }
+        memberIds: ['u-li','u-wang','u-zhao'], perm: { 'u-li':'all','u-wang':'all','u-zhao':'part' },
+        // 邀请演示链路：陈庄（u-admin）被授予审批权，iv-2 同意后可由当前登录用户审批通过，全程可演示
+        approvePerm: { 'u-admin': true }, status: 'ongoing', createdAt: '2026-11-28' }
     ];
-    // 模板：施工流程模板，引用后生成项目中的一个阶段；层级：施工项 -> 工序
-    var templates = [
-      { id: 't-1', name: '水电施工阶段', order: 1, items: [
+    // 模板（一套完整施工流程模板）：层级 阶段 -> 施工项 -> 工序；引用后按阶段在项目内批量生成阶段（order 顺延）
+    // 口径统一：创建项目引用模板 与 项目详情「引用模板创建」共用同一套模板数据与构建函数
+    var STAGE_HYD = { name: '水电施工阶段', items: [
         { name: '强弱电', processes: [
           { name: '交底' },
           { name: '材料验收' },
@@ -167,8 +269,8 @@
           { name: '闭水试验' },
           { name: '验收', isFinal: true }
         ]}
-      ]},
-      { id: 't-2', name: '木工施工阶段', order: 2, items: [
+    ]};
+    var STAGE_WOOD = { name: '木工施工阶段', items: [
         { name: '吊顶与基层', processes: [
           { name: '现场测量' },
           { name: '深化图纸' },
@@ -185,8 +287,8 @@
         { name: '木工完工验收', processes: [
           { name: '木工工程完工验收', isFinal: true }
         ]}
-      ]},
-      { id: 't-3', name: '瓦工施工阶段', order: 3, items: [
+    ]};
+    var STAGE_TILE = { name: '瓦工施工阶段', items: [
         { name: '防水防渗', processes: [
           { name: '地面找平' },
           { name: '高分子防水刷制' },
@@ -202,8 +304,8 @@
         { name: '瓦工完工验收', processes: [
           { name: '泥瓦工程完工验收', isFinal: true }
         ]}
-      ]},
-      { id: 't-4', name: '油工施工阶段', order: 4, items: [
+    ]};
+    var STAGE_PAINT = { name: '油工施工阶段', items: [
         { name: '墙面基层', processes: [
           { name: '墙面铲除' },
           { name: '墙面挂网' },
@@ -220,11 +322,18 @@
         { name: '油工完工验收', processes: [
           { name: '基础施工完工验收', isFinal: true }
         ]}
-      ]}
+    ]};
+    var templates = [
+      { id: 'ts-1', name: '全屋整装标准流程', order: 1,
+        desc: '适用于全屋整装项目，覆盖水电 → 木工 → 瓦工 → 油工四大施工阶段完整闭环',
+        stages: [STAGE_HYD, STAGE_WOOD, STAGE_TILE, STAGE_PAINT] },
+      { id: 'ts-2', name: '局改翻新精简流程', order: 2,
+        desc: '适用于局部改造与旧房翻新，水电 → 瓦工两大阶段快速开工',
+        stages: [STAGE_HYD, STAGE_TILE] }
     ];
     // 阶段（tasks 实体，顶层即「阶段」）：施工项 -> 工序
     var tasks = [
-      { id: 'task-1', projectId: 'p-1', templateId: 't-1', name: '水电施工阶段', order: 1,
+      { id: 'task-1', projectId: 'p-1', templateId: 'ts-1', name: '水电施工阶段', order: 1,
         items: [
           { id: 'it-1', name: '强弱电', evaluator: '陈庄', processes: [
             // 前 7 道工序无需确认（noConfirm）：执行完成即工序完成；末道验收配置多确认人（最多 5，全部确认后才完成）
@@ -257,7 +366,7 @@
           ]}
         ]
       },
-      { id: 'task-2', projectId: 'p-1', templateId: 't-2', name: '木工施工阶段', order: 2,
+      { id: 'task-2', projectId: 'p-1', templateId: 'ts-1', name: '木工施工阶段', order: 2,
         items: [
           { id: 'it-4', name: '吊顶与基层', evaluator: '陈庄', processes: [
             { id: 'pr-23', name: '现场测量',             status: 'done', executor: '李四', confirmers: ['陈庄'] },
@@ -277,7 +386,7 @@
           ]}
         ]
       },
-      { id: 'task-3', projectId: 'p-1', templateId: 't-3', name: '瓦工施工阶段', order: 3,
+      { id: 'task-3', projectId: 'p-1', templateId: 'ts-1', name: '瓦工施工阶段', order: 3,
         items: [
           { id: 'it-7', name: '防水防渗', evaluator: '陈庄', processes: [
             { id: 'pr-33', name: '地面找平',         status: 'done', executor: '李四', confirmers: ['陈庄'] },
@@ -296,7 +405,7 @@
           ]}
         ]
       },
-      { id: 'task-4', projectId: 'p-1', templateId: 't-4', name: '油工施工阶段', order: 4,
+      { id: 'task-4', projectId: 'p-1', templateId: 'ts-1', name: '油工施工阶段', order: 4,
         items: [
           { id: 'it-10', name: '墙面基层', processes: [
             { id: 'pr-42', name: '墙面铲除',     status: 'todo', executor: '赵六', confirmers: ['陈庄'] },
@@ -340,24 +449,45 @@
     }
     tasks.forEach(fillProcessStd);
 
+    // 6 个比对字段种子回填：展示姓名保留历史快照，同时补 id 供比对优先使用。
+    // 用 users 数组本地查表（seed 期间尚未落盘，不能调用 all()）。
+    function sidByName(name) {
+      if (!name) return '';
+      for (var i = 0; i < users.length; i++) if (users[i].name === name) return users[i].id;
+      return '';
+    }
+    tasks.forEach(function (t) {
+      (t.items || []).forEach(function (it) {
+        if (it.evaluator) it.evaluatorId = sidByName(it.evaluator);
+        (it.processes || []).forEach(function (pr) {
+          if (pr.executor && pr.executor !== '未指派') pr.executorId = sidByName(pr.executor);
+          if ((pr.confirmers || []).length) pr.confirmerIds = pr.confirmers.map(sidByName).filter(Boolean);
+        });
+      });
+    });
+
     var invites = [
       // 加入小程序：登录即注册，无需任何人审批，记录为 joined
       { id: 'iv-0', userId: 'u-zhao', target: '小程序', targetName: '赵六', projectId: '', projectName: '', status: 'joined', from: '登录注册', createdAt: '2026-12-02' },
       // 加入项目：对方同意后，需该项目创建人审批
       { id: 'iv-1', userId: 'u-zhao', target: '小程序内用户', targetName: '赵六', projectId: 'p-1', projectName: '西安全屋整装', status: 'accepted', from: '王强', createdAt: '2026-12-01' },
       // 待被邀请人确认：用于演示「收到邀请 → 加入项目」时校验实名资料
-      { id: 'iv-2', userId: 'u-admin', target: '小程序内用户', targetName: '陈庄', projectId: 'p-2', projectName: '高新简美软装', status: 'invited', from: '李四', createdAt: '2026-12-02' }
+      { id: 'iv-2', userId: 'u-admin', target: '小程序内用户', targetName: '陈庄', projectId: 'p-2', projectName: '高新简美软装', status: 'invited', from: '李四', createdAt: '2026-12-02' },
+      // 身份切换演示链路（第 2/3 步）：赵六（被邀请人）名下的待确认邀请，同意后转 accepted 等待审批
+      { id: 'iv-3', userId: 'u-zhao', target: '小程序内用户', targetName: '赵六', projectId: 'p-2', projectName: '高新简美软装', status: 'invited', from: '李四', createdAt: '2026-12-02' }
     ];
     // 工序记录示例缩略图（纯色占位，避免外链；与 process-detail 提交后的真实缩略图同结构）
     var THUMB_BLUE = 'data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2780%27 height=%2780%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%236fa8ff%27/%3E%3C/svg%3E';
     var THUMB_TEAL = 'data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2780%27 height=%2780%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%2382d4c8%27/%3E%3C/svg%3E';
     var messages = [
-      { id: 'm-0', type: 'join', title: '人员加入提醒', text: '赵六 已通过登录完成注册并加入小程序（无需审批）', read: false, time: '2026-12-02 10:05' },
-      { id: 'm-1', type: 'join', title: '人员加入提醒', text: '赵六 已同意加入项目「西安全屋整装」，等待项目创建人审批', read: false, time: '2026-12-01 10:20' },
+      // 两类示例：m-1 审批结果（全员可见）；m-2 施工确认。项目邀请以 invites 为唯一数据源，不再生成重复通知。
+      // S2：审批结果定向给被邀请人（toUser/toUserId 双写），无关用户不可见；from 姓名快照保留在 text
+      { id: 'm-1', type: 'audit', title: '加入审批结果', text: '你申请加入项目「西安全屋整装」的申请已审批通过，正式加入项目', read: false, time: '2026-12-01 10:20', projectId: 'p-1', result: true, toUser: '赵六', toUserId: 'u-zhao' },
       { id: 'm-2', type: 'verify', title: '施工验证提醒', text: '工序「穿线」执行完成', read: false, time: '2026-12-02 09:15',
         procDone: true, projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
         itemId: 'it-1', itemName: '强弱电', procId: 'pr-6', procName: '穿线',
-        // 当前工序的执行 / 确认影像与描述快照（动态为历史记录，不随工序后续编辑变化）
+        // 当前工序的执行影像与描述快照（动态为历史记录，不随工序后续编辑变化）
+        // P2-6 种子自洽：pr-6 为 noConfirm 工序（执行完成即完成），不应携带确认记录
         execRec: {
           by: '陈庄', time: '2026-12-02 09:10',
           desc: '穿线完成：线管内导线无接头，强弱电分槽间距符合工艺要求，线头已做绝缘保护，现场影像已留档。',
@@ -367,13 +497,6 @@
             { type: 'image', src: THUMB_TEAL, name: '线盒整理.jpg' }
           ]
         },
-        confirmRecs: [
-          { by: '王强', time: '2026-12-02 09:15', desc: '现场核验通过：回路标识清晰，线径符合合同约定，强弱电间距达标。',
-            media: [
-              { type: 'image', src: THUMB_TEAL, name: '核验照片.jpg' },
-              { type: 'video', name: '穿线核验视频.mp4' }
-            ] }
-        ],
         // 施工项工序清单快照（动态为历史记录，状态不随后续进度变化）
         itemProcs: [
           { id: 'pr-1', name: '交底', status: 'done', statusText: '已完成' },
@@ -386,6 +509,12 @@
           { id: 'pr-8', name: '验收', status: 'todo', statusText: '待执行' }
         ] }
     ];
+    // 消息侧 ID 回填：toUser → toUserId；confirmRecs[].by → byId（展示姓名保留）
+    messages.forEach(function (m) {
+      if (m.toUser) m.toUserId = sidByName(m.toUser);
+      (m.confirmRecs || []).forEach(function (r) { if (r.by) r.byId = sidByName(r.by); });
+    });
+
     // 项目动态（对齐 service-miniapp 项目详情页「今日动态」的数据结构）
     // media：图片/视频缩略图占位，video=true 显示播放三角
     // dateLabel 统一由展示层按 time 推导（今天/昨天/MM-DD），此处不硬编码
@@ -420,7 +549,14 @@
     };
 
     // ---- 指纹自愈：数据源变了就重建，版本号只是附加条件 ----
-    var fp = fingerprint(data);
+    // 项目 status 是向后兼容新增字段：不计入内容指纹，避免旧 localStorage 被整体重建清空。
+    // 旧数据缺 status 时由 all('projects') 兜底为 ongoing，新建项目由 add() 显式写入。
+    var fpData = Object.assign({}, data, {
+      projects: data.projects.map(function (p) {
+        var q = Object.assign({}, p); delete q.status; return q;
+      })
+    });
+    var fp = fingerprint(fpData);
     var storedFp = w.localStorage.getItem(K.seedFp);
     var verOk = w.localStorage.getItem(K.seedVersion) === SEED_VER;
     if (storedFp === fp && verOk) return;   // 数据与源码一致，保留用户已做的操作
@@ -452,7 +588,12 @@
   }
 
   /* ---------- CRUD ---------- */
-  function all(name) { return read(K[name], []); }
+  function all(name) {
+    var list = read(K[name], []);
+    // 兼容旧 localStorage：项目无 status 时按「进行中」兜底，不改写其他实体
+    if (name === 'projects') list.forEach(function (p) { if (!p.status) p.status = 'ongoing'; });
+    return list;
+  }
   function save(name, list) { write(K[name], list); }
   function find(name, id) {
     var list = all(name);
@@ -466,7 +607,11 @@
     }
     save(name, list);
   }
-  function add(name, item) { var list = all(name); list.push(item); save(name, list); return item; }
+  function add(name, item) {
+    // 项目生命周期两态：新建项目默认进行中
+    if (name === 'projects' && item && !item.status) item.status = 'ongoing';
+    var list = all(name); list.push(item); save(name, list); return item;
+  }
   function remove(name, id) { save(name, all(name).filter(function (x) { return x.id !== id; })); }
   function reset() {
     Object.keys(K).forEach(function (k) { try { w.localStorage.removeItem(K[k]); } catch (e) {} });
@@ -505,6 +650,21 @@
     if (ps.every(function (p) { return p.status === 'done'; })) return 'done';
     if (ps.some(function (p) { return p.status !== 'todo'; })) return 'doing';
     return 'todo';
+  }
+  /* ---------- S5 施工项完成事件：末道工序完成即触发，同一施工项只发一次 ----------
+     与工序级「施工验证提醒」区分：这是施工项级提醒（itemDone 标记），按 taskId+itemId 去重，
+     重复确认 / 重复进入不重发。携带三级定位供消息卡片跳转阶段详情。 */
+  function notifyItemDone(task, item) {
+    if (!task || !item || !item.processes) return;
+    if (itemStatus(item) !== 'done') return;
+    var dup = all('messages').some(function (m) {
+      return m.itemDone === true && m.taskId === task.id && m.itemId === item.id;
+    });
+    if (dup) return;
+    addMessage('verify', '施工完成提醒',
+      '施工项「' + item.name + '」全部工序已完成，可指定评价人',
+      { itemDone: true, projectId: task.projectId || '', taskId: task.id, itemId: item.id,
+        taskName: task.name, itemName: item.name });
   }
   // extra：工序完成动态的结构化字段（procDone / projectId / taskId / itemId / procId /
   //        procName / itemName / taskName / itemProcs 工序名+状态快照 /
@@ -697,7 +857,7 @@
     };
     users.push(u);
     save('users', users);
-    addMessage('join', '人员加入提醒', name + ' 已通过登录完成注册并加入小程序（无需审批）');
+    addMessage('audit', '加入审批结果', name + ' 已通过登录完成注册，加入小程序（无需项目审批）', { result: true });
     return u;
   }
   // 无 projectId 的邀请属于小程序层级：登录即注册，不进入审批列表
@@ -746,6 +906,70 @@
     var ap = Object.assign({}, project.approvePerm || {});
     if (on) ap[uid] = true; else delete ap[uid];
     update('projects', project.id, { approvePerm: ap });
+    // S8 权限孤儿保护：撤销授权且存在待审批申请时，定向提醒创建人及时处理（无申请不打扰）
+    if (!on) notifyOrphanApprovals(project, uid, '撤销「用户加入项目审批」权限');
+  }
+  /* S8：审批权限变更后，若项目仍有「对方已同意待审批」申请，定向提醒创建人（申请不丢失） */
+  function notifyOrphanApprovals(project, uid, action) {
+    if (!project) return;
+    var pend = all('invites').filter(function (iv) { return iv.projectId === project.id && iv.status === 'accepted'; });
+    if (!pend.length) return;
+    var u = uid ? find('users', uid) : null;
+    addMessage('audit', '审批权限变更提醒',
+      '项目「' + project.name + '」中 ' + (u ? u.name : '成员') + ' 的' + (action || '审批权限') + '已生效' +
+      '，当前有 ' + pend.length + ' 条待审批申请等待处理',
+      { projectId: project.id, toUserId: project.ownerId, permChanged: true });
+  }
+  /* ---------- 项目成员移除（仅项目创建人；创建人本人不可移除）----------
+     统一收口：memberIds + 三类权限 + 该人名下待审批邀请；历史快照（工序执行/确认、
+     evals、消息正文）一律不动，保证可追溯。 */
+  function removeProjectMember(projectId, uid) {
+    var p = find('projects', projectId);
+    if (!p || !uid) return false;
+    if (p.ownerId === uid) return false;                       // 创建人不可移除
+    var ids = (p.memberIds || []).slice();
+    if (ids.indexOf(uid) === -1) return false;                 // 不在项目内，重复移除无效
+    ids = ids.filter(function (x) { return x !== uid; });
+    var perm = Object.assign({}, p.perm || {});
+    var flow = Object.assign({}, p.flowPerm || {});
+    var ap = Object.assign({}, p.approvePerm || {});
+    var hadApprove = !!ap[uid];
+    delete perm[uid]; delete flow[uid]; delete ap[uid];
+    // S8：移除前先统计待审批申请（失效后再查就查不到了）
+    var pendBefore = hadApprove ? all('invites').filter(function (iv) { return iv.projectId === projectId && iv.status === 'accepted'; }) : [];
+    update('projects', projectId, { memberIds: ids, perm: perm, flowPerm: flow, approvePerm: ap });
+    // 该人名下邀请：待确认/已同意待审批 → 失效；已通过等历史不动
+    var ivs = all('invites');
+    var touched = false;
+    ivs.forEach(function (iv) {
+      if (iv.projectId === projectId && (iv.userId || userIdByName(iv.targetName)) === uid &&
+          (iv.status === 'invited' || iv.status === 'accepted')) {
+        iv.status = 'withdrawn'; touched = true;
+      }
+    });
+    if (touched) save('invites', ivs);
+    // S8：被移除成员原本拥有审批权且移除前有待审批申请时，定向提醒创建人
+    if (hadApprove && pendBefore.length) {
+      var rm = find('users', uid);
+      addMessage('audit', '审批权限变更提醒',
+        '项目「' + p.name + '」成员移除已生效：' + (rm ? rm.name : '成员') + ' 的审批权限随之收回，移除前有 ' +
+        pendBefore.length + ' 条待审批申请，其中其名下申请已作废，其余申请请及时处理',
+        { projectId: projectId, toUserId: p.ownerId, permChanged: true });
+    }
+    return true;
+  }
+  // 受影响工序数：该用户被指派为执行人或确认人的工序（用于移除二次确认提示）
+  function memberAffectedProcCount(projectId, uid) {
+    var n = 0;
+    all('tasks').forEach(function (t) {
+      if (t.projectId !== projectId) return;
+      (t.items || []).forEach(function (it) {
+        (it.processes || []).forEach(function (pr) {
+          if (procExecutorId(pr) === uid || procConfirmerIds(pr).indexOf(uid) !== -1) n++;
+        });
+      });
+    });
+    return n;
   }
   // 角色标签（仅用于「我的」等说明性展示，项目内不展示角色标识）
   function roleLabels(user) {
@@ -916,10 +1140,12 @@
 
   w.Store = {
     K: K, all: all, save: save, find: find, update: update, add: add, remove: remove, reset: reset,
-    canStartProcess: canStartProcess, itemStatus: itemStatus, addMessage: addMessage, procDoneExtra: procDoneExtra, uid: uid,
+    canStartProcess: canStartProcess, itemStatus: itemStatus, notifyItemDone: notifyItemDone, addMessage: addMessage, procDoneExtra: procDoneExtra, uid: uid,
     procConfirmers: procConfirmers, procNeedConfirm: procNeedConfirm, CONFIRMERS_MAX: CONFIRMERS_MAX,
     isSequential: isSequential, processBlockReason: processBlockReason,
     saveTask: saveTask, findItem: findItem, findProcess: findProcess, stdPreset: stdPreset,
+    buildTaskFromTemplate: buildTaskFromTemplate, nextTaskOrder: nextTaskOrder,
+    buildTasksFromTemplateSet: buildTasksFromTemplateSet,
     addTask: addTask, moveTask: moveTask,
     addItem: addItem, addProcess: addProcess,
     removeItem: removeItem, removeProcess: removeProcess,
@@ -932,6 +1158,11 @@
     canMaintainMembers: canMaintainMembers, canManageProject: canManageProject, roleLabels: roleLabels,
     hasFlowPerm: hasFlowPerm, canMaintainFlow: canMaintainFlow, setFlowPerm: setFlowPerm,
     hasApprovePerm: hasApprovePerm, canApproveJoin: canApproveJoin, setApprovePerm: setApprovePerm,
+    removeProjectMember: removeProjectMember, memberAffectedProcCount: memberAffectedProcCount,
+    userIdByName: userIdByName, resolveUser: resolveUser,
+    procExecutorId: procExecutorId, procConfirmerIds: procConfirmerIds, evaluatorIdOf: evaluatorIdOf,
+    inviteUserId: inviteUserId, msgToUserId: msgToUserId, recByUserId: recByUserId,
+    INVITE_STATUS: INVITE_STATUS, inviteStatusMeta: inviteStatusMeta,
     roleTag: roleTag, avatarColor: avatarColor, byOrder: byOrder
   };
 })(window);

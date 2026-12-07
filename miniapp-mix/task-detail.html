@@ -48,11 +48,11 @@
   .hd .maint { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: var(--r-pill); background: #fff; color: var(--primary); font-size: 11px; border: none; cursor: pointer; }
   .mode-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; color: var(--text-2); background: var(--bg); margin-left: 6px; }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="阶段详情" data-back="project-detail.html">
 <div class="phone-frame">
@@ -121,8 +121,9 @@ function render() {
         var can = Store.canStartProcess(it, p.id);
         var stTxt = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' }[p.status];
         // 指派权限：执行人执行/提交，确认人（可多人）确认；项目创建人可代操作（便于演示）
-        var isExecutor = p.executor === me.name;
-        var isConfirmer = Store.procConfirmers(p).indexOf(me.name) !== -1;
+        var myId = me.id || Store.userIdByName(me.name);
+        var isExecutor = Store.procExecutorId(p) === myId;
+        var isConfirmer = Store.procConfirmerIds(p).indexOf(myId) !== -1;
         var needConfirm = Store.procNeedConfirm(p);
         var mayAct = canManage || (p.status === 'confirming' ? isConfirmer : isExecutor);
         var btn = '';
@@ -151,19 +152,28 @@ function render() {
           '</div>' + btn + '</div>';
       });
       if (st === 'done') {
-        // 验收通过即可评价：已指定评价人时仅评价人可操作；未指定时任何成员都可评价
-        var canEvalHere = !it.evaluator || it.evaluator === me.name;
+        // 评价新口径：只有被指定的评价人本人可见入口；未指定则无人可评价
+        var evId = Store.evaluatorIdOf(it);
+        var myId = me.id || Store.userIdByName(me.name);
+        var canEvalHere = evId ? evId === myId : (!!it.evaluator && it.evaluator === me.name);
         if (canEvalHere) {
           h += '<div style="padding:8px 0 0;text-align:right"><span style="font-size:11px;color:var(--success)">✓ 验收通过 · 可评价</span> ' +
-            '<button class="op op-eval" onclick="Mix.go(\'evaluation.html\')">' + (rated ? '查看评价' : '去评价') + '</button></div>';
+            '<button class="op op-eval" onclick="Mix.go(\'evaluation.html?tid=' + encodeURIComponent(t.id) + '&iid=' + encodeURIComponent(it.id) + '&from=' + encodeURIComponent('task-detail.html?id=' + encodeURIComponent(t.id)) + '\')">' + (rated ? '查看评价' : '去评价') + '</button></div>';
         }
       }
       h += '</div></div>';
   });
   document.getElementById('detail').innerHTML = h;
 }
+/* S1 双引擎收敛：所有工序动作统一跳工序详情主引擎（submitRec），
+   本页不再直接写 status / 记录，避免绕过「全员确认才完成」规则。 */
 function act(itemId, procId, action) {
-  ProfileGate.require('执行 / 确认工序', function () { doAct(itemId, procId, action); });
+  ProfileGate.require('执行 / 确认工序', function () {
+    var back = 'task-detail.html?id=' + encodeURIComponent(tid());
+    Mix.go('process-detail.html?tid=' + encodeURIComponent(tid()) +
+      '&iid=' + encodeURIComponent(itemId) + '&pid=' + encodeURIComponent(procId) +
+      '&from=' + encodeURIComponent(back));
+  });
 }
 /* 阻塞原因提示：顺序执行（seq）/ 末道整体验收（final） */
 function blockTip(it, p) {
@@ -177,31 +187,12 @@ function maintainTask() {
   var back = 'task-detail.html?id=' + encodeURIComponent(tid());
   Mix.go('task-maintain.html?id=' + encodeURIComponent(tid()) + '&from=' + encodeURIComponent(back));
 }
+/* S1：doAct 降级为兼容层——历史入口若仍调用，一律只跳转，不再写状态/记录。 */
 function doAct(itemId, procId, action) {
-  var t = Store.find('tasks', tid());
-  var item = Store.findItem(t, itemId);
-  var p = null;
-  item.processes.forEach(function (x) { if (x.id === procId) p = x; });
-  // 顺序执行 / 末道验收的前置校验（防止绕过界面直接触发）
-  if (action === 'start' && !Store.canStartProcess(item, p.id)) {
-    Mix.toast(blockTip(item, p));
-    return;
-  }
-  if (action === 'start') p.status = 'doing';
-  else if (action === 'submit') p.status = Store.procNeedConfirm(p) ? 'confirming' : 'done';   // 无需确认工序：执行完成即完成
-  else if (action === 'confirm') p.status = 'done';
-  var allTasks = Store.all('tasks');
-  for (var i = 0; i < allTasks.length; i++) { if (allTasks[i].id === t.id) { allTasks[i] = t; break; } }
-  Store.save('tasks', allTasks);
-  if (action === 'confirm') {
-    Store.addMessage('verify', '施工验证提醒', '工序「' + p.name + '」已确认完成',
-      Store.procDoneExtra(t, item, p));
-    if (p.isFinal && Store.itemStatus(item) === 'done') {
-      Store.addMessage('verify', '施工验证提醒', '施工项「' + item.name + '」已整体完成，可指定评价人');
-      Mix.toast('末道工序完成，施工项已整体验收通过');
-    } else { Mix.toast('已确认完成'); }
-  } else { Mix.toast(action === 'submit' && !Store.procNeedConfirm(p) ? '工序已完成' : (action === 'submit' ? '已提交确认' : '已开始执行')); }
-  render();
+  var back = 'task-detail.html?id=' + encodeURIComponent(tid());
+  Mix.go('process-detail.html?tid=' + encodeURIComponent(tid()) +
+    '&iid=' + encodeURIComponent(itemId) + '&pid=' + encodeURIComponent(procId) +
+    '&from=' + encodeURIComponent(back));
 }
 var evalPick = '';   // 当前选中的评价人姓名
 // 已评价施工项的评价人锁定：入口隐藏 + 操作层二次拦截

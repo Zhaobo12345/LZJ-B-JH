@@ -97,13 +97,13 @@
   .rec-textarea:focus { border-color: var(--primary); }
   .field-label { font-size: var(--fs-12); color: var(--text-2); font-weight: 600; margin: 6px 0 4px; }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
-<body data-title="工序详情" data-back="project-detail-v2.html">
+<body data-title="工序详情" data-back="project-detail.html">
 <div class="phone-frame">
   <div class="page-body"><div id="detail"></div></div>
 
@@ -143,7 +143,8 @@
 <script>
 var q = new URLSearchParams(location.search);
 var TID = q.get('tid') || '', IID = q.get('iid') || '', PID = q.get('pid') || '';
-var FROM = Mix.safeUrl(q.get('from'), 'project-detail-v2.html');
+// S4（口径 A：v1 为主）：带 from 时落回来源页，默认返回 v1
+var FROM = Mix.safeUrl(q.get('from'), 'project-detail.html');
 var STATUS = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' };
 var STATUS_CLS = { todo: '', doing: 'doing', confirming: 'cf', done: 'done' };
 var MEDIA_MAX = 9;   // 单次提交影像总数上限（照片 / 视频合并计数）
@@ -216,10 +217,17 @@ function render() {
   }
   var task = c.task, item = c.item, pr = c.proc;
   var me = Mix.currentUser();
-  var cfs = Store.procConfirmers(pr);            // 确认人数组（兼容旧数据）
+  var cfs = Store.procConfirmers(pr);            // 确认人姓名数组（兼容旧数据）
+  var cfIds = Store.procConfirmerIds(pr);        // 确认人 id 数组（id 优先）
   var needConfirm = Store.procNeedConfirm(pr);   // 是否需要确认环节
   var recs = pr.confirmRecs || [];               // 各确认人确认记录
-  function recOf(name) { for (var i = 0; i < recs.length; i++) if (recs[i].by === name) return recs[i]; return null; }
+  function recOf(name) {
+    var id = Store.userIdByName(name);
+    for (var i = 0; i < recs.length; i++) {
+      if ((id && Store.recByUserId(recs[i]) === id) || (!id && recs[i].by === name)) return recs[i];
+    }
+    return null;
+  }
 
   // 流程步骤条：无需确认工序为三步（待开始→执行中→已完成），跳过「确认中」
   var FLOW = needConfirm
@@ -399,46 +407,69 @@ function addFiles(files) {
     fr.readAsDataURL(f);
   });
 }
+/* P2-7 实名校验统一：执行 / 确认提交与 task-detail 同口径，统一外层包 ProfileGate.require */
 function submitRec() {
+  ProfileGate.require('提交执行 / 确认记录', doSubmitRec);
+}
+function doSubmitRec() {
   var c = ctx(); if (!c.proc) return;
   var pr = c.proc, me = Mix.currentUser();
   var desc = document.getElementById('recDesc').value.trim();
+  // S7 媒体最低要求：影像或文字描述至少一项，空提交拦截
+  if (!recMedia.length && !desc) { Mix.toast('请添加影像或填写文字描述'); return; }
   if (recMode === 'confirm') {
-    // 确认：仅确认人可确认，不支持驳回；全部确认人确认后工序完成
-    var cfs = Store.procConfirmers(pr);
-    if (cfs.indexOf(me.name) === -1) { Mix.toast('仅确认人可进行确认'); return; }
+    // 确认：仅确认人可确认，不支持驳回；全部确认人确认后工序完成（id 优先、旧数据回落姓名）
+    var myId = me.id || Store.userIdByName(me.name);
+    var cfIds = Store.procConfirmerIds(pr);
+    if (cfIds.indexOf(myId) === -1) { Mix.toast('仅确认人可进行确认'); return; }
     pr.confirmRecs = pr.confirmRecs || [];
     for (var i = 0; i < pr.confirmRecs.length; i++) {
-      if (pr.confirmRecs[i].by === me.name) { pr.confirmRecs.splice(i, 1); break; }
+      if (Store.recByUserId(pr.confirmRecs[i]) === myId) { pr.confirmRecs.splice(i, 1); break; }
     }
-    pr.confirmRecs.push({ by: me.name, media: recMedia.slice(), desc: desc, time: nowText() });
-    var confirmed = cfs.filter(function (n) {
-      return pr.confirmRecs.some(function (r) { return r.by === n; });
+    pr.confirmRecs.push({ by: me.name, byId: myId, media: recMedia.slice(), desc: desc, time: nowText() });
+    var confirmed = cfIds.filter(function (id) {
+      return pr.confirmRecs.some(function (r) { return Store.recByUserId(r) === id; });
     });
-    if (confirmed.length >= cfs.length) {
+    if (confirmed.length >= cfIds.length) {
       pr.status = 'done';
       Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」全部确认人已确认，工序完成',
         Store.procDoneExtra(c.task, c.item, pr));
+      Store.notifyItemDone(c.task, c.item);   // S5：末道工序完成 → 施工项级完成提醒（去重）
       Mix.toast('全部确认完成，工序已完成');
     } else {
-      Mix.toast('已记录确认（' + confirmed.length + '/' + cfs.length + '）');
+      Mix.toast('已记录确认（' + confirmed.length + '/' + cfIds.length + '）');
     }
   } else {
-    // 执行提交：写入执行记录；无需确认工序直接完成，需确认工序进入确认中
+    // 执行提交：写入执行记录；无需确认工序直接完成，需确认工序进入确认中并给确认人生成施工验证提醒
     pr.execRec = { media: recMedia.slice(), desc: desc, by: me.name, time: nowText() };
     if (Store.procNeedConfirm(pr)) {
       pr.status = 'confirming';
+      // 存在确认人时生成待确认消息（全员可见），携带三级定位供消息卡片跳转工序详情
+      var cfs = Store.procConfirmers(pr);
+      if (cfs.length) {
+        var vextra = Store.procDoneExtra(c.task, c.item, pr);
+        vextra.needConfirm = true;
+        vextra.targetConfirmers = cfs.slice();
+        Store.addMessage('verify', '施工验证提醒',
+          '工序「' + pr.name + '」执行完成，请' + cfs.join('、') + '确认', vextra);
+      }
       Mix.toast('已提交确认');
     } else {
       pr.status = 'done';
       Store.addMessage('verify', '施工验证提醒', '工序「' + pr.name + '」执行完成',
         Store.procDoneExtra(c.task, c.item, pr));
+      Store.notifyItemDone(c.task, c.item);   // S5：noConfirm 工序完成也可能收尾施工项（去重）
       Mix.toast('工序已完成');
     }
   }
   saveTask(c.task);
   closeRec();
   render();
+  // S3：已完工项目仍可变更，仅 toast 提示，不新增留痕消息
+  var proj = Store.find('projects', c.task.projectId);
+  if (proj && proj.status === 'completed') {
+    setTimeout(function () { Mix.toast('项目已完工，本次变更已保存（不生成额外留痕消息）'); }, 900);
+  }
 }
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('process-detail.html' + location.search); return; }

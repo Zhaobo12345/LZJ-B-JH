@@ -28,7 +28,14 @@
     if (w.__MIX_LOGGED__ === true) return true;
     var s = w.location.search || '';
     if (/(?:^|[?&])logged=1(?:&|$)/.test(s)) return true;
-    return lsGet(LOGIN_KEY, '') === '1';
+    var flag = lsGet(LOGIN_KEY, '');
+    if (flag === '1') return true;
+    if (flag === '0') return false;
+    // 守卫兜底：从未登录过（预览面板等 localStorage 不持久的环境）自动进入演示态，
+    // 避免整站被重定向到登录页；显式退出登录（flag='0'）后仍保留登录页流程
+    w.__MIX_LOGGED__ = true;
+    lsSet(LOGIN_KEY, '1');
+    return true;
   }
   function currentUser() {
     var u = jsGet(USER_KEY, null);
@@ -50,7 +57,7 @@
   }
   function doLogout() {
     w.__MIX_LOGGED__ = false;
-    lsRemove(LOGIN_KEY);
+    lsSet(LOGIN_KEY, '0'); // 写 '0' 表示显式退出，isLoggedIn 不再兜底自动登录，保留登录页闭环
     lsRemove(USER_KEY);
   }
   function requireLogin(returnTo) {

@@ -86,7 +86,8 @@
   .tabs .tb .c.pg { display: inline-block; padding: 1px 7px; border-radius: var(--r-pill); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
   .tabs .tb.active .c.pg { background: var(--primary); color: #fff; }
   /* 项目成员 Tab：待审批角标（按权限展示，红色数字） */
-  .tabs .tb .c.ab { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 3px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; }
+  .tabs .tb .c.ab-pend { display: inline-flex; align-items: center; height: 18px; padding: 0 8px; margin-left: 4px; border-radius: var(--r-pill); background: var(--warning-bg); color: #a65a00; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .tabs .tb .ready-tip { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: var(--r-pill); background: rgba(11,122,107,.12); color: var(--primary); font-size: 10px; font-weight: 600; }
   /* ===== 项目成员 Tab 内容 ===== */
   .mem-wrap { padding-bottom: 12px; }
   .mem-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
@@ -98,15 +99,40 @@
   .mem-add { position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .mem-add svg { width: 18px; height: 18px; }
   .mem-add .bdg { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  /* P2-2（S10）待加入提示条：成员列表顶部，点击直达审批面板 */
+  .mem-pend { display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; padding: 10px 12px; background: var(--warning-bg); border-radius: 10px; cursor: pointer; }
+  .mem-pend:active { opacity: .85; }
+  .mem-pend .mp-tag { font-size: var(--fs-12); font-weight: 700; color: #a65a00; white-space: nowrap; flex-shrink: 0; }
+  .mem-pend .mp-desc { flex: 1; min-width: 0; font-size: var(--fs-11); color: #a65a00; line-height: 1.5; }
+  .mem-pend .mp-go { font-size: var(--fs-12); color: #a65a00; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
   .mrow { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 11px 14px; background: #fff; border-top: 1px solid var(--line-light); }
   .mrow .av { width: 42px; height: 42px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
   .mrow .main { flex: 1; min-width: 0; }
   .mrow .n { font-size: var(--fs-13); font-weight: 600; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .mrow .c { font-size: var(--fs-11); color: var(--text-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mrow .right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-  .mrow .mem-perm { font-size: 10px; color: var(--primary); background: var(--primary-bg); border-radius: var(--r-pill); padding: 4px 8px; cursor: pointer; white-space: nowrap; }
-  .mrow .mem-edit { font-size: 11px; color: var(--primary); cursor: pointer; padding: 2px 8px; }
+  /* B 成员行右侧入口紧凑化：2 列小胶囊网格，不再纵向多行撑高人员信息区 */
+  .mrow .right { display: grid; grid-template-columns: repeat(2, auto); justify-content: end; align-items: center; gap: 5px 8px; flex-shrink: 0; }
+  .mrow .right > div { font-size: 10px; line-height: 1; padding: 5px 9px; border-radius: var(--r-pill); border: 1px solid var(--border); background: #fff; color: var(--text-2); cursor: pointer; white-space: nowrap; text-align: center; }
+  .mrow .right > div:active { opacity: .8; }
+  .mrow .mem-info { color: var(--primary); border-color: #bcd8ff; background: var(--primary-bg); font-weight: 600; }
+  .mrow .mem-perm { color: var(--primary-deep); border-color: #bcd8ff; }
+  .mrow .mem-remove { color: var(--danger); border-color: #ffd3d0; background: #fff; }
+  .mrow .main, .mrow .av { cursor: pointer; }
+  .proj-status.can-toggle { cursor: pointer; }
+  /* 人员信息查看 / 项目状态切换确认弹层 */
+  #memberInfoMask .mi-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-light); font-size: var(--fs-13); }
+  #memberInfoMask .mi-row:last-of-type { border-bottom: none; }
+  #memberInfoMask .mi-k { width: 92px; flex-shrink: 0; color: var(--text-3); font-size: var(--fs-12); }
+  #memberInfoMask .mi-v { flex: 1; min-width: 0; color: var(--text); word-break: break-all; line-height: 1.5; }
+  #memberInfoMask .mi-toggle { margin-top: 10px; text-align: center; color: var(--primary); font-size: var(--fs-12); padding: 8px; border: 1px solid var(--primary); border-radius: 8px; cursor: pointer; }
+  #projStatusMask .ps-tip { font-size: var(--fs-13); color: var(--text-2); line-height: 1.7; padding: 6px 0 14px; }
   .tag-primary { display: inline-block; font-size: 10px; color: var(--primary); background: var(--primary-bg); border-radius: var(--r-pill); padding: 1px 6px; font-weight: 500; }
+  /* 无项目空态：视觉居中引导布局 */
+  .empty-hero { min-height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 24px; }
+  .empty-hero .ic { width: 76px; height: 76px; border-radius: 50%; background: var(--primary-bg); display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 16px; }
+  .empty-hero .title { font-size: var(--fs-15); font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .empty-hero .desc { font-size: var(--fs-12); color: var(--text-3); line-height: 1.7; }
+  .empty-hero .btn { min-width: 200px; margin-top: 18px; }
   .perm-opts { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; }
   .perm-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
   .perm-opt.active { border-color: var(--primary); background: var(--primary-bg); }
@@ -183,6 +209,8 @@
   .tcard .th .r2 { display: flex; align-items: center; gap: 8px; margin-top: 2px; padding-left: 16px; }
   .tcard .th .r2-ops { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .tcard .th .st-b { font-size: var(--fs-11); color: var(--primary-deep); background: #fff; border: 1px solid #e8c89b; border-radius: var(--r-pill); padding: 2px 10px; font-weight: 600; flex-shrink: 0; }
+  .tcard .th .st-g { font-size: var(--fs-11); color: var(--text-2); background: #fff; border: 1px solid #f0dcb8; border-radius: var(--r-pill); padding: 2px 10px; flex-shrink: 0; }
+  /* P2-4 折叠态提示：阶段收起时头部展示，说明维护与进度不受影响 */
   .tcard .th .st-g { font-size: var(--fs-11); color: var(--text-2); background: #fff; border: 1px solid #f0dcb8; border-radius: var(--r-pill); padding: 2px 10px; flex-shrink: 0; }
   .tcard .items { border-top: 1px solid #f0dcb8; padding: 8px 12px; }
   /* 施工项块：暖米色圆角子卡（视觉第二层，与阶段头/工序白底明确区分） */
@@ -274,11 +302,11 @@
   .act-scope .pr-desc { font-size: var(--fs-11); color: var(--text-2); line-height: 1.55; margin-top: 6px; word-break: break-all; }
   .act-scope .pr-empty { font-size: 10px; color: var(--text-3); margin-top: 5px; }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="项目详情" data-tab="project">
 <div class="phone-frame">
@@ -288,7 +316,7 @@
       <div class="proj-info-zone" onclick="togglePanel()">
         <div class="proj-switch-left">
           <span class="proj-name" id="curProjName">项目</span>
-          <span class="proj-status" id="curProjStatus">进行中</span>
+          <span class="proj-status" id="curProjStatus" onclick="toggleProjStatus(event)">进行中</span>
         </div>
         <span class="info-arrow">›</span>
       </div>
@@ -327,18 +355,9 @@ function scopeProjects() {
     return (p.memberIds || []).indexOf(me.id) !== -1;
   });
 }
-/* 项目状态：由工序完成度推导 */
+/* 项目生命周期两态：ongoing 进行中 / completed 已完工（与工序四态完全独立） */
 function projStatus(p) {
-  var tasks = Store.all('tasks').filter(function (t) { return t.projectId === p.id; });
-  var total = 0, done = 0;
-  tasks.forEach(function (t) {
-    (t.items || []).forEach(function (it) {
-      (it.processes || []).forEach(function (x) { total++; if (x.status === 'done') done++; });
-    });
-  });
-  if (!total) return { text: '待开始', cls: 'idle' };
-  if (done >= total) return { text: '已完成', cls: 'done' };
-  return { text: '进行中', cls: '' };
+  return p && p.status === 'completed' ? { text: '已完工', cls: 'done' } : { text: '进行中', cls: '' };
 }
 /* 当前项目：URL 指定优先 → 最近访问 → 权限范围内首个 */
 function currentId() {
@@ -351,14 +370,20 @@ function currentId() {
   return list[0].id;
 }
 
+/* 演示入口：?demo=empty 强制展示「暂无项目」空态（原型导航可直达；切换面板同步呈现无项目，保持口径一致） */
+var DEMO_EMPTY = new URLSearchParams(location.search).get('demo') === 'empty';
+
 function render() {
-  var p = Store.find('projects', currentId());
+  var p = DEMO_EMPTY ? null : Store.find('projects', currentId());
   renderSwitchBar(p);
   renderPanel();
   var detail = document.getElementById('detail');
   if (!p) {
-    detail.innerHTML = '<div class="empty"><div class="ic">📋</div><div class="title">暂无项目</div>' +
-      '<div class="desc">点击上方「＋ 创建项目」开始，或在切换面板中选择已有项目</div></div>';
+    // A 无项目空态：视觉居中引导，按钮直达创建页（无需先展开切换面板）
+    detail.innerHTML = '<div class="empty-hero"><div class="ic">📋</div><div class="title">暂无项目</div>' +
+      '<div class="desc">你还未创建或加入任何项目<br>创建后即可开始施工管理</div>' +
+      '<button class="btn btn-primary" onclick="Mix.go(\'project-create.html\')">＋ 创建第一个项目</button>' +
+      '<div class="desc" style="margin-top:14px">也可点击顶部「切换」展开项目面板</div></div>';
     return;
   }
   try { localStorage.setItem('mix_last_project', p.id); } catch (e) {}
@@ -379,6 +404,11 @@ function render() {
   // 头部身份徽章已取消（冗余）；地址也不在此展示（查看走顶部项目名称右侧 › 图标展开的面板，内含各项目地址）
   var html = '';
 
+  // S3：全部工序完成且项目仍「进行中」时，给创建人提示可标记完工（不自动改 status）
+  var allDone = procs > 0 && done === procs;
+  var readyTip = allDone && p.status !== 'completed' && isOwner
+    ? '<span class="ready-tip" title="全部工序已完成，可点击顶部状态标记完工">✓ 可完工</span>' : '';
+
   // 待审批数：对方已同意、待本项目创建人审批（用于「项目成员」Tab 角标，按权限展示）
   var pend = Store.all('invites').filter(function (iv) {
     return iv.status === 'accepted' && iv.projectId === p.id;
@@ -389,10 +419,10 @@ function render() {
   var memberCount = (p.memberIds || []).length;
   // 审核人数按权限：项目创建人或被授予「用户加入项目审批」权限者（含演示视角）显示待审批数，其他成员不显示
   var canApprove = Store.canApproveJoin(p, me, demoRole() === 'owner');
-  var auditBadge = canApprove && pend.length ? '<span class="c ab" title="待审批的加入申请">' + pend.length + '</span>' : '';
+  var auditBadge = canApprove && pend.length ? '<span class="c ab-pend" title="有 ' + pend.length + ' 位被邀请人已同意加入，等待你审批">⏳ 待加入 ' + pend.length + '</span>' : '';
   html += '<div class="card-wrap"><div class="flow-head" id="flowHead">' +
     '<div class="tabs">' +
-    '<div class="tb' + (tab === 'task' ? ' active' : '') + '" onclick="switchTab(\'task\')">施工流程<span class="c pg" title="已完成工序 / 工序总数">' + done + '/' + procs + '</span></div>' +
+    '<div class="tb' + (tab === 'task' ? ' active' : '') + '" onclick="switchTab(\'task\')">施工流程<span class="c pg" title="已完成工序 / 工序总数">' + done + '/' + procs + '</span>' + readyTip + '</div>' +
     '<div class="tb' + (tab === 'dyn' ? ' active' : '') + '" onclick="switchTab(\'dyn\')">动态<span class="c">' + dynCount + '</span></div>' +
     '<div class="tb' + (tab === 'member' ? ' active' : '') + '" onclick="switchTab(\'member\')">项目成员<span class="c">' + memberCount + '</span>' + auditBadge + '</div>' +
     '</div>' +
@@ -411,9 +441,46 @@ function renderSwitchBar(p) {
   var st = projStatus(p);
   stEl.textContent = st.text;
   stEl.className = 'proj-status' + (st.cls ? ' ' + st.cls : '');
+  // 只有项目创建人（真实或演示视角）可点击切换生命周期状态
+  stEl.classList.toggle('can-toggle', !!(Store.isProjectOwner(p, Mix.currentUser()) || demoRole() === 'owner'));
+}
+
+/* 顶部状态徽章：项目创建人二次确认后切换「进行中 / 已完工」，双向可切回 */
+function toggleProjStatus(e) {
+  if (e && e.stopPropagation) e.stopPropagation();   // 不触发顶部项目切换面板
+  var p = Store.find('projects', currentId());
+  if (!p) return;
+  if (!Store.isProjectOwner(p, Mix.currentUser()) && demoRole() !== 'owner') {
+    Mix.toast('只有项目创建人可以切换项目状态');
+    return;
+  }
+  var next = p.status === 'completed' ? 'ongoing' : 'completed';
+  var titleEl = document.getElementById('projStatusTitle');
+  var tipEl = document.getElementById('projStatusTip');
+  if (titleEl) titleEl.textContent = next === 'completed' ? '标记为已完工？' : '恢复为进行中？';
+  if (tipEl) tipEl.textContent = next === 'completed'
+    ? '标记为已完工后项目状态将变更，仍可继续编辑任务与查看执行；项目创建人可随时切回进行中。'
+    : '恢复为进行中后项目状态将变更，阶段、模板、维护、工序执行与确认、动态、评价入口均保持可用。';
+  Mix.showSheet('projStatusMask');
+}
+function confirmToggleProjStatus() {
+  var p = Store.find('projects', currentId());
+  Mix.hideSheet('projStatusMask');
+  if (!p) return;
+  if (!Store.isProjectOwner(p, Mix.currentUser()) && demoRole() !== 'owner') {
+    Mix.toast('只有项目创建人可以切换项目状态');
+    return;
+  }
+  var next = p.status === 'completed' ? 'ongoing' : 'completed';
+  Store.update('projects', p.id, { status: next });   // 写入 localStorage，刷新后保持
+  render();                                          // 同步顶部徽章 + 项目切换面板 + 详情
+  Mix.toast(next === 'completed' ? '项目已标记为已完工' : '项目已恢复为进行中');
 }
 
 function renderPanel() {
+  var box = document.getElementById('projPanelInner');
+  // 空态演示：面板与主区域口径一致（真实无项目用户看到同一效果）
+  if (DEMO_EMPTY) { box.innerHTML = '<div class="proj-empty">暂无项目，点击下方「＋ 创建项目」开始</div>'; return; }
   var me = Mix.currentUser();
   var list = scopeProjects().filter(function (p) {
     if (panelFilter === 'owner') return p.ownerId === me.id;
@@ -488,7 +555,13 @@ function renderTaskTab(p, me) {
   // 维护施工流程：项目创建人 或 被授权成员（演示 owner 视角等价）
   var canEdit = Store.canMaintainFlow(p, me, demoRole() === 'owner');
   if (!tasks.length) {
-    return '<div class="tab-empty">暂无阶段，可引用模板创建</div>';
+    // 无阶段（如创建项目时未引用模板）：空态引导 + 与有阶段时统一的操作入口（仅可维护者可见按钮）
+    var emptyFoot = canEdit
+      ? '<div class="tab-foot btns2">' +
+        '<button class="btn btn-primary" onclick="openAddStage()">＋ 增加阶段</button>' +
+        '<button class="btn btn-ghost" onclick="Mix.go(\'template-list.html?id=' + p.id + '\')">引用模板创建</button></div>'
+      : '';
+    return '<div class="tab-empty">暂无阶段，可通过下方入口引用模板创建</div>' + emptyFoot;
   }
   // 聚合搜索模式：有关键词或状态筛选时，出扁平行列表（面包屑 + 状态徽章），点击进阶段详情
   var q = flowQuery.trim();
@@ -544,7 +617,7 @@ function renderTaskTab(p, me) {
   if (canEdit) {
     html += '<div class="tab-foot btns2">' +
       '<button class="btn btn-primary" onclick="openAddStage()">＋ 增加阶段</button>' +
-      '<button class="btn btn-ghost" onclick="Mix.go(\'template-list.html?id=' + p.id + '\')">引用模板创建</button></div>';
+      '<button class="btn btn-ghost" onclick="Mix.go(\'template-list.html?id=' + p.id + '\')">引用模板</button></div>';
   }
   return html;
 }
@@ -863,6 +936,13 @@ function renderMemberTab(p, me) {
         '<line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
       (canApproveView && pend.length ? '<span class="bdg">' + pend.length + '</span>' : '') +
     '</div></div>';
+  // P2-2（S10）待加入提示：有审批权且有已同意待确认的申请时，成员列表顶部展示，点击直达审批面板
+  if (canApproveView && pend.length) {
+    html += '<div class="mem-pend" onclick="memberAction()" title="对方已同意加入，等待你审批">' +
+      '<span class="mp-tag">⏳ 待加入 ' + pend.length + '</span>' +
+      '<span class="mp-desc">对方已同意，等待你确认加入</span>' +
+      '<span class="mp-go">去审批 ›</span></div>';
+  }
   var kw = memberKw.trim();
   var shown = kw ? members.filter(function (u) { return (u.name + (u.craft || '')).indexOf(kw) !== -1; }) : members;
   html += '<div id="memList">' + renderMemberRows(p, me, shown, isOwnerView, canEditMember) + '</div>';
@@ -873,13 +953,18 @@ function renderMemberRows(p, me, members, isOwnerView, canEditMember) {
   return members.map(function (u) {
     var isMe = u.id === me.id;
     var ownerTag = p.ownerId === u.id ? '<span class="tag tag-primary">项目创建人</span>' : '';
-    var right = '';
-    if (isOwnerView && !isMe) right += '<div class="mem-perm" onclick="memOpenPerm(\'' + u.id + '\')">权限：' + memPermSummary(p, u.id) + '</div>';
-    if (canEditMember) right += '<div class="mem-edit" onclick="memOpenEdit(\'' + u.id + '\')">备注</div>';
-    return '<div class="mrow"><div class="av">' + (u.avatar || u.name.slice(0, 1)) + '</div>' +
-      '<div class="main"><div class="n">' + esc(u.name) + (isMe ? '（我）' : '') + ownerTag + '</div>' +
+    // 查看信息入口：头像 / 姓名 / 右侧入口三处均可打开；权限与备注按钮独立 stopPropagation
+    var right = '<div class="mem-info" onclick="event.stopPropagation();openMemberInfo(event,\'' + u.id + '\')">查看信息 ›</div>';
+    if (isOwnerView && !isMe) right += '<div class="mem-perm" title="权限：' + esc(memPermSummary(p, u.id)) + '" onclick="event.stopPropagation();memOpenPerm(\'' + u.id + '\')">权限</div>';
+    // 备注入口并入「查看信息」弹层（按权限就地编辑），成员行不再单列备注按钮
+    // 成员移除：仅创建人视角、非创建人本人、非自己
+    if (isOwnerView && !isMe && p.ownerId !== u.id) {
+      right += '<div class="mem-remove" onclick="event.stopPropagation();memOpenRemove(\'' + u.id + '\')">移除</div>';
+    }
+    return '<div class="mrow"><div class="av" onclick="openMemberInfo(event,\'' + u.id + '\')">' + (u.avatar || u.name.slice(0, 1)) + '</div>' +
+      '<div class="main" onclick="openMemberInfo(event,\'' + u.id + '\')"><div class="n">' + esc(u.name) + (isMe ? '（我）' : '') + ownerTag + '</div>' +
       '<div class="c">' + (u.craft ? '工种：' + esc(u.craft) : '未备注工种') + ' · ' + (u.phone || '未填手机号') + '</div></div>' +
-      (right ? '<div class="right">' + right + '</div>' : '') + '</div>';
+      '<div class="right">' + right + '</div></div>';
   }).join('');
 }
 function memPermText(v) { return v === 'all' ? '全部任务' : '仅参与任务'; }
@@ -891,6 +976,51 @@ function memPermSummary(p, uid) {
   if (Store.hasFlowPerm(p, uid)) s += ' · 可维护流程';
   return s;
 }
+
+/* ===== 人员信息查看：身份证完整查看严格按「项目内加入审批权限」判定 =====
+   平台管理员 isAdmin 不单独赋权；查看自己同样按此口径；每次打开均复位为脱敏态。 */
+var memInfoId = '', memInfoFull = false;
+function openMemberInfo(e, uid) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  var p = Store.find('projects', currentId());
+  var u = Store.find('users', uid);
+  if (!p || !u) return;
+  memInfoId = uid;
+  memInfoFull = false;
+  var canViewFull = Store.canApproveJoin(p, Mix.currentUser(), demoRole() === 'owner') && !!String(u.idCard || '').trim();
+  document.getElementById('miName').textContent = u.name || '未填写';
+  // 备注并入查看信息：有备注权限（平台管理员）就地编辑，无权限只读展示
+  var canEditCraft = Store.canMaintainMembers(Mix.currentUser());
+  document.getElementById('miCraft').innerHTML = canEditCraft
+    ? '<input class="field-input" id="miCraftInput" style="width:100%" placeholder="例如：水电工 / 瓦工" value="' + esc(u.craft || '') + '">' +
+      '<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="memSaveCraftFromInfo()">保存备注</button>'
+    : esc(u.craft ? (u.desc ? u.craft + ' · ' + u.desc : u.craft) : (u.desc || '未填写'));
+  document.getElementById('miPhone').textContent = u.phone || '未填写';
+  document.getElementById('miPerm').textContent = memPermSummary(p, uid);
+  renderMemberIdCard();
+  // 无权限 / 未采集：按钮 DOM 根本不生成
+  var wrap = document.getElementById('miIdCardBtnWrap');
+  wrap.innerHTML = canViewFull ? '<div class="mi-toggle" id="miIdCardToggle" onclick="toggleMemberIdCard()">查看完整身份证号</div>' : '';
+  Mix.showSheet('memberInfoMask');
+}
+function renderMemberIdCard() {
+  var u = Store.find('users', memInfoId);
+  var el = document.getElementById('miIdCard');
+  if (!u || !el) return;
+  var idc = String(u.idCard || '').trim();
+  el.textContent = !idc ? '未填写（未采集）' : (memInfoFull ? idc : Store.maskIdCard(idc));
+}
+function toggleMemberIdCard() {
+  var p = Store.find('projects', currentId());
+  var u = Store.find('users', memInfoId);
+  if (!p || !u || !String(u.idCard || '').trim()) return;
+  if (!Store.canApproveJoin(p, Mix.currentUser(), demoRole() === 'owner')) return;
+  memInfoFull = !memInfoFull;
+  renderMemberIdCard();
+  var btn = document.getElementById('miIdCardToggle');
+  if (btn) btn.textContent = memInfoFull ? '收起' : '查看完整身份证号';
+}
+function closeMemberInfo() { memInfoFull = false; Mix.hideSheet('memberInfoMask'); }
 var memberKw = '';
 function memberSearch(v) {
   memberKw = v;
@@ -904,21 +1034,47 @@ function memberSearch(v) {
   var clr = document.querySelector('.mem-clear');
   if (clr) clr.style.display = v ? '' : 'none';
 }
-var memEditId = '';
-function memOpenEdit(id) {
-  memEditId = id;
+/* 成员移除：二次确认 → Store.removeProjectMember 统一收口（清权限 / 待审批邀请作废 / 保留历史快照） */
+var memRemoveId = '';
+function memOpenRemove(id) {
+  var p = Store.find('projects', currentId());
   var u = Store.find('users', id);
-  document.getElementById('memEditName').textContent = u.name;
-  document.getElementById('memEditCraft').value = u.craft || '';
-  Mix.showSheet('memEditMask');
-}
-function memSaveCraft() {
-  var craft = document.getElementById('memEditCraft').value.trim();
-  Store.update('users', memEditId, { craft: craft });
+  if (!p || !u) return;
+  if (p.ownerId === id) { Mix.toast('项目创建人不可移除'); return; }
   var me = Mix.currentUser();
-  if (me.id === memEditId) { me.craft = craft; Mix.jsSet('mix_current_user', me); }
-  Mix.hideSheet('memEditMask');
+  if (id === me.id) { Mix.toast('不能移除自己'); return; }
+  if (!Store.isProjectOwner(p, me) && demoRole() !== 'owner') { Mix.toast('仅项目创建人可移除成员'); return; }
+  memRemoveId = id;
+  var n = Store.memberAffectedProcCount(p.id, id);
+  document.getElementById('mrName').textContent = u.name + (u.craft ? ' · ' + u.craft : '');
+  document.getElementById('mrImpact').innerHTML =
+    '移除后该成员将不再参与本项目，权限与待审批邀请一并失效。<br>' +
+    (n ? '其被指派的 <b>' + n + '</b> 道工序记录保留（姓名快照仍在，可追溯）。'
+       : '该成员未被指派工序，无历史施工记录受影响。') +
+    '<br>此操作仅创建人可执行，请确认。';
+  Mix.showSheet('memRemoveMask');
+}
+function memConfirmRemove() {
+  var p = Store.find('projects', currentId());
+  if (!p || !memRemoveId) { Mix.hideSheet('memRemoveMask'); return; }
+  var ok = Store.removeProjectMember(p.id, memRemoveId);
+  Mix.hideSheet('memRemoveMask');
+  if (!ok) { Mix.toast('移除失败或成员已不在项目'); return; }
+  memRemoveId = '';
   render();
+  Mix.toast('已移除 · 历史记录保留');
+}
+/* 备注保存（并入查看信息弹层）：弹层保持打开，保存后同步刷新弹层与身后成员列表 */
+function memSaveCraftFromInfo() {
+  var input = document.getElementById('miCraftInput');
+  if (!input || !memInfoId) return;
+  var craft = input.value.trim();
+  Store.update('users', memInfoId, { craft: craft });
+  var me = Mix.currentUser();
+  if (me.id === memInfoId) { me.craft = craft; Mix.jsSet('mix_current_user', me); }
+  render();
+  var u = Store.find('users', memInfoId);
+  if (u) input.value = u.craft || '';
   Mix.toast('已保存工种备注');
 }
 var memPermId = '', memPermVal = 'part', memFlow = false, memApprove = false;
@@ -1057,12 +1213,15 @@ function renderDynTab(p) {
 function demoRole() { try { return localStorage.getItem('mix_member_demo_role') || 'member'; } catch (e) { return 'member'; } }
 function setDemoRole(r) {
   try { localStorage.setItem('mix_member_demo_role', r); } catch (e) {}
-  // 同步手机框外的角色切换开关状态
+  syncDemoRole();
+  render();
+  Mix.toast(r === 'owner' ? '已切换：项目创建人视角' : '已切换：普通成员视角');
+}
+function syncDemoRole() {
+  var r = demoRole();
   var dm = document.getElementById('drMember'), dow = document.getElementById('drOwner');
   if (dm) dm.classList.toggle('active', r !== 'owner');
   if (dow) dow.classList.toggle('active', r === 'owner');
-  render();
-  Mix.toast(r === 'owner' ? '已切换：项目创建人视角' : '已切换：普通成员视角');
 }
 function placeDemoRole() {
   var el = document.getElementById('demoRole');
@@ -1099,11 +1258,12 @@ function bindStickyTabs() {
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('project-detail.html' + location.search); return; }
   render();
-  // 文档尾部 DOM 解析完成后初始化：底部弹层移入手机框（遮罩与面板限制在 375px 框内展示），角色切换控件贴框定位
+  // 文档尾部 DOM 解析完成后初始化：底部弹层移入手机框（遮罩与面板限制在 375px 框内展示），角色切换控件贴框定位并同步高亮
   function initOverlay() {
     var frame = document.querySelector('.phone-frame');
     if (frame) document.querySelectorAll('.mask').forEach(function (m) { if (!frame.contains(m)) frame.appendChild(m); });
     placeDemoRole();
+    syncDemoRole();  // 初始同步角色切换开关高亮（控件 DOM 在启动脚本之后，需在解析完成后执行）
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOverlay);
   else initOverlay();
@@ -1152,14 +1312,15 @@ function bindStickyTabs() {
   </div>
 </div>
 
-<!-- 项目成员 Tab：工种备注 -->
-<div class="mask" id="memEditMask">
+<!-- 项目成员 Tab：移除成员二次确认 -->
+<div class="mask" id="memRemoveMask">
   <div class="sheet">
-    <div class="sheet-title">备注工种</div>
-    <div class="field"><div class="field-label">姓名</div><div id="memEditName" style="font-size:var(--fs-15);font-weight:600"></div></div>
-    <div class="field"><div class="field-label">工种备注</div><input class="field-input" id="memEditCraft" placeholder="例如：水电工 / 瓦工"></div>
-    <button class="btn btn-primary btn-block" onclick="memSaveCraft()">保存</button>
-    <div class="sheet-close" onclick="Mix.hideSheet('memEditMask')">取消</div>
+    <div class="sheet-title">移除项目成员</div>
+    <div class="field"><div class="field-label">成员</div><div id="mrName" style="font-size:var(--fs-15);font-weight:600"></div></div>
+    <div class="field"><div class="field-label">影响说明</div>
+      <div id="mrImpact" style="font-size:var(--fs-12);color:var(--text-2);line-height:1.7"></div></div>
+    <button class="btn btn-primary btn-block" style="background:var(--danger)" onclick="memConfirmRemove()">确认移除</button>
+    <div class="sheet-close" onclick="Mix.hideSheet('memRemoveMask')">取消</div>
   </div>
 </div>
 <!-- 项目成员 Tab：成员权限（任务查看范围 + 功能权限） -->
@@ -1187,6 +1348,28 @@ function bindStickyTabs() {
     </div>
     <button class="btn btn-primary btn-block" onclick="memSavePerm()">保存</button>
     <div class="sheet-close" onclick="Mix.hideSheet('memPermMask')">取消</div>
+  </div>
+</div>
+<!-- 人员信息：手机号明文 / 身份证默认脱敏，完整查看按项目内审批权限控制 -->
+<div class="mask" id="memberInfoMask">
+  <div class="sheet">
+    <div class="sheet-title">人员信息</div>
+    <div class="mi-row"><div class="mi-k">姓名</div><div class="mi-v" id="miName"></div></div>
+    <div class="mi-row"><div class="mi-k">工种 / 描述</div><div class="mi-v" id="miCraft"></div></div>
+    <div class="mi-row"><div class="mi-k">手机号</div><div class="mi-v" id="miPhone"></div></div>
+    <div class="mi-row"><div class="mi-k">身份证号</div><div class="mi-v" id="miIdCard"></div></div>
+    <div id="miIdCardBtnWrap"></div>
+    <div class="mi-row"><div class="mi-k">项目内权限</div><div class="mi-v" id="miPerm"></div></div>
+    <div class="sheet-close" onclick="closeMemberInfo()">关闭</div>
+  </div>
+</div>
+<!-- 项目生命周期两态切换：二次确认 + 后果说明 -->
+<div class="mask" id="projStatusMask">
+  <div class="sheet">
+    <div class="sheet-title" id="projStatusTitle">标记为已完工？</div>
+    <div class="ps-tip" id="projStatusTip"></div>
+    <button class="btn btn-primary btn-block" onclick="confirmToggleProjStatus()">确认切换</button>
+    <div class="sheet-close" onclick="Mix.hideSheet('projStatusMask')">取消</div>
   </div>
 </div>
 </body>

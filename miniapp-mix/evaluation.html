@@ -23,11 +23,11 @@
   .sec-title { margin: 16px 16px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text); }
   .sec-title.done { color: var(--success); }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="施工项评价" data-back="task-detail.html">
 <div class="phone-frame">
@@ -40,6 +40,11 @@
 var TAGS = ['责任心棒', '服务态度好', '专业能力强'];   // 对齐 service-miniapp 任务评价标签
 var ratings = {};   // itemId -> 星级 1..5
 var tagSel = {};    // itemId -> [标签]
+/* 评价归属：入口带 tid/iid 时只看本阶段本施工项；from 决定返回落点 */
+var EQ = new URLSearchParams(location.search);
+var E_TID = EQ.get('tid') || '', E_IID = EQ.get('iid') || '';
+var E_FROM = Mix.safeUrl(EQ.get('from'), 'task-detail.html');
+document.body.setAttribute('data-back', E_FROM);
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -54,10 +59,16 @@ function render() {
   var me = Mix.currentUser();
   var evals = Store.all('evals');
   var items = [];
+  var myId = me.id || Store.userIdByName(me.name);
   Store.all('tasks').forEach(function (t) {
+    if (E_TID && t.id !== E_TID) return;   // 归属限定：只看入口指定的阶段
     (t.items || []).forEach(function (it) {
-      // 验收通过即可评价：未指定评价人时任何成员可评价；已指定时仅该评价人可操作
-      if (canEvaluate(it) && (!it.evaluator || it.evaluator === me.name)) items.push({ task: t, item: it });
+      if (E_IID && it.id !== E_IID) return;   // 归属限定：只看入口指定的施工项
+      // 评价新口径：只有被指定的评价人（evaluatorId，旧数据回落姓名）可评价；未指定则无人可评价。
+      // 评价人 ≠ 工序确认人（confirmer），这里只认 item 级评价人。
+      var evId = Store.evaluatorIdOf(it);
+      var isEvaluator = evId ? evId === myId : (!!it.evaluator && it.evaluator === me.name);
+      if (canEvaluate(it) && isEvaluator) items.push({ task: t, item: it });
     });
   });
   // 按是否已评价分组：待评价在上（可立即操作），已评价在下（查看结果）
@@ -113,12 +124,28 @@ function toggleTag(id, tag) {
 }
 function submit(id) {
   ProfileGate.require('评价施工项', function () {
+    // 重复提交拦截：同一施工项已有评价则不再写入第二条
+    if (Store.all('evals').some(function (e) { return e.itemId === id; })) {
+      Mix.toast('该施工项已评价，不可重复提交'); render(); return;
+    }
     var r = ratings[id];
     if (!r) { Mix.toast('请选择综合评星'); return; }
+    // 评价权二次校验：仅被指定的评价人本人可提交（id 优先、旧数据回落姓名）
+    var me = Mix.currentUser();
+    var myId = me.id || Store.userIdByName(me.name);
+    var owner = null;
+    Store.all('tasks').forEach(function (t) {
+      (t.items || []).forEach(function (it) { if (it.id === id) owner = it; });
+    });
+    if (!owner) { Mix.toast('施工项不存在'); return; }
+    var evId = Store.evaluatorIdOf(owner);
+    var allowed = evId ? evId === myId : (!!owner.evaluator && owner.evaluator === me.name);
+    if (!allowed) { Mix.toast('仅被指定的评价人可评价'); render(); return; }
     var cmt = document.getElementById('cmt-' + id).value.trim();
     Store.add('evals', {
       id: Store.uid('ev'), itemId: id, rating: r, tags: tagSel[id] || [], comment: cmt,
-      evaluator: Mix.currentUser().name, time: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16)
+      evaluator: me.name, evaluatorId: myId,
+      time: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16)
     });
     Mix.toast('评价已提交');
     render();

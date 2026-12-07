@@ -22,18 +22,25 @@
   .inv .meta { font-size: var(--fs-11); color: var(--text-3); margin-top: 4px; }
   .inv .acts { display: flex; gap: 8px; margin-top: 12px; }
   .inv .acts .btn { flex: 1; }
+  .inv.done { background: #f7f8fa; }
   .proj-head { display: flex; align-items: center; gap: 10px; margin: 0 16px; padding: 12px 14px; background: var(--primary-bg); border-radius: 10px; }
   .proj-head .pn { font-size: var(--fs-14); font-weight: 600; color: var(--primary-deep); }
   .proj-head .ps { font-size: var(--fs-11); color: var(--text-2); margin-top: 2px; }
   .proj-head .role { margin-left: auto; flex-shrink: 0; }
   .qr { text-align: center; padding: 24px; }
   .qr .box { width: 180px; height: 180px; margin: 0 auto 14px; border: 2px dashed var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 64px; color: var(--primary); background: #fff; }
+  /* P2-3（S11）身份切换（演示）：手机框外快捷切换种子身份 */
+  .demo-user { position: fixed; z-index: 90; width: 116px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  .demo-user .du-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 6px; }
+  .demo-user .du-opt { font-size: 11px; text-align: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demo-user .du-opt + .du-opt { margin-top: 5px; }
+  .demo-user .du-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
 </style>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=14"></script>
-<script src="js/page-nav.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/nav.js?v=15"></script>
+<script src="js/page-nav.js?v=15"></script>
+<script src="js/store.js?v=16"></script>
 </head>
 <body data-title="项目邀请与审批" data-back="project-detail.html">
 <div class="phone-frame">
@@ -65,6 +72,7 @@
       <div class="sheet-title">项目二维码邀请</div>
       <div class="qr"><div class="box">▦</div><div style="font-size:var(--fs-12);color:var(--text-3)" id="qrName">项目专属小程序码（原型演示）</div></div>
       <button class="btn btn-primary btn-block" onclick="Mix.hideSheet('qrMask');Mix.toast('已保存邀请海报（原型演示）')">保存海报</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="simulateScan()">模拟扫码加入（演示）</button>
       <div class="sheet-close" onclick="Mix.hideSheet('qrMask')">关闭</div>
     </div>
   </div>
@@ -76,13 +84,55 @@
     </div>
   </div>
 </div>
+<!-- P2-3（S11）身份切换（演示）：手机框外，切换种子用户演示被邀请人视角链路 -->
+<div class="demo-user" id="demoUser">
+  <div class="du-title">身份切换（演示）</div>
+  <div id="duList"></div>
+</div>
 <script>
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('project-invite.html' + location.search); return; }
   var t = new URLSearchParams(location.search).get('tab');
   switchTab(t === 'approve' ? 'approve' : 'invite');
   render();
+  renderDemoUser();
+  placeDemoUser();
 })();
+/* ===== P2-3（S11）演示切换登录用户：手机框外快捷切换种子身份 ===== */
+function duEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderDemoUser() {
+  var me = Mix.currentUser();
+  var box = document.getElementById('duList');
+  if (!box) return;
+  box.innerHTML = Store.all('users').map(function (u) {
+    var label = duEsc(u.name) + ' · ' + duEsc(u.craft || '成员');
+    return '<div class="du-opt' + (u.id === me.id ? ' active' : '') + '" title="' + label + '" onclick="switchDemoUser(\'' + u.id + '\')">' + label + '</div>';
+  }).join('');
+}
+function switchDemoUser(uid) {
+  if (Mix.currentUser().id === uid) { Mix.toast('已是当前身份'); return; }
+  Mix.doLogin(uid);
+  Mix.toast('已切换演示身份');
+  setTimeout(function () { location.reload(); }, 500);
+}
+function placeDemoUser() {
+  var el = document.getElementById('demoUser');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var nav = document.querySelector('.page-nav');
+  var navLeft = nav ? nav.getBoundingClientRect().left : window.innerWidth;
+  var w = el.offsetWidth;
+  var left = r.right + 8;                       // 默认贴手机框右侧（手机框外）
+  if (left + w > navLeft - 8) left = Math.max(r.right + 8, navLeft - w - 8);
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = (r.top + 60) + 'px';
+  el.style.zIndex = '1001';
+}
+window.addEventListener('resize', placeDemoUser);
+/* S7：演示角色贯穿——切「项目创建人」视角（mix_member_demo_role=owner）视为拥有审批权 */
+function demoOwnerView() { return localStorage.getItem('mix_member_demo_role') === 'owner'; }
 // 所属项目：URL 指定优先 → 最近访问 → 当前用户权限内首个
 function pid() {
   var q = new URLSearchParams(location.search).get('id');
@@ -101,11 +151,17 @@ function switchTab(t) {
   document.getElementById('tabInvite').classList.toggle('active', t === 'invite');
   document.getElementById('tabApprove').classList.toggle('active', t === 'approve');
 }
+/* S1：统一读 store.js 的状态机映射，与消息页口径一致；文案按「发出方视角」微调 */
 function statusText(s) {
-  return { invited: '已邀请·待对方同意', accepted: '对方已同意·待项目创建人审批', approved: '已同意加入', rejected: '已拒绝' }[s] || s;
+  return {
+    invited: '已邀请·待对方同意', accepted: '对方已同意·待审批',
+    approved: '已通过·已加入', rejected: '已驳回',
+    declined: '对方已放弃', withdrawn: '已撤回', joined: '已加入'
+  }[s] || Store.inviteStatusMeta(s).text;
 }
 function statusTag(s) {
-  return { invited: 'tag-gray', accepted: 'tag-warning', approved: 'tag-success', rejected: 'tag-danger' }[s] || 'tag-gray';
+  return { invited: 'tag-gray', accepted: 'tag-warning', approved: 'tag-success',
+    rejected: 'tag-danger', declined: 'tag-gray', withdrawn: 'tag-gray', joined: 'tag-success' }[s] || 'tag-gray';
 }
 function render() {
   var p = project();
@@ -117,7 +173,7 @@ function render() {
     document.getElementById('approveList').innerHTML = '<div class="empty"><div class="ic">📋</div><div class="title">暂无项目</div></div>';
     return;
   }
-  var canApprove = Store.canApproveJoin(p, me);
+  var canApprove = Store.canApproveJoin(p, me, demoOwnerView());
   head.innerHTML = '<div class="main"><div class="pn">' + p.name + '</div><div class="ps">' +
     (p.memberIds || []).length + ' 人 · ' + (canApprove ? '可审批加入申请' : '项目成员') + '</div></div>' +
     '<span class="tag ' + (canApprove ? 'tag-primary' : 'tag-gray') + ' role">' + (canApprove ? '可审批' : '仅查看') + '</span>';
@@ -130,28 +186,69 @@ function render() {
       '<div class="meta">' + iv.target + ' · ' + iv.createdAt + '</div></div>';
   }).join('') : '<div class="empty"><div class="ic">✉️</div><div class="title">本项目暂无邀请记录</div></div>';
 
-  // 加入审批：仅本项目、仅「对方已同意待审批」状态；可审批者（创建人 / 被授权成员）可操作
-  var pend = sent.filter(function (iv) { return iv.status === 'accepted'; });
-  document.getElementById('approveList').innerHTML = pend.length ? pend.map(function (iv) {
-    return '<div class="inv"><div class="hd"><div class="n">' + (iv.targetName || iv.target) + '</div>' +
-      '<span class="tag tag-warning">待审批</span></div>' +
-      '<div class="meta">邀请人：' + iv.from + ' · ' + iv.createdAt + '</div>' +
-      (canApprove
-        ? '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approve(\'' + iv.id + '\',true)">同意加入</button>' +
-          '<button class="btn btn-plain btn-sm" onclick="approve(\'' + iv.id + '\',false)">拒绝</button></div>'
-        : '<div class="meta" style="margin-top:8px">需项目创建人或被授权成员审批，你仅可查看</div>') +
+  // 加入审批：仅本项目；待审批（accepted）+ 已处理留痕（approved/rejected，仅标识结果）；可审批者可操作
+  var rel = sent.filter(function (iv) { return iv.status === 'accepted' || iv.status === 'approved' || iv.status === 'rejected'; })
+    .sort(function (a, b) { var w = { accepted: 0, approved: 1, rejected: 2 }; return (w[a.status] || 9) - (w[b.status] || 9); });
+  var pendCount = rel.filter(function (iv) { return iv.status === 'accepted'; }).length;
+  // S8 权限孤儿提示：我是项目成员但无审批权限时，说明申请仍在等待处理（不丢失）
+  var orphanTip = (!canApprove && pendCount && (p.memberIds || []).indexOf(me.id) !== -1)
+    ? '<div class="inv" style="opacity:.75"><div class="meta" style="margin:0">「' + p.name + '」有 ' + pendCount +
+      ' 条待审批申请，等待具备审批权限的成员（项目创建人或被授权成员）处理</div></div>'
+    : '';
+  document.getElementById('approveList').innerHTML = rel.length ? rel.map(function (iv) {
+    var pend = iv.status === 'accepted';
+    var tag = pend ? '<span class="tag tag-warning">待审批</span>'
+      : (iv.status === 'approved' ? '<span class="tag tag-success">已同意</span>' : '<span class="tag tag-danger">已驳回</span>');
+    return '<div class="inv' + (pend ? '' : ' done') + '"><div class="hd"><div class="n">' + (iv.targetName || iv.target) + ' · 申请加入</div>' + tag + '</div>' +
+      '<div class="meta">邀请人：' + iv.from + ' · ' + iv.createdAt + (pend ? ' · 对方已同意，等待你审批' : ' · 审批已完成，记录留痕') + '</div>' +
+      (pend
+        ? (canApprove
+          ? '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approve(\'' + iv.id + '\',true)">同意加入</button>' +
+            '<button class="btn btn-plain btn-sm" onclick="approve(\'' + iv.id + '\',false)">拒绝</button></div>'
+          : '<div class="meta" style="margin-top:8px">需项目创建人或被授权成员审批，你仅可查看</div>')
+        : '') +
       '</div>';
-  }).join('') : '<div class="empty"><div class="ic">✅</div><div class="title">暂无待审批申请</div></div>';
+  }).join('') + orphanTip : '<div class="empty"><div class="ic">✅</div><div class="title">暂无审批记录</div></div>';
 }
 function showQR() {
   var p = project();
   if (p) document.getElementById('qrName').textContent = '「' + p.name + '」项目专属小程序码（原型演示）';
   Mix.showSheet('qrMask');
 }
+/* S6 二维码/好友邀请接入（演示）：模拟访客扫码 → 自动同意加入 → 待项目审批人确认。
+   纯前端模拟，不调真实 wx API；每次生成新访客（自动编号），审批通过后正常成员 +1。 */
+function simulateScan() {
+  Mix.hideSheet('qrMask');
+  var me = Mix.currentUser();
+  var p = project();
+  if (!p) { Mix.toast('请先加入或创建项目'); return; }
+  var visitors = Store.all('users').filter(function (u) { return /^扫码访客/.test(u.name); });
+  var name = '扫码访客' + (visitors.length ? '·' + String(visitors.length + 1).padStart(2, '0') : '');
+  var vu = {
+    id: Store.uid('u'), name: name, craft: '扫码加入（演示）', phone: '', idCard: '',
+    desc: '', avatar: name.slice(0, 1), isAdmin: false,
+    createdAt: new Date().toISOString().slice(0, 10)
+  };
+  Store.add('users', vu);
+  Store.add('invites', {
+    id: Store.uid('iv'), from: me.name, target: '扫码用户', targetName: name, userId: vu.id,
+    projectId: p.id, projectName: p.name, status: 'accepted',
+    createdAt: new Date().toISOString().slice(0, 10)
+  });
+  // 不再另发「加入审批提醒」消息：审批 Tab 的申请卡即唯一待办载体，避免同一操作两条重复记录
+  Mix.toast(name + ' 已扫码并同意加入，等待审批');
+  render();
+}
 function inviteInApp() {
   var me = Mix.currentUser();
   var p = project();
-  var users = Store.all('users').filter(function (u) { return u.id !== me.id && !(p && (p.memberIds || []).indexOf(u.id) !== -1); });
+  // S4 去重：排除自己、已是成员、以及已有待处理邀请（invited/accepted）的人
+  var pendingUids = Store.all('invites').filter(function (iv) {
+    return p && iv.projectId === p.id && (iv.status === 'invited' || iv.status === 'accepted');
+  }).map(function (iv) { return Store.inviteUserId(iv); });
+  var users = Store.all('users').filter(function (u) {
+    return u.id !== me.id && !(p && (p.memberIds || []).indexOf(u.id) !== -1) && pendingUids.indexOf(u.id) === -1;
+  });
   document.getElementById('userList').innerHTML = users.length ? users.map(function (u) {
     return '<div class="menu-row" onclick="sendInvite(\'' + u.id + '\',\'' + u.name + '\')"><div class="mr-ic">' + (u.avatar || u.name.slice(0,1)) + '</div>' +
       '<div class="mr-main"><div class="mr-name">' + u.name + '</div><div class="mr-sub">' + (u.craft || '未备注工种') + '</div></div><div class="mr-arrow">›</div></div>';
@@ -160,19 +257,19 @@ function inviteInApp() {
 }
 function sendInvite(uid, name) {
   Mix.hideSheet('userMask');
-  ProfileGate.require('邀请人员加入项目', function () { doSendInvite(name); });
+  ProfileGate.require('邀请人员加入项目', function () { doSendInvite(uid, name); });
 }
-function doSendInvite(name) {
+function doSendInvite(uid, name) {
   var me = Mix.currentUser();
   var p = project();
   if (!p) { Mix.toast('请先加入或创建项目'); return; }
-  // 项目层级：发出即待对方同意 → 待项目创建人审批
+  // S4：写入 userId（此前 uid 被丢弃）；发出即待对方同意 → 待项目审批人审批
   Store.add('invites', {
-    id: Store.uid('iv'), from: me.name, target: '小程序内用户', targetName: name,
+    id: Store.uid('iv'), from: me.name, target: '小程序内用户', targetName: name, userId: uid,
     projectId: p.id, projectName: p.name, status: 'invited',
     createdAt: new Date().toISOString().slice(0, 10)
   });
-  Store.addMessage('join', '人员加入提醒', '你邀请 ' + name + ' 加入项目「' + p.name + '」，对方同意后由项目创建人审批');
+  Store.addMessage('join', '人员加入提醒', '你邀请 ' + name + ' 加入项目「' + p.name + '」，对方同意后由项目审批人确认');
   Mix.toast('邀请已发出，等待对方同意');
   render();
 }
@@ -182,22 +279,27 @@ function approve(id, ok) {
   var me = Mix.currentUser();
   var proj = Store.find('projects', iv.projectId);
   if (!proj) { Mix.toast('项目不存在'); return; }
-  if (!Store.canApproveJoin(proj, me)) { Mix.toast('你没有该项目的审批权限'); return; }
+  if (!Store.canApproveJoin(proj, me, demoOwnerView())) { Mix.toast('你没有该项目的审批权限'); return; }
   Store.update('invites', id, { status: ok ? 'approved' : 'rejected' });
-  if (ok) {
+  var uid = Store.inviteUserId(iv);
+  var u = uid ? Store.find('users', uid) : null;
+  var joined = false;
+  if (ok && u) {
     var ids = proj.memberIds || [];
-    var u = Store.all('users').filter(function (x) { return x.name === iv.targetName; })[0];
-    if (u && ids.indexOf(u.id) === -1) {
+    if (ids.indexOf(u.id) === -1) {
       ids.push(u.id);
       var perm = proj.perm || {}; perm[u.id] = 'part';
       Store.update('projects', proj.id, { memberIds: ids, perm: perm });
     }
-    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已审批通过，正式加入项目');
-    Mix.toast('已同意加入');
-  } else {
-    Store.addMessage('join', '人员加入提醒', iv.targetName + ' 加入项目「' + proj.name + '」的申请已被驳回');
-    Mix.toast('已拒绝');
+    joined = true;
   }
+  // S2：结果定向给被邀请人，toUserId + toUser 双写
+  var resultText = ok
+    ? '你申请加入项目「' + proj.name + '」的结果：' + (joined ? '已通过，正式加入项目' : '已通过（未在人员库中找到该用户，未加入成员）')
+    : '你申请加入项目「' + proj.name + '」的结果：已驳回';
+  Store.addMessage('audit', '加入审批结果', resultText,
+    { projectId: proj.id, result: ok, toUserId: uid, toUser: iv.targetName });
+  Mix.toast(ok ? (joined ? '已同意加入' : '已通过，但用户未找到') : '已拒绝');
   render();
 }
 </script>
