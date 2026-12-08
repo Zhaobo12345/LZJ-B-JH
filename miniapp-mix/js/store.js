@@ -335,13 +335,13 @@
     var tasks = [
       { id: 'task-1', projectId: 'p-1', templateId: 'ts-1', name: '水电施工阶段', order: 1,
         items: [
-          { id: 'it-1', name: '强弱电', evaluator: '陈庄', processes: [
+          { id: 'it-1', name: '强弱电', evaluator: '陈庄', sequential: false, processes: [
             // 前 7 道工序无需确认（noConfirm）：执行完成即工序完成；末道验收配置多确认人（最多 5，全部确认后才完成）
             { id: 'pr-1', name: '交底',           status: 'done', executor: '王强', noConfirm: true },
             { id: 'pr-2', name: '材料验收',       status: 'done', executor: '王强', noConfirm: true },
             { id: 'pr-3', name: '放线',           status: 'done', executor: '王强', noConfirm: true },
             { id: 'pr-4', name: '开槽',           status: 'done', executor: '王强', noConfirm: true },
-            { id: 'pr-5', name: '布线',           status: 'done', executor: '王强', noConfirm: true },
+            { id: 'pr-5', name: '布线',           status: 'doing', executor: '王强', noConfirm: true },
             { id: 'pr-6', name: '穿线',           status: 'done', executor: '王强', noConfirm: true },
             { id: 'pr-7', name: '出水口位置调整', status: 'todo', executor: '王强', noConfirm: true },
             { id: 'pr-8', name: '验收',           status: 'todo', executor: '王强', confirmers: ['陈庄', '李四', '赵六'], isFinal: true }
@@ -375,7 +375,7 @@
             { id: 'pr-26', name: '背景墙基层与造型制作', status: 'done', executor: '李四', confirmers: ['陈庄'] },
             { id: 'pr-27', name: '验收',                 status: 'done', executor: '李四', confirmers: ['陈庄'], isFinal: true }
           ]},
-          { id: 'it-5', name: '柜体制作', processes: [
+          { id: 'it-5', name: '柜体制作', sequential: false, processes: [
             { id: 'pr-28', name: '现场柜体下料', status: 'done',  executor: '李四', confirmers: ['陈庄'] },
             { id: 'pr-29', name: '柜体组装',     status: 'doing', executor: '李四', confirmers: ['陈庄'] },
             { id: 'pr-30', name: '五金安装',     status: 'todo',  executor: '李四', confirmers: ['陈庄'] },

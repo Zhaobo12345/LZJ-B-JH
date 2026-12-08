@@ -85,8 +85,8 @@
   /* 施工流程 Tab 的工序完成进度胶囊（与动态 Tab 的纯数量角标区分） */
   .tabs .tb .c.pg { display: inline-block; padding: 1px 7px; border-radius: var(--r-pill); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
   .tabs .tb.active .c.pg { background: var(--primary); color: #fff; }
-  /* 项目成员 Tab：待审批角标（按权限展示，红色数字） */
-  .tabs .tb .c.ab-pend { display: inline-flex; align-items: center; height: 18px; padding: 0 8px; margin-left: 4px; border-radius: var(--r-pill); background: var(--warning-bg); color: #a65a00; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  /* 项目成员 Tab：待审批数字角标（红色数字，点击 Tab 进入成员页后经「+」审批） */
+  .tabs .tb .c.ab-pend { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; }
   .tabs .tb .ready-tip { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: var(--r-pill); background: rgba(11,122,107,.12); color: var(--primary); font-size: 10px; font-weight: 600; }
   /* ===== 项目成员 Tab 内容 ===== */
   .mem-wrap { padding-bottom: 12px; }
@@ -99,12 +99,6 @@
   .mem-add { position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .mem-add svg { width: 18px; height: 18px; }
   .mem-add .bdg { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-  /* P2-2（S10）待加入提示条：成员列表顶部，点击直达审批面板 */
-  .mem-pend { display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; padding: 10px 12px; background: var(--warning-bg); border-radius: 10px; cursor: pointer; }
-  .mem-pend:active { opacity: .85; }
-  .mem-pend .mp-tag { font-size: var(--fs-12); font-weight: 700; color: #a65a00; white-space: nowrap; flex-shrink: 0; }
-  .mem-pend .mp-desc { flex: 1; min-width: 0; font-size: var(--fs-11); color: #a65a00; line-height: 1.5; }
-  .mem-pend .mp-go { font-size: var(--fs-12); color: #a65a00; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
   .mrow { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 11px 14px; background: #fff; border-top: 1px solid var(--line-light); }
   .mrow .av { width: 42px; height: 42px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
   .mrow .main { flex: 1; min-width: 0; }
@@ -304,8 +298,8 @@
 </style>
 <script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=15"></script>
-<script src="js/page-nav.js?v=15"></script>
+<script src="js/nav.js?v=17"></script>
+<script src="js/page-nav.js?v=17"></script>
 <script src="js/store.js?v=16"></script>
 </head>
 <body data-title="项目详情" data-tab="project">
@@ -419,7 +413,7 @@ function render() {
   var memberCount = (p.memberIds || []).length;
   // 审核人数按权限：项目创建人或被授予「用户加入项目审批」权限者（含演示视角）显示待审批数，其他成员不显示
   var canApprove = Store.canApproveJoin(p, me, demoRole() === 'owner');
-  var auditBadge = canApprove && pend.length ? '<span class="c ab-pend" title="有 ' + pend.length + ' 位被邀请人已同意加入，等待你审批">⏳ 待加入 ' + pend.length + '</span>' : '';
+  var auditBadge = canApprove && pend.length ? '<span class="c ab-pend" title="有 ' + pend.length + ' 位成员已同意加入，点击可直接审批" onclick="event.stopPropagation();memberAction()">' + pend.length + '</span>' : '';
   html += '<div class="card-wrap"><div class="flow-head" id="flowHead">' +
     '<div class="tabs">' +
     '<div class="tb' + (tab === 'task' ? ' active' : '') + '" onclick="switchTab(\'task\')">施工流程<span class="c pg" title="已完成工序 / 工序总数">' + done + '/' + procs + '</span>' + readyTip + '</div>' +
@@ -936,13 +930,6 @@ function renderMemberTab(p, me) {
         '<line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
       (canApproveView && pend.length ? '<span class="bdg">' + pend.length + '</span>' : '') +
     '</div></div>';
-  // P2-2（S10）待加入提示：有审批权且有已同意待确认的申请时，成员列表顶部展示，点击直达审批面板
-  if (canApproveView && pend.length) {
-    html += '<div class="mem-pend" onclick="memberAction()" title="对方已同意加入，等待你审批">' +
-      '<span class="mp-tag">⏳ 待加入 ' + pend.length + '</span>' +
-      '<span class="mp-desc">对方已同意，等待你确认加入</span>' +
-      '<span class="mp-go">去审批 ›</span></div>';
-  }
   var kw = memberKw.trim();
   var shown = kw ? members.filter(function (u) { return (u.name + (u.craft || '')).indexOf(kw) !== -1; }) : members;
   html += '<div id="memList">' + renderMemberRows(p, me, shown, isOwnerView, canEditMember) + '</div>';

@@ -84,6 +84,17 @@
   .ops .disabled { background: #f0f2f5; color: var(--text-3); cursor: not-allowed; }
   .block-tip { margin: 10px 16px 0; padding: 9px 11px; border-radius: 8px; background: var(--warning-bg); color: #a65a00; font-size: 11px; line-height: 1.6; }
   .cf-progress { padding: 0 14px 12px; font-size: 11px; color: var(--text-2); }
+  /* 视角提示条：当前登录人相对本工序的角色（执行人 / 确认人 / 工序创建人 / 仅查看） */
+  .rolebar { margin: 10px 16px 0; padding: 9px 12px; border-radius: 8px; background: #f0f2f5; color: var(--text-2); font-size: 11px; line-height: 1.7; }
+  .rolebar.act { background: var(--primary-bg); color: var(--primary-deep); }
+  .rolebar .rk { font-size: 10px; opacity: .75; margin-right: 6px; }
+  .rolebar .rh { display: block; margin-top: 2px; }
+  /* 身份切换（演示）：手机框外快捷切换种子身份，演示 执行人/确认人/工序创建人/仅查看 各视角 */
+  .demo-user { position: fixed; z-index: 90; width: 116px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  .demo-user .du-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 6px; }
+  .demo-user .du-opt { font-size: 11px; text-align: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demo-user .du-opt + .du-opt { margin-top: 5px; }
+  .demo-user .du-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
   /* ===== 提交 / 确认弹层（置于手机框内）===== */
   .mgedit { display: flex; gap: 7px; flex-wrap: wrap; padding: 4px 0 10px; }
   .mgedit .mi { width: 56px; height: 56px; border-radius: 8px; position: relative; overflow: hidden; background: #dfe6f2; display: flex; align-items: center; justify-content: center; }
@@ -99,8 +110,8 @@
 </style>
 <script src="js/app.js?v=15"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=15"></script>
-<script src="js/page-nav.js?v=15"></script>
+<script src="js/nav.js?v=17"></script>
+<script src="js/page-nav.js?v=17"></script>
 <script src="js/store.js?v=16"></script>
 </head>
 <body data-title="工序详情" data-back="project-detail.html">
@@ -131,6 +142,11 @@
     <input type="file" id="srcVAlbum" accept="video/*" hidden>
   </div>
 </div>
+<!-- 身份切换（演示）：手机框外，切换种子身份演示 执行人/确认人/工序创建人/仅查看 各视角 -->
+<div class="demo-user" id="demoUser">
+  <div class="du-title">身份切换（演示）</div>
+  <div id="duList"></div>
+</div>
 <script>
 /* 媒体入口 change 事件静态绑定（拍照 / 相册 / 视频四种来源共用 addFiles） */
 (function () {
@@ -145,7 +161,7 @@ var q = new URLSearchParams(location.search);
 var TID = q.get('tid') || '', IID = q.get('iid') || '', PID = q.get('pid') || '';
 // S4（口径 A：v1 为主）：带 from 时落回来源页，默认返回 v1
 var FROM = Mix.safeUrl(q.get('from'), 'project-detail.html');
-var STATUS = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' };
+var STATUS = { todo: '待开始', doing: '执行中', confirming: '确认中', done: '已完成' };
 var STATUS_CLS = { todo: '', doing: 'doing', confirming: 'cf', done: 'done' };
 var MEDIA_MAX = 9;   // 单次提交影像总数上限（照片 / 视频合并计数）
 var folded = {};
@@ -246,6 +262,41 @@ function render() {
     '<div class="prow"><span class="pst ' + STATUS_CLS[pr.status] + '">' + STATUS[pr.status] + '</span>' +
     '<span class="ptip">执行：' + esc(pr.executor || '未指派') + ' · 确认：' + esc(cfText) + '</span></div></div>';
 
+  // ===== 视角提示条：当前登录人相对本工序的角色与本状态下的可做动作 =====
+  var isExec = isExecUser(pr, me);
+  var isCfMe = isCfUserOf(pr, me);
+  var isCreator = isCreatorOf(task, me);
+  var roles = [];
+  if (isExec) roles.push('执行人');
+  if (isCfMe) roles.push('确认人');
+  if (isCreator) roles.push('工序创建人');
+  if (!roles.length) roles.push('仅查看');
+  var roleLabel = roles.join(' · ');
+  var myRec = me ? recOf(me.name) : null;
+  var roleHint;
+  if (pr.status === 'todo') {
+    roleHint = isExec
+      ? (canStart ? '你可以开始执行，完成后按标准提交执行记录' : '前置工序完成后即可开始执行')
+      : isCreator ? '等待执行人「' + esc(pr.executor || '未指派') + '」开始执行；工序结构可在「阶段维护」调整'
+      : isCfMe ? '该工序由「' + esc(pr.executor || '未指派') + '」执行，提交后你将收到确认提醒'
+      : '该工序由「' + esc(pr.executor || '未指派') + '」负责执行，当前为仅查看视角';
+  } else if (pr.status === 'doing') {
+    roleHint = isExec
+      ? (needConfirm ? '你可以提交执行记录，提交后进入确认中' : '你可以提交执行记录，该工序无需确认，提交后直接完成')
+      : '等待执行人「' + esc(pr.executor || '未指派') + '」提交执行记录';
+  } else if (pr.status === 'confirming') {
+    roleHint = isCfMe
+      ? (myRec ? '你已完成确认，等待其他确认人（' + recs.length + '/' + cfs.length + '）' : '你可以核验执行结果并确认完成（' + recs.length + '/' + cfs.length + '）')
+      : '等待确认人确认（' + recs.length + '/' + cfs.length + '），全部确认人确认后工序完成';
+  } else {
+    roleHint = '工序已完成，执行与确认记录全员可查' + (isCreator ? '；工序结构可在「阶段维护」调整' : '');
+  }
+  var roleActNow = (pr.status === 'todo' && isExec && canStart) ||
+                   (pr.status === 'doing' && isExec) ||
+                   (pr.status === 'confirming' && isCfMe && !myRec);
+  h += '<div class="rolebar' + (roleActNow ? ' act' : '') + '"><span class="rk">当前视角</span><b>' + roleLabel + '</b>' +
+    '<span class="rh">' + roleHint + '</span></div>';
+
   h += '<div class="card"><div class="flow">' + FLOW.map(function (f, i) {
     var seg = '<div class="fs ' + (i === idx ? 'on' : (i < idx ? 'past' : '')) + '"><div class="fi">' + f.i + '</div><div class="fl">' + f.t + '</div></div>';
     if (i < FLOW.length - 1) seg += '<div class="ln ' + (i < idx ? 'past' : '') + '"></div>';
@@ -310,31 +361,59 @@ function render() {
   }
   h += '</div></div>';
 
-  // 底部操作：确认环节仅可确认（无驳回），全部确认人确认后工序完成
+  // 底部操作（按状态 × 角色收口）：开始/提交仅执行人；确认仅确认人；创建人与仅查看成员为禁用态 + 原因文案
+  var dis = function (txt) { return '<button class="btn disabled" disabled>' + txt + '</button>'; };
   var op = '';
   if (pr.status === 'todo') {
-    op = canStart
-      ? '<button class="btn primary" onclick="act(\'start\')">开始执行</button>'
-      : '<button class="btn disabled" disabled>前置未完成</button>';
+    if (isExec) {
+      op = canStart
+        ? '<button class="btn primary" onclick="act(\'start\')">开始执行</button>'
+        : '<button class="btn disabled" disabled>前置未完成</button>';
+    } else if (isCreator) {
+      op = dis('由执行人开始执行');
+    } else {
+      op = dis('等待执行人开始');
+    }
   } else if (pr.status === 'doing') {
-    op = needConfirm
-      ? '<button class="btn primary" onclick="openRec(\'exec\')">提交确认</button>'
-      : '<button class="btn primary" onclick="openRec(\'exec\')">完成工序</button>';
+    op = isExec
+      ? (needConfirm
+        ? '<button class="btn primary" onclick="openRec(\'exec\')">提交确认</button>'
+        : '<button class="btn primary" onclick="openRec(\'exec\')">完成工序</button>')
+      : dis('等待执行人提交');
   } else if (pr.status === 'confirming') {
-    var mine = me ? recOf(me.name) : null;
-    var isCf = me && cfs.indexOf(me.name) !== -1;
-    if (isCf && !mine) op = '<button class="btn primary" onclick="openRec(\'confirm\')">确认完成</button>';
-    else op = '<button class="btn disabled" disabled>' + (mine ? '已确认 · 等待其他确认人' : '等待确认人确认') + '</button>';
+    var mine = myRec;
+    if (isCfMe && !mine) op = '<button class="btn primary" onclick="openRec(\'confirm\')">确认完成</button>';
+    else if (isCfMe && mine) op = dis('已确认 · 等待其他确认人');
+    else op = dis('等待确认人确认（' + recs.length + '/' + cfs.length + '）');
   } else {
-    op = '<button class="btn disabled" disabled>已完成</button>';
+    op = dis('工序已完成');
   }
   h += '<div class="ops">' + op + '</div>';
   document.getElementById('detail').innerHTML = h;
 }
 function toggleFold(kind) { folded[kind] = folded[kind] !== true; render(); }
-/* 开始执行：todo → 执行中（前置校验防绕过） */
+/* ===== 角色判定：执行人 / 确认人 / 工序创建人（=项目创建人）/ 仅查看成员（id 优先，兼容旧姓名数据） ===== */
+function isExecUser(pr, me) {
+  if (!me) return false;
+  var myId = me.id || Store.userIdByName(me.name);
+  var eid = typeof Store.procExecutorId === 'function' ? Store.procExecutorId(pr) : '';
+  return eid ? eid === myId : pr.executor === me.name;
+}
+function isCfUserOf(pr, me) {
+  if (!me) return false;
+  var myId = me.id || Store.userIdByName(me.name);
+  return Store.procConfirmerIds(pr).indexOf(myId) !== -1;
+}
+function isCreatorOf(task, me) {
+  if (!me) return false;
+  var proj = Store.find('projects', task.projectId);
+  var myId = me.id || Store.userIdByName(me.name);
+  return !!proj && proj.ownerId === myId;
+}
+/* 开始执行：todo → 执行中（前置校验防绕过；角色收口：仅执行人可开始） */
 function act(action) {
   var c = ctx(); if (!c.proc || action !== 'start') return;
+  if (!isExecUser(c.proc, Mix.currentUser())) { Mix.toast('仅执行人可开始执行'); return; }
   if (!Store.canStartProcess(c.item, c.proc.id)) { Mix.toast('前置工序未完成'); return; }
   c.proc.status = 'doing';
   saveTask(c.task);
@@ -440,7 +519,8 @@ function doSubmitRec() {
       Mix.toast('已记录确认（' + confirmed.length + '/' + cfIds.length + '）');
     }
   } else {
-    // 执行提交：写入执行记录；无需确认工序直接完成，需确认工序进入确认中并给确认人生成施工验证提醒
+    // 执行提交：角色收口，仅执行人可提交；写入执行记录；无需确认工序直接完成，需确认工序进入确认中并给确认人生成施工验证提醒
+    if (!isExecUser(pr, me)) { Mix.toast('仅执行人可提交执行记录'); return; }
     pr.execRec = { media: recMedia.slice(), desc: desc, by: me.name, time: nowText() };
     if (Store.procNeedConfirm(pr)) {
       pr.status = 'confirming';
@@ -471,10 +551,44 @@ function doSubmitRec() {
     setTimeout(function () { Mix.toast('项目已完工，本次变更已保存（不生成额外留痕消息）'); }, 900);
   }
 }
+/* ===== 身份切换（演示）：切换种子身份并重载，配合视角提示条演示各角色页面效果 ===== */
+function renderDemoUser() {
+  var box = document.getElementById('duList');
+  if (!box) return;
+  var me = Mix.currentUser();
+  box.innerHTML = Store.all('users').map(function (u) {
+    var label = esc(u.name) + ' · ' + esc(u.craft || '成员');
+    return '<div class="du-opt' + (me && u.id === me.id ? ' active' : '') + '" title="' + label + '" onclick="switchDemoUser(\'' + u.id + '\')">' + label + '</div>';
+  }).join('');
+}
+function switchDemoUser(uid) {
+  if (Mix.currentUser().id === uid) { Mix.toast('已是当前身份'); return; }
+  Mix.doLogin(uid);
+  Mix.toast('已切换演示身份');
+  setTimeout(function () { location.reload(); }, 500);
+}
+function placeDemoUser() {
+  var el = document.getElementById('demoUser');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var nav = document.querySelector('.page-nav');
+  var navLeft = nav ? nav.getBoundingClientRect().left : window.innerWidth;
+  var w = el.offsetWidth;
+  var left = r.right + 8;
+  if (left + w > navLeft - 8) left = Math.max(r.right + 8, navLeft - w - 8);
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = (r.top + 60) + 'px';
+  el.style.zIndex = '1001';
+}
+window.addEventListener('resize', placeDemoUser);
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('process-detail.html' + location.search); return; }
   document.body.setAttribute('data-back', FROM);   // 从哪个项目详情进入就返回哪个
   render();
+  renderDemoUser();
+  placeDemoUser();
 })();
 </script>
 </body>
