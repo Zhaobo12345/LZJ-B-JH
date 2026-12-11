@@ -39,6 +39,8 @@
   .std .si { display: flex; gap: 7px; padding: 6px 0; font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; }
   .std .si .num { color: var(--primary); font-weight: 600; flex-shrink: 0; }
   .std.fold .slist { display: none; }
+  /* 标准卡收起：对应工艺参考示例同步收起 */
+  .refs.fold { display: none; }
   .refs { padding: 4px 14px 12px; }
   .refs .rt { font-size: 10px; color: var(--text-3); margin-bottom: 6px; }
   .refs .rm { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -482,6 +484,8 @@ function stdCard(kind, title, icon, name, proc) {
   var isFold = folded[kind] === true;
   var lines = stdLines(kind, name, proc);
   var refs = kind === 'liable' ? '' : refBlocks(kind, proc);
+  // 收起标准时，对应的工艺参考示例一并收起（同一张卡内的附属内容）
+  if (isFold && refs) refs = refs.replace('class="refs"', 'class="refs fold"');
   return '<div class="card"><div class="ct"><span class="ci">' + icon + '</span>' + title +
     '<span class="fold" onclick="toggleFold(\'' + kind + '\')">' + (isFold ? '展开' : '收起') + '</span></div>' +
     '<div class="std' + (isFold ? ' fold' : '') + '"><div class="slist">' +
