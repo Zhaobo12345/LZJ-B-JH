@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>微信转发海报（被转发人视角） - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  /* 微信会话窗（被转发人视角）：海报以图片消息呈现，点开看大图、扫码进落地页 */
+  .wx-chat-page { min-height: 100%; background: #ededed; padding: 14px 12px 20px; }
+  .chat-day { text-align: center; font-size: 11px; color: #9a9a9a; margin: 2px 0 16px; }
+  .chat-row { display: flex; gap: 8px; align-items: flex-start; }
+  .chat-row .av { width: 38px; height: 38px; border-radius: 5px; background: #4a90d9; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+  .chat-main { max-width: calc(100% - 46px); min-width: 0; }
+  .chat-nick { font-size: 11px; color: #9a9a9a; margin: 0 0 5px 2px; }
+  .bubble { position: relative; background: #fff; border-radius: 5px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .bubble:before { content: ''; position: absolute; left: -5px; top: 13px; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 5px solid #fff; }
+  .bubble .txt { font-size: var(--fs-14); line-height: 1.65; color: #191919; }
+  /* 微信图片消息：无白色气泡，图片本身带圆角；点击进入大图预览 */
+  .img-msg { display: block; width: 188px; border-radius: 6px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-left: 8px; }
+  .img-msg:active { opacity: .8; }
+  .img-msg .qr-poster { border-radius: 0; box-shadow: none; }
+  .chat-time { text-align: right; font-size: 11px; color: #b2b2b2; margin-top: 6px; }
+  .chat-hint { text-align: center; font-size: 11px; color: #9a9a9a; line-height: 1.8; margin-top: 22px; }
+
+  /* 海报大图预览（模拟微信图片查看器）：点击空白处关闭，识别二维码进入落地页 */
+  .img-viewer { position: absolute; inset: 0; background: rgba(0,0,0,.92); z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
+  .img-viewer.show { display: flex; }
+  .img-viewer .iv-poster { width: 78%; }
+  .img-viewer .iv-tip { font-size: 11px; color: rgba(255,255,255,.72); text-align: center; line-height: 1.7; margin-top: 14px; }
+  .img-viewer .iv-btn { margin-top: 14px; width: 76%; text-align: center; padding: 10px 0; border-radius: 22px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .img-viewer .iv-close { position: absolute; top: 12px; right: 14px; color: rgba(255,255,255,.85); font-size: 22px; line-height: 1; cursor: pointer; padding: 6px; }
+
+  /* 框外演示开关：切换「小程序层级 / 项目层级」两张海报 */
+  .wx-level { position: fixed; z-index: 1001; width: 172px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  .wx-level .wl-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 7px; }
+  .wx-level .wl-opt { font-size: 11px; text-align: center; padding: 7px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; }
+  .wx-level .wl-opt + .wl-opt { margin-top: 6px; }
+  .wx-level .wl-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
+  .wx-level .wl-tip { font-size: 10px; color: var(--text-3); line-height: 1.6; margin-top: 8px; }
+</style>
+<script src="js/app.js?v=19"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=38"></script>
+<script src="js/page-nav.js?v=17"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/invite-way.js?v=4"></script>
+</head>
+<body data-title="微信会话 · 转发海报" data-back="project-detail.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="wx-chat-page">
+      <div class="chat-day">今天 09:41</div>
+      <div class="chat-row">
+        <div class="av" id="chatAv">陈</div>
+        <div class="chat-main">
+          <div class="chat-nick" id="chatNick">陈庄</div>
+          <div class="bubble">
+            <div class="txt" id="chatText"></div>
+          </div>
+          <div class="img-msg" id="posterMsg" onclick="openViewer()"></div>
+          <div class="chat-time">09:41</div>
+        </div>
+      </div>
+      <div class="chat-hint">点击海报图片可查看大图<br>长按或识别图中二维码进入邀请页</div>
+    </div>
+  </div>
+  <!-- 海报大图预览（模拟微信图片查看器） -->
+  <div class="img-viewer" id="imgViewer">
+    <div class="iv-close" onclick="closeViewer()">✕</div>
+    <div class="iv-poster" id="viewerPoster"></div>
+    <div class="iv-tip" id="viewerTip"></div>
+    <div class="iv-btn" onclick="scanPoster()">识别二维码进入</div>
+  </div>
+</div>
+<!-- 框外演示开关（原型辅助，不属产品功能） -->
+<div class="wx-level" id="wxLevel">
+  <div class="wl-title">演示场景</div>
+  <div class="wl-opt" id="wlApp" onclick="setLevel('app')">小程序层级海报</div>
+  <div class="wl-opt active" id="wlProject" onclick="setLevel('project')">项目层级海报</div>
+  <div class="wl-tip">切换后海报标题、扫码说明与落地页终态不同</div>
+</div>
+<script>
+/* 当前演示场景：project=项目层级（默认） / app=小程序层级 */
+var LEVEL = new URLSearchParams(location.search).get('level') === 'app' ? 'app' : 'project';
+var CUR_QR = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 复用最近一条同层级、同发起人的二维码实例，避免反复刷新堆积二维码记录；
+   没有则按当前演示层级新建（真实端由发起方「转发海报」动作分享图片）。 */
+function ensureQr() {
+  var me = Mix.currentUser();
+  var from = me ? me.name : '陈庄';
+  var pid = LEVEL === 'project' ? 'p-1' : '';
+  var all = Store.all('qrCodes');
+  for (var i = all.length - 1; i >= 0; i--) {
+    var x = all[i];
+    if (x.projectId === pid && x.from === from) return x;
+  }
+  return Store.createQrCode({ fromUser: me, fromName: from, projectId: pid, projectName: LEVEL === 'project' ? '西安全屋整装' : '' });
+}
+
+function render() {
+  CUR_QR = ensureQr();
+  Mix.inviteWay.injectPosterStyle();
+  var isApp = LEVEL === 'app';
+  var from = CUR_QR.from || '陈庄';
+  var pname = CUR_QR.projectName || '西安全屋整装';
+  document.getElementById('chatAv').textContent = from.slice(0, 1);
+  document.getElementById('chatNick').textContent = from;
+  document.getElementById('chatText').innerHTML = isApp
+    ? '这是家装服务平台的小程序码，扫码就能加入，登录即完成注册～'
+    : '这是我们「' + esc(pname) + '」项目的小程序码海报，扫码加入后我来审批～';
+  var poster = Mix.inviteWay.posterHtml({ isApp: isApp, projectName: isApp ? '' : pname, fromName: from });
+  document.getElementById('posterMsg').innerHTML = poster;
+  document.getElementById('viewerPoster').innerHTML = poster;
+  document.getElementById('viewerTip').innerHTML = isApp
+    ? '微信扫一扫 · 登录即完成注册加入'
+    : '微信扫一扫 · 同意加入后由项目审批人确认';
+  document.getElementById('wlApp').classList.toggle('active', isApp);
+  document.getElementById('wlProject').classList.toggle('active', !isApp);
+}
+
+/* 点击图片消息 → 大图预览（微信图片查看器形态） */
+function openViewer() {
+  if (!CUR_QR) return;
+  document.getElementById('imgViewer').classList.add('show');
+}
+function closeViewer() {
+  document.getElementById('imgViewer').classList.remove('show');
+}
+/* 识别图中二维码 → 真实端由微信解析二维码 scene 进入落地页 */
+function scanPoster() {
+  if (!CUR_QR) return;
+  Mix.go('invite-accept.html?scene=' + encodeURIComponent(CUR_QR.qrToken));
+}
+
+function setLevel(level) {
+  if (level === LEVEL) return;
+  var url = 'wx-invite-poster.html?level=' + level;
+  if (/(?:^|[?&])logged=1(?:&|$)/.test(location.search)) url += '&logged=1';
+  location.href = url;
+}
+
+function placeWxLevel() {
+  var el = document.getElementById('wxLevel');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var w = el.offsetWidth;
+  var left = r.left - w - 12;
+  if (left < 8) left = r.right + 8;   // 左侧空间不足时回退到手机框右侧
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = Math.round(r.top + 60) + 'px';
+}
+window.addEventListener('resize', placeWxLevel);
+
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('wx-invite-poster.html' + location.search); return; }
+  render();
+  placeWxLevel();
+  Mix.demoNote([
+    '本页模拟微信会话窗：转发海报后，被转发人收到的是图片消息，不在平台消息中心',
+    '海报形态：品牌头 + 邀请标题 + 小程序码 + 扫码说明 + 发起人 / 项目信息 + 有效期说明',
+    '真实端二维码由 wxacode.getUnlimited 生成，scene 仅携带短 token（≤32 个可见字符）',
+    '点开图片查看大图，长按 / 扫码识别进入邀请落地页（原型以「识别二维码进入」按钮承载）；一码多扫、一人一邀请'
+  ]);
+})();
+</script>
+</body>
+</html>

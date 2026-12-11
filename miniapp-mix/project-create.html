@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>创建项目 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=14">
+<link rel="stylesheet" href="common.css?v=20">
 <style>
   .form { padding: 16px; }
   .tip-card { background: var(--primary-bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: var(--fs-12); color: var(--primary-deep); line-height: 1.7; }
@@ -43,11 +43,12 @@
   .ok-summary { background: var(--bg); border-radius: 10px; padding: 12px; text-align: left; font-size: var(--fs-12); color: var(--text-2); line-height: 1.9; margin-bottom: 16px; }
   .ok-summary b { color: var(--text); }
 </style>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=17"></script>
+<script src="js/nav.js?v=38"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=16"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
 </head>
 <body data-title="创建项目" data-back="project-detail.html">
 <div class="phone-frame">
@@ -56,11 +57,11 @@
       <div class="tip-card">创建后你即为「该项目创建人」（项目层级），拥有本项目最高权限：审批加入、配置任务权限、指定执行/确认/评价人。这与小程序的平台管理员是两个独立层级；每个人可发起或加入多个项目。</div>
       <div class="field">
         <div class="field-label">项目名称 <span class="req">*</span></div>
-        <input class="field-input" id="pname" placeholder="例如：西安全屋整装" maxlength="30">
+        <input class="field-input" id="pname" data-fr="projectName" placeholder="例如：西安全屋整装（2–30 字）" maxlength="30">
       </div>
       <div class="field">
         <div class="field-label">项目地址 <span class="req">*</span></div>
-        <input class="field-input" id="paddr" placeholder="请输入施工地址" maxlength="60">
+        <input class="field-input" id="paddr" data-fr="projectAddress" placeholder="请输入施工地址（4–60 字）" maxlength="60">
       </div>
       <div class="tpl-sec">引用施工流程模板 <span style="font-weight:400;color:var(--text-3);font-size:var(--fs-11)">（可选，选一套）</span></div>
       <div class="tpl-sub">一套模板包含完整施工流程的多个阶段（阶段 → 施工项 → 工序）。选中后先预览完整结构，确认引用后创建项目时自动生成全部阶段；执行人后续在「阶段维护」中指派。</div>
@@ -137,11 +138,12 @@ function renderTplPreview() {
   wrap.innerHTML = h + '</div>';
 }
 function submit() {
+  if (!FormRules.validate(['projectName', 'projectAddress'])) return;
   var name = document.getElementById('pname').value.trim();
   var addr = document.getElementById('paddr').value.trim();
   if (!name) { Mix.toast('请输入项目名称'); return; }
   if (!addr) { Mix.toast('请输入项目地址'); return; }
-  // 两步交互：引用了模板 → 先预览确认再创建；未引用 → 直接走实名门创建
+  // 两步交互：引用了模板 → 先预览确认再创建；未引用 → 直接走实名资料登记门创建
   if (selTpl) {
     window.__pendingName = name;
     window.__pendingAddr = addr;
@@ -182,7 +184,7 @@ function doCreate(name, addr) {
   };
   p.perm[me.id] = 'all';
   Store.add('projects', p);
-  // 引用模板：一套模板按阶段顺序批量生成阶段（order 顺延、执行人未指派、确认人=项目创建人），与「项目详情引用模板创建」共用同一构建函数
+  // 引用模板：一套模板按阶段顺序批量生成阶段（order 顺延、执行人未指派、确认人默认未指派），与「项目详情引用模板创建」共用同一构建函数
   var created = [];
   var set = Store.find('templates', selTpl);
   if (set) {
@@ -200,7 +202,7 @@ function doCreate(name, addr) {
     sum.style.display = '';
     sum.innerHTML = '已引用模板「<b>' + esc(set.name) + '</b>」生成 <b>' + created.length + '</b> 个阶段：<br>' +
       created.map(function (n) { return '· ' + esc(n); }).join('<br>') +
-      '<br><span style="color:var(--text-3)">工序执行人暂为「未指派」，可在「阶段维护」中指派</span>';
+      '<br><span style="color:var(--text-3)">工序执行人与确认人暂为「未指派」，可在「阶段维护」中指派</span>';
   } else {
     sum.style.display = 'none';
   }

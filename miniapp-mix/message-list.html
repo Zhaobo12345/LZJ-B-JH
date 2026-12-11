@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>消息 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=14">
+<link rel="stylesheet" href="common.css?v=20">
 <style>
   /* ===== 顶部三类 Tab：未读数常驻，一点即达 ===== */
   .mtabs { display: flex; background: #fff; border-bottom: 1px solid var(--line-light); position: sticky; top: 0; z-index: 5; }
@@ -18,6 +18,17 @@
         font-weight: 700; line-height: 1; }
   .mb.gray { background: #aab6c8; }
   .mb.zero { display: none; }
+  /* ===== 独立页操作条：未读统计 + 批量操作（全部已读） ===== */
+  .mutil { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px; padding: 0 16px;
+           background: #fff; border-bottom: 1px solid var(--line-light); position: sticky; top: 46px; z-index: 4; }
+  .mu-stat { font-size: var(--fs-11); color: var(--text-3); }
+  .mu-stat b { color: var(--danger); font-size: var(--fs-12); }
+  .mu-ops { display: flex; align-items: center; gap: 8px; }
+  .mu-op { font-size: 11px; color: var(--primary); background: var(--primary-bg); border-radius: var(--r-pill);
+           padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+  .mu-op.danger { color: var(--danger); background: #fff1f0; }
+  .mu-op.off { color: var(--text-3); background: #f2f4f7; cursor: default; }
+  .mu-op:active { opacity: .75; }
   /* ===== 消息卡 ===== */
   .mcard { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line-light); cursor: pointer; }
   .mcard.pending { background: linear-gradient(90deg, #fffaf2, #fff); }
@@ -48,20 +59,34 @@
   .demo-user .du-opt { font-size: 11px; text-align: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .demo-user .du-opt + .du-opt { margin-top: 5px; }
   .demo-user .du-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
+  /* 加入审批：申请人资料弹层（身份证默认脱敏，有权限者点开查看并记日志） */
+  .ai-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-light); font-size: var(--fs-13); }
+  .ai-row:last-of-type { border-bottom: none; }
+  .ai-k { color: var(--text-3); flex-shrink: 0; }
+  .ai-v { color: var(--text); text-align: right; word-break: break-all; }
+  .ai-hint { font-size: 11px; color: var(--text-3); line-height: 1.7; margin: 4px 0 8px; }
+  .ai-toggle { display: inline-block; margin-top: 6px; color: var(--primary); font-size: var(--fs-12); cursor: pointer; }
 </style>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=17"></script>
+<script src="js/nav.js?v=38"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=16"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
 </head>
-<body data-title="消息" data-tab="none">
+<body data-title="消息" data-back="my.html">
 <div class="phone-frame">
   <div class="page-body">
     <div class="mtabs">
       <div class="mtab on" data-g="verify" onclick="switchMsgGroup('verify')">施工确认<span class="mb" id="badgeVerify">0</span></div>
       <div class="mtab" data-g="invite" onclick="switchMsgGroup('invite')">项目邀请<span class="mb" id="badgeInvite">0</span></div>
       <div class="mtab" data-g="approve" onclick="switchMsgGroup('approve')">加入审批<span class="mb" id="badgeApprove">0</span></div>
+    </div>
+    <div class="mutil">
+      <span class="mu-stat">共 <b id="unreadTotal">0</b> 条未读消息</span>
+      <span class="mu-ops">
+        <span class="mu-op" id="opReadAll" onclick="markAllRead()">全部已读</span>
+      </span>
     </div>
     <div id="verifyBox"></div>
     <div id="inviteBox" style="display:none"></div>
@@ -73,7 +98,23 @@
   <div class="du-title">身份切换（演示）</div>
   <div id="duList"></div>
 </div>
+<!-- 加入审批：申请人资料（完整身份证号仅平台管理员/项目审核人员可点开查看，其他情况脱敏） -->
+<div class="mask" id="applyInfoMask">
+  <div class="sheet">
+    <div class="sheet-title">申请人资料</div>
+    <div class="ai-row"><div class="ai-k">姓名</div><div class="ai-v" id="aiName">—</div></div>
+    <div class="ai-row"><div class="ai-k">手机号</div><div class="ai-v" id="aiPhone">—</div></div>
+    <div class="ai-row"><div class="ai-k">身份证号</div><div class="ai-v" id="aiIdCard">—</div></div>
+    <div class="ai-hint">用于平台持有方身份核对与项目内身份核对。完整号仅平台管理员和项目审核权限人员可查看，查看会记录日志；其他成员仅见脱敏号。</div>
+    <div id="aiIdBtnWrap"></div>
+    <div class="sheet-close" onclick="closeApplyInfo()">关闭</div>
+  </div>
+</div>
 <script>
+/* ---------- 独立页返回：默认回「我的」，可用 from 参数指定入口页 ---------- */
+var MQ = new URLSearchParams(location.search);
+document.body.setAttribute('data-back', Mix.safeUrl(MQ.get('from'), 'my.html'));
+
 /* ---------- 三类切换：未读角标常驻顶部 ---------- */
 var MSG_GROUP = 'verify';
 function switchMsgGroup(g) {
@@ -109,6 +150,8 @@ function msgGroup(m) {
 }
 /* 邀请类消息定向：带 toUserId/toUser 时仅收件人可见（id 优先、旧数据回落姓名）；审批提醒按 canSeeApproveMsg 过滤 */
 function canSeeMessage(m, me) {
+  // dynOnly：仅进项目动态流的单条确认动态，不进消息中心（避免消息中心刷屏）
+  if (m && m.dynOnly) return false;
   if (m.toUserId || m.toUser) {
     var to = Store.msgToUserId(m);
     var myId = me.id || Store.userIdByName(me.name);
@@ -139,7 +182,15 @@ function messageCard(m) {
   return '<div class="' + cls + '" onclick="' + click + '">' +
     '<div class="ic ' + (m.type || '') + '">' + ic + '</div>' +
     '<div class="main"><div class="t">' + m.title + (m.read ? '' : '<span class="dot"></span>') + '</div>' +
-    '<div class="txt">' + m.text + '</div><div class="time">' + m.time + tip + '</div></div>' + tail + '</div>';
+    '<div class="txt">' + m.text + '</div><div class="time">' + fmtMsgTime(m.time) + tip + '</div></div>' + tail + '</div>';
+}
+/* 时间归一：运行时消息（YYYY/MM/DD HH:mm）与种子消息（YYYY-MM-DD HH:mm）统一按 YYYY-MM-DD HH:mm 展示 */
+function fmtMsgTime(t) {
+  var s = String(t || '');
+  var m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})/);
+  if (!m) return s;
+  function p(n) { return n < 10 ? '0' + n : String(n); }
+  return m[1] + '-' + p(Number(m[2])) + '-' + p(Number(m[3])) + ' ' + p(Number(m[4])) + ':' + m[5];
 }
 function readVerify(id) {
   var m = Store.find('messages', id);
@@ -280,7 +331,8 @@ function renderJoinApprovals() {
         ? '邀请人：' + r.iv.from + ' · ' + r.iv.createdAt + ' · 对方已同意，等待你审批'
         : '邀请人：' + r.iv.from + ' · ' + r.iv.createdAt + ' · 审批已完成，记录留痕';
       var acts = pend
-        ? '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',true)">同意加入</button>' +
+        ? '<div class="acts"><button class="btn btn-plain btn-sm" onclick="openApplyInfo(\'' + r.iv.id + '\')">查看资料</button>' +
+          '<button class="btn btn-primary btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',true)">同意加入</button>' +
           '<button class="btn btn-plain btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',false)">驳回</button></div>'
         : '';
       return '<div class="inv' + (pend ? '' : ' done') + '"><div class="row"><div class="n">' + (r.iv.targetName || r.iv.target) + ' · 申请加入「' + r.p.name + '」</div>' + tag + '</div>' +
@@ -324,14 +376,75 @@ function approveJoin(id, yes) {
   Mix.toast(yes ? (joined ? '已同意加入' : '已通过，但用户未找到') : '已驳回');
   render();
 }
+/* ===== 加入审批：查看申请人资料（身份证默认脱敏；有权限者点开查看并记日志） ===== */
+var applyInfoUid = '', applyInfoFull = false, applyInfoProject = null;
+function openApplyInfo(id) {
+  var iv = Store.find('invites', id);
+  if (!iv) { Mix.toast('申请记录不存在'); return; }
+  var p = Store.find('projects', iv.projectId);
+  var uid = Store.inviteUserId(iv);
+  var u = uid ? Store.find('users', uid) : null;
+  applyInfoProject = p;
+  applyInfoUid = uid || '';
+  applyInfoFull = false;
+  document.getElementById('aiName').textContent = (u && u.name) || iv.targetName || iv.target || '—';
+  document.getElementById('aiPhone').textContent = (u && u.phone) ? Store.maskPhone(u.phone) : '未填写';
+  renderApplyInfoId();
+  var canViewFull = !!(u && String(u.idCard || '').trim() && p &&
+    Store.canViewFullRealName(p, Mix.currentUser(), demoOwnerView(), uid));
+  document.getElementById('aiIdBtnWrap').innerHTML = canViewFull
+    ? '<div class="ai-toggle" id="aiIdToggle" onclick="toggleApplyInfoId()">查看完整身份证号</div>' : '';
+  Mix.showSheet('applyInfoMask');
+}
+function renderApplyInfoId() {
+  var u = applyInfoUid ? Store.find('users', applyInfoUid) : null;
+  var idc = u && String(u.idCard || '').trim();
+  document.getElementById('aiIdCard').textContent = idc
+    ? (applyInfoFull ? idc : Store.maskIdCard(idc))
+    : (u ? '未填写（未采集）' : '未找到资料');
+}
+function toggleApplyInfoId() {
+  var u = applyInfoUid ? Store.find('users', applyInfoUid) : null;
+  if (!u || !String(u.idCard || '').trim() || !applyInfoProject) return;
+  if (!Store.canViewFullRealName(applyInfoProject, Mix.currentUser(), demoOwnerView(), u.id)) return;
+  if (!applyInfoFull) Store.logIdCardView(applyInfoProject, Mix.currentUser(), u, '加入审批-查看完整身份证号');
+  applyInfoFull = !applyInfoFull;
+  renderApplyInfoId();
+  var btn = document.getElementById('aiIdToggle');
+  if (btn) btn.textContent = applyInfoFull ? '收起' : '查看完整身份证号';
+}
+function closeApplyInfo() { applyInfoFull = false; Mix.hideSheet('applyInfoMask'); }
 function read(id) {
   Store.update('messages', id, { read: true });
   render();
   Mix.toast('已标记为已读');
 }
+/* ===== 独立页批量操作：全部已读（仅作用于当前用户可见的消息，不动待处理邀请与审批卡；不提供消息删除，消息始终保留） ===== */
+function visibleMessages() {
+  var me = Mix.currentUser();
+  return Store.all('messages').filter(function (m) {
+    return canSeeMessage(m, me) && canSeeApproveMsg(m, me);
+  });
+}
+function refreshOps() {
+  var all = visibleMessages();
+  var unread = all.filter(function (m) { return !m.read; }).length;
+  var u = document.getElementById('unreadTotal');
+  if (u) u.textContent = unread;
+  var a = document.getElementById('opReadAll');
+  if (a) { a.classList.toggle('off', !unread); a.textContent = unread ? '全部已读' : '已全读'; }
+}
+function markAllRead() {
+  var list = visibleMessages().filter(function (m) { return !m.read; });
+  if (!list.length) { Mix.toast('暂无未读消息'); return; }
+  list.forEach(function (m) { Store.update('messages', m.id, { read: true }); });
+  render();
+  Mix.toast('已将 ' + list.length + ' 条消息标为已读');
+}
 function render() {
   updateBadges(renderVerifyMessages(), renderInvites(), renderJoinApprovals());
   switchMsgGroup(MSG_GROUP);
+  refreshOps();
 }
 /* ===== P2-3（S11）演示切换登录用户：手机框外快捷切换种子身份 ===== */
 function duEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -340,7 +453,7 @@ function renderDemoUser() {
   var box = document.getElementById('duList');
   if (!box) return;
   box.innerHTML = Store.all('users').map(function (u) {
-    var label = duEsc(u.name) + ' · ' + duEsc(u.craft || '成员');
+    var label = duEsc(u.name) + ' · ' + duEsc(Store.userBrief(u));
     return '<div class="du-opt' + (u.id === me.id ? ' active' : '') + '" title="' + label + '" onclick="switchDemoUser(\'' + u.id + '\')">' + label + '</div>';
   }).join('');
 }

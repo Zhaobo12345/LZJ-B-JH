@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>投诉举报 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  .rpt-hero { margin: 14px 16px 0; padding: 14px 15px; border-radius: var(--r-card); background: var(--grad-brand); color: #fff; box-shadow: 0 8px 20px rgba(22,119,255,.2); }
+  .rpt-hero .t { font-size: var(--fs-16); font-weight: 700; }
+  .rpt-hero .d { margin-top: 5px; font-size: var(--fs-11); line-height: 1.7; opacity: .9; }
+  .rpt-hero .rule-link { display: inline-block; margin-top: 8px; padding: 4px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,.18); color: #fff; font-size: var(--fs-11); cursor: pointer; }
+  .rpt-body { padding: 12px 16px 0; }
+  .rpt-label { font-size: var(--fs-13); font-weight: 600; color: var(--text); margin: 14px 0 7px; }
+  .rpt-label .must { color: var(--danger); }
+  .rpt-label .opt { color: var(--text-3); font-weight: 400; font-size: var(--fs-11); }
+  .rpt-tip { display: none; margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: var(--warning-bg); color: #a65a00; font-size: var(--fs-11); line-height: 1.7; }
+  .rpt-tip.show { display: block; }
+  .rpt-tip b { color: #8a4b00; }
+  .rpt-result { margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: var(--success-bg); color: #1d6b1d; font-size: var(--fs-12); line-height: 1.7; }
+  .rpt-pending-note { margin-top: 8px; padding: 8px 11px; border-radius: 8px; background: var(--primary-bg); color: var(--primary-deep); font-size: var(--fs-11); line-height: 1.7; }
+  .rpt-appeal { margin-top: 6px; font-size: var(--fs-11); color: var(--text-3); }
+  .rpt-appeal a { color: var(--primary); cursor: pointer; }
+  .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .type-chip { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text-2); font-size: var(--fs-12); text-align: center; cursor: pointer; }
+  .type-chip.on { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .rpt-textarea { min-height: 100px; }
+  .rpt-count { text-align: right; font-size: var(--fs-11); color: var(--text-3); margin-top: 4px; }
+  .shot-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; border: 1px dashed var(--border); background: #fff; color: var(--text-2); font-size: var(--fs-12); cursor: pointer; }
+  .shot-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .shot-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 7px; border-radius: 6px; background: var(--bg); color: var(--text-2); font-size: var(--fs-11); }
+  .shot-chip .x { color: var(--text-3); cursor: pointer; }
+  .rpt-err { display: none; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: var(--fs-12); line-height: 1.6; }
+  .rpt-err.show { display: block; }
+  .rpt-submit { margin-top: 14px; }
+  .rpt-hint { margin-top: 9px; font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; }
+  .rpt-list { margin: 0 16px 16px; }
+  .rpt-item { background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 13px 14px; margin-top: 10px; }
+  .rpt-top { display: flex; align-items: center; gap: 8px; }
+  .rpt-id { flex: 1; min-width: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text); }
+  .rpt-status { padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-11); flex-shrink: 0; }
+  .rpt-status.wait { background: var(--warning-bg); color: #a65a00; }
+  .rpt-status.doing { background: var(--primary-bg); color: var(--primary); }
+  .rpt-status.done { background: var(--success-bg); color: var(--success); }
+  .rpt-meta { margin-top: 6px; font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; }
+  .rpt-desc { margin-top: 6px; font-size: var(--fs-12); color: var(--text-2); line-height: 1.65; word-break: break-all; }
+  .rpt-sla { margin-top: 7px; font-size: var(--fs-11); color: var(--text-3); }
+</style>
+<script src="js/app.js?v=19"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=38"></script>
+<script src="js/page-nav.js?v=17"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
+</head>
+<body data-title="投诉举报" data-back="my.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="rpt-hero">
+      <div class="t">投诉举报</div>
+      <div class="d">发现违规内容、侵权行为或权益纠纷，可在这里提交。提交后会生成工单号，可在本页查看处理进度。</div>
+      <div class="rule-link" onclick="Mix.go('content-rules.html')">查看内容规范 / 社区公约 ›</div>
+    </div>
+
+    <div class="group-card" style="margin-top:12px">
+      <div style="padding: 14px 15px 4px">
+        <div class="rpt-label">举报类型 <span class="must">*</span></div>
+        <div class="type-grid" id="typeGrid"></div>
+
+        <div class="rpt-label">举报对象 <span class="must">*</span></div>
+        <input class="field-input" id="reportTarget" maxlength="60" placeholder="请写明哪个项目、什么内容、涉及哪位成员，如：阳光花园项目 · 张三的施工记录图片">
+        <div class="rpt-tip" id="rightsTip">侵权投诉请说明<b>侵权内容</b>与<b>权属情况</b>（原创 / 授权情况），可上传截图作为证据。</div>
+
+        <div class="rpt-label">问题描述 <span class="must">*</span></div>
+        <textarea class="field-textarea rpt-textarea" id="reportDesc" maxlength="500" placeholder="请描述具体问题、发生位置和希望如何处理" oninput="updateDescCount()"></textarea>
+        <div class="rpt-count"><span id="descCount">0</span>/500</div>
+
+        <div class="rpt-label">截图 <span class="opt">选填，最多 3 张</span></div>
+        <input type="file" id="shotInput" accept="image/*" multiple style="display:none" onchange="onShots(event)">
+        <div class="shot-btn" onclick="document.getElementById('shotInput').click()">＋ 添加截图</div>
+        <div class="shot-list" id="shotList"></div>
+
+        <div class="rpt-err" id="reportErr"></div>
+        <button class="btn btn-primary btn-block rpt-submit" onclick="submitReport()">提交举报</button>
+        <div class="rpt-hint">提交即表示你确认所填内容真实，并愿意配合平台核实；恶意举报需承担相应责任。<br>提交后生成工单号，由平台管理员处理，暂定 3 个工作日内完成（该时限可调整）。处理期间请保留相关证据。</div>
+      </div>
+    </div>
+
+    <div style="padding: 4px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <div style="font-size:var(--fs-14);font-weight:700;color:var(--text)">我的举报</div>
+      <div style="font-size:var(--fs-11);color:var(--text-3)" id="reportCount">0 条</div>
+    </div>
+    <div class="rpt-list" id="reportList"></div>
+  </div>
+</div>
+
+<script>
+var REPORT_TYPES = [
+  { k: 'porn', n: '色情低俗' },
+  { k: 'abuse', n: '辱骂攻击' },
+  { k: 'rights', n: '侵权' },
+  { k: 'fake', n: '虚假信息' },
+  { k: 'ad', n: '广告骚扰' },
+  { k: 'other', n: '其他' }
+];
+/* 原型演示用占位词，不维护真实敏感词表；真实端接 security.msgSecCheck */
+var DEMO_BAD_WORDS = ['违禁词示例', '辱骂示例', '诈骗示例'];
+var selectedType = '';
+var shots = [];
+
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('report.html'); return; }
+  renderTypes();
+  renderReports();
+})();
+
+function renderTypes() {
+  document.getElementById('typeGrid').innerHTML = REPORT_TYPES.map(function (t) {
+    return '<div class="type-chip' + (selectedType === t.k ? ' on' : '') + '" onclick="pickType(\'' + t.k + '\')">' + t.n + '</div>';
+  }).join('');
+}
+function pickType(k) {
+  selectedType = k;
+  renderTypes();
+  hideErr();
+  var tip = document.getElementById('rightsTip');
+  if (tip) tip.classList.toggle('show', k === 'rights');
+}
+function updateDescCount() {
+  document.getElementById('descCount').textContent = (document.getElementById('reportDesc').value || '').length;
+}
+function onShots(e) {
+  var files = Array.prototype.slice.call(e.target.files || []).slice(0, 3 - shots.length);
+  files.forEach(function (f) { shots.push(f.name); });
+  e.target.value = '';
+  renderShots();
+}
+function renderShots() {
+  document.getElementById('shotList').innerHTML = shots.map(function (n, i) {
+    return '<span class="shot-chip">' + esc(n) + '<span class="x" onclick="removeShot(' + i + ')">×</span></span>';
+  }).join('');
+}
+function removeShot(i) { shots.splice(i, 1); renderShots(); }
+function showErr(msg) { var el = document.getElementById('reportErr'); el.textContent = msg; el.classList.add('show'); }
+function hideErr() { document.getElementById('reportErr').classList.remove('show'); }
+function pad(n, len) { return String(n).padStart(len, '0'); }
+function todayCode(d) {
+  return d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2);
+}
+function submitReport() {
+  hideErr();
+  var target = (document.getElementById('reportTarget').value || '').trim();
+  var desc = (document.getElementById('reportDesc').value || '').trim();
+  if (!selectedType) { showErr('请选择举报类型'); return; }
+  if (!target) { showErr('请填写举报对象'); return; }
+  if (!desc) { showErr('请填写问题描述'); return; }
+  var text = target + ' ' + desc;
+  var hit = DEMO_BAD_WORDS.filter(function (w) { return text.indexOf(w) !== -1; });
+  if (hit.length) {
+    showErr('内容包含不当词汇（' + hit.join('、') + '），请修改后再提交。');
+    return;
+  }
+  var now = new Date();
+  var seq = Store.all('reports').filter(function (r) {
+    return r.userId === Mix.currentUser().id && r.id.indexOf('JB' + todayCode(now)) === 0;
+  }).length + 1;
+  var id = 'JB' + todayCode(now) + pad(seq, 3);
+  var item = {
+    id: id,
+    userId: Mix.currentUser().id,
+    type: selectedType,
+    typeName: (REPORT_TYPES.filter(function (t) { return t.k === selectedType; })[0] || {}).n || '其他',
+    target: target,
+    desc: desc,
+    shots: shots.slice(),
+    status: 'pending',
+    slaDays: 3,
+    createdAt: Mix.now ? Mix.now() : (now.getFullYear() + '-' + pad(now.getMonth() + 1, 2) + '-' + pad(now.getDate(), 2) + ' ' + pad(now.getHours(), 2) + ':' + pad(now.getMinutes(), 2))
+  };
+  Store.add('reports', item);
+  resetForm();
+  renderReports();
+  Mix.toast('举报已提交，工单号 ' + id);
+  var list = document.getElementById('reportList');
+  if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetForm() {
+  selectedType = '';
+  shots = [];
+  document.getElementById('reportTarget').value = '';
+  document.getElementById('reportDesc').value = '';
+  document.getElementById('descCount').textContent = '0';
+  renderTypes();
+  renderShots();
+}
+function statusMeta(s) {
+  if (s === 'processing') return { label: '处理中', cls: 'doing' };
+  if (s === 'done') return { label: '已处理', cls: 'done' };
+  return { label: '待处理', cls: 'wait' };
+}
+function renderReports() {
+  var list = (Store.all('reports') || []).filter(function (r) { return r.userId === Mix.currentUser().id; })
+    .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  document.getElementById('reportCount').textContent = list.length + ' 条';
+  var box = document.getElementById('reportList');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><div class="ic">🛡️</div><div class="title">暂无举报记录</div><div class="desc">提交后会在这里显示工单号与处理进度</div></div>';
+    return;
+  }
+  box.innerHTML = list.map(function (r) {
+    var s = statusMeta(r.status);
+    var result = '';
+    if (r.status === 'done') {
+      result = '<div class="rpt-result"><b>处理结果：</b>' + esc(r.resultNote || '平台已核实并处理完毕，具体以工单回复为准。') + '</div>'
+        + '<div class="rpt-appeal">对结果有异议，可 <a onclick="Mix.go(\'my.html\')">联系在线客服</a></div>';
+    } else {
+      result = '<div class="rpt-pending-note">处理中：平台管理员正在核实，请留意状态更新（暂定 3 个工作日内，具体以工单回复为准）。</div>';
+    }
+    return '<div class="rpt-item">'
+      + '<div class="rpt-top"><div class="rpt-id">' + esc(r.id) + '</div><span class="rpt-status ' + s.cls + '">' + s.label + '</span></div>'
+      + '<div class="rpt-meta">' + esc(r.typeName) + ' · ' + esc(r.createdAt) + '</div>'
+      + '<div class="rpt-desc"><b>对象：</b>' + esc(r.target) + '<br><b>描述：</b>' + esc(r.desc) + '</div>'
+      + '<div class="rpt-sla">处理时限：' + (r.slaDays || 3) + ' 个工作日（暂定，可调整）</div>'
+      + result
+      + '</div>';
+  }).join('');
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>

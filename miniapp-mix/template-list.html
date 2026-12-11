@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>引用模板 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=14">
+<link rel="stylesheet" href="common.css?v=20">
 <style>
   .tip { margin: 12px 16px; padding: 10px 12px; background: var(--primary-bg); border-radius: 8px; color: var(--primary-deep); font-size: var(--fs-11); line-height: 1.7; }
   .tcard { background: #fff; border-radius: var(--r-card); margin: 10px 16px; padding: 14px; box-shadow: var(--shadow); }
@@ -31,11 +31,12 @@
   .pv-warn { background: var(--danger-bg, #fdecec); color: var(--danger, #d64541); border-radius: 8px; padding: 9px 12px; font-size: var(--fs-11); line-height: 1.8; margin-bottom: 12px; }
   .pv-warn b { font-size: var(--fs-12); }
 </style>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=17"></script>
+<script src="js/nav.js?v=38"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=16"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
 </head>
 <body data-title="引用模板" data-back="project-detail.html">
 <div class="phone-frame">
@@ -78,20 +79,46 @@ function scale(t) {
   (t.stages || []).forEach(function (st) { (st.items || []).forEach(function (it) { items++; procs += (it.processes || []).length; }); });
   return { stages: (t.stages || []).length, items: items, procs: procs };
 }
+function canReference() {
+  var p = pid ? Store.find('projects', pid) : null;
+  var me = Mix.currentUser();
+  return !!(p && Store.canManageProject(p, me) && (!existingTasks().length || !Store.hasExecutedWork(pid)));
+}
 function init() {
   // 无项目上下文（如从主页导航进入）：仅浏览与预览，不提供引用入口
   if (!pid) {
     document.getElementById('tip').textContent = '模板为只读流程：一套模板包含多个阶段（阶段 → 施工项 → 工序）。当前为浏览模式，从项目详情「引用模板创建」进入后可引用模板生成阶段。';
     document.getElementById('pvRefBtn').style.display = 'none';
-  } else if (existingTasks().length) {
-    // 项目已存在施工流程：顶部提示覆盖替换语义
-    document.getElementById('tip').textContent = '模板为只读流程：一套模板包含多个阶段（阶段 → 施工项 → 工序）。当前项目已存在施工流程，引用模板将覆盖替换现有全部阶段（含执行与确认记录，不可恢复），请谨慎操作。';
+  } else {
+    var p = Store.find('projects', pid);
+    if (!p || !Store.canManageProject(p, Mix.currentUser())) {
+      document.getElementById('tip').textContent = '仅真实项目创建人可引用或替换模板；当前可浏览与预览模板。';
+      document.getElementById('pvRefBtn').style.display = 'none';
+    } else if (Store.hasExecutedWork(pid)) {
+      document.getElementById('tip').textContent = '当前项目已有工序状态推进或执行 / 确认留痕，不支持引用模板替换；历史施工记录必须保留。';
+      document.getElementById('pvRefBtn').style.display = 'none';
+    } else if (existingTasks().length) {
+      document.getElementById('tip').textContent = '当前项目尚未开工。替换模板须输入完整项目名，原施工流程会作为整版快照保留在回收站 30 天。';
+    }
   }
   render();
 }
 /* 项目现有阶段（覆盖替换的对象） */
 function existingTasks() {
   return pid ? Store.all('tasks').filter(function (t) { return t.projectId === pid; }) : [];
+}
+/* 已执行判定：状态已推进，或即使仍为待开始但已经存在执行 / 确认记录 */
+function ongoingProcCount() {
+  var n = 0;
+  existingTasks().forEach(function (t) {
+    (t.items || []).forEach(function (it) {
+      (it.processes || []).forEach(function (pr) {
+        if (pr.status === 'doing' || pr.status === 'confirming' || pr.status === 'done' ||
+            pr.execRec || (pr.execRecs && pr.execRecs.length) || (pr.confirmRecs && pr.confirmRecs.length)) n++;
+      });
+    });
+  });
+  return n;
 }
 function render() {
   var list = Store.byOrder(Store.all('templates'));
@@ -103,7 +130,7 @@ function render() {
       '<div class="path">' + (t.stages || []).map(function (st, i) { return (i + 1) + '. ' + esc(st.name); }).join('　') + '</div>' +
       '<div class="acts">' +
       '<button class="btn btn-ghost btn-sm" onclick="openPreview(\'' + t.id + '\')">预览</button>' +
-      (pid ? '<button class="btn btn-primary btn-sm" onclick="openConfirm(\'' + t.id + '\')">引用此模板</button>' : '') +
+      (canReference() ? '<button class="btn btn-primary btn-sm" onclick="openConfirm(\'' + t.id + '\')">引用此模板</button>' : '') +
       '</div></div>';
   }).join('') : '<div class="empty"><div class="ic">📐</div><div class="title">暂无模板</div></div>';
 }
@@ -129,8 +156,9 @@ function openPreview(tid) {
   if (!t) return;
   window.__pvTid = tid;
   document.getElementById('pvSub').textContent = existingTasks().length
-    ? '引用后将按以下结构覆盖替换项目现有全部阶段（施工项 → 工序）。'
+    ? '仅完全未开工项目可覆盖替换；原施工流程会自动生成 30 天整版快照。'
     : '引用后将按以下结构在项目中生成阶段（施工项 → 工序）。';
+  document.getElementById('pvRefBtn').style.display = canReference() ? '' : 'none';
   document.getElementById('pvSum').innerHTML = sumHtml(t);
   document.getElementById('pvPreview').innerHTML = previewHtml(t);
   Mix.showSheet('pvMask');
@@ -139,18 +167,25 @@ function openConfirm(tid) {
   var t = Store.find('templates', tid);
   var p = pid ? Store.find('projects', pid) : null;
   if (!t || !p) return;
-  Mix.hideSheet('pvMask');
+  if (!Store.canManageProject(p, Mix.currentUser())) { Mix.toast('仅真实项目创建人可引用模板'); return; }
   var ex = existingTasks();
+  if (ex.length && Store.hasExecutedWork(pid)) {
+    Mix.toast('已有 ' + ongoingProcCount() + ' 道工序存在执行状态或留痕，不支持模板替换');
+    return;
+  }
+  Mix.hideSheet('pvMask');
   var c = scale(t);
   window.__refTid = tid;
   if (ex.length) {
-    // 覆盖替换模式：强警示现有阶段将被全部替换且不可恢复
+    // 未开工覆盖：项目名确认 + 整版快照，不物理删除历史版本
     window.__refMode = 'replace';
-    document.getElementById('cfSub').textContent = '当前项目已存在施工流程。确认引用将覆盖替换现有全部阶段，并按模板重新生成阶段。';
-    document.getElementById('cfWarn').innerHTML = '<div class="pv-warn">⚠️ <b>覆盖替换警示</b><br>项目「' + esc(p.name) + '」现有 <b>' + ex.length +
-      '</b> 个阶段（' + ex.map(function (x) { return esc(x.name); }).join('、') + '）及其工序执行与确认记录将被全部清除，<b>不可恢复</b>。</div>';
+    document.getElementById('cfSub').textContent = '当前项目尚未开工，可替换施工流程。原全部阶段会作为整版快照保留在回收站 30 天。';
+    document.getElementById('cfWarn').innerHTML = '<div class="pv-warn"><b>覆盖替换确认</b><br>项目「' + esc(p.name) + '」现有 <b>' + ex.length +
+      '</b> 个阶段将被替换；替换前自动生成版本快照，恢复旧版时也会快照当时版本。</div>' +
+      '<div class="field"><div class="field-label">请输入完整项目名以确认 <span class="req">*</span></div>' +
+      '<input class="field-input" id="cfProjectName" autocomplete="off" placeholder="' + esc(p.name) + '"></div>';
     document.getElementById('cfSum').innerHTML = '引用模板「<b>' + esc(t.name) + '</b>」重新生成 <b>' + c.stages + '</b> 个阶段 · ' + c.items + ' 个施工项 · ' + c.procs + ' 道工序';
-    document.getElementById('cfOkBtn').textContent = '确认引用并覆盖替换';
+    document.getElementById('cfOkBtn').textContent = '确认项目名并覆盖替换';
   } else {
     // 空态生成模式：与创建项目引用模板同口径
     window.__refMode = 'append';
@@ -162,25 +197,38 @@ function openConfirm(tid) {
   document.getElementById('cfPreview').innerHTML = previewHtml(t);
   Mix.showSheet('cfMask');
 }
-/* 确认引用：一套模板按阶段顺序批量生成阶段（order 顺延、执行人未指派、确认人=项目创建人），与创建项目引用模板共用同一构建函数；
-   项目已存在施工流程时按「覆盖替换」口径先清除现有全部阶段再重建。 */
+/* 确认引用：空项目直接生成；未开工项目由数据层先创建整版快照再原子替换。 */
 function doReference() {
   var t = Store.find('templates', window.__refTid);
   var p = Store.find('projects', pid);
   if (!t || !p) { Mix.toast('项目不存在'); return; }
+  if (!Store.canManageProject(p, Mix.currentUser())) { Mix.toast('仅真实项目创建人可引用模板'); return; }
   var ex = existingTasks();
-  var replaced = ex.length;
-  ex.forEach(function (x) { Store.remove('tasks', x.id); });   // 覆盖替换：先清除现有阶段（含进度记录）
-  var tasks = Store.buildTasksFromTemplateSet(t, p.id, 1);
-  tasks.forEach(function (task) { Store.add('tasks', task); });
+  // 提交时重新校验，防止确认弹层打开后其他页面已提交执行记录
+  if (ex.length && Store.hasExecutedWork(pid)) {
+    Mix.hideSheet('cfMask');
+    Mix.toast('项目已存在执行状态或留痕，已停止模板替换');
+    init();
+    return;
+  }
+  var nameInput = document.getElementById('cfProjectName');
+  var confirmationName = ex.length && nameInput ? nameInput.value.trim() : '';
+  var result = Store.replaceTasksFromTemplate(pid, t, Mix.currentUser().id, confirmationName);
+  if (!result.ok) {
+    Mix.toast(result.reason === 'name-mismatch' ? '项目名输入不一致，请完整输入「' + p.name + '」' :
+      (result.reason === 'started' ? '项目已存在执行状态或留痕，不支持替换' : '模板引用失败，请刷新后重试'));
+    return;
+  }
+  var tasks = result.tasks;
+  var replaced = result.replaced;
   var names = tasks.map(function (x) { return x.name; }).join('、');
   if (replaced) {
-    Store.addMessage('verify', '施工准备提醒', '项目「' + p.name + '」引用模板「' + t.name + '」覆盖替换原 ' + replaced + ' 个阶段，重新生成 ' + tasks.length + ' 个阶段：' + names);
+    Store.addMessage('verify', '施工准备提醒', '项目「' + p.name + '」引用模板「' + t.name + '」覆盖替换原 ' + replaced + ' 个阶段，原版本已保留 30 天快照；重新生成 ' + tasks.length + ' 个阶段：' + names);
   } else {
     Store.addMessage('verify', '施工准备提醒', '项目「' + p.name + '」引用模板「' + t.name + '」生成 ' + tasks.length + ' 个阶段：' + names);
   }
   Mix.hideSheet('cfMask');
-  Mix.toast(replaced ? '已覆盖替换为 ' + tasks.length + ' 个阶段' : '已生成 ' + tasks.length + ' 个阶段');
+  Mix.toast(replaced ? '已替换并保留原版本快照' : '已生成 ' + tasks.length + ' 个阶段');
   setTimeout(function () { location.href = 'project-detail.html?id=' + pid + '&logged=1'; }, 600);
 }
 /* 登录守卫：放脚本末尾，确保 pid 赋值与渲染函数就绪后再进入（登录失败则跳登录页） */

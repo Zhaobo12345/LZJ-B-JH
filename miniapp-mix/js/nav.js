@@ -10,11 +10,21 @@
     { href: 'login.html',         text: '登录 / 注册（启动页）' },
     { href: 'my.html',            text: '我的' },
     { href: 'profile.html',       text: '个人信息' },
+    { href: 'profile.html?wx=0',  text: '个人信息（账号绑定演示）' },
     { href: 'project-detail.html',text: '项目主页 / 详情' },
+    { href: 'project-detail-v2.html?id=p-1&demo=part', text: '项目详情 V2（仅参与施工流程工序项视角）' },
     { href: 'project-detail.html?demo=empty', text: '项目主页（无项目空态演示）' },
     { href: 'project-create.html',text: '创建项目' },
-    { href: 'invite.html',        text: '邀请（小程序层级）' },
-    { href: 'project-invite.html', text: '项目邀请与审批（项目层级）' },
+    { href: 'project-invite.html', text: '项目邀请记录与审批（项目层级）' },
+    { href: 'invite-accept.html?demo=1',  text: '接受邀请（微信分享落地页）' },
+    { href: 'wx-invite-chat.html',        text: '微信会话 · 邀请消息（被邀请人视角）' },
+    { href: 'wx-invite-poster.html',      text: '微信会话 · 转发海报（被转发人视角）' },
+    { group: '协议与隐私' },
+    { href: 'agreement.html?type=user',    text: '用户协议（全文）' },
+    { href: 'agreement.html?type=privacy', text: '隐私政策（全文）' },
+    { group: '帮助与反馈' },
+    { href: 'report.html',        text: '投诉举报' },
+    { href: 'content-rules.html', text: '内容规范 / 社区公约' },
     { group: '任务与模板' },
     { href: 'task-detail.html',   text: '阶段详情 / 执行确认' },
     { href: 'task-maintain.html', text: '阶段维护（项目创建人增删改结构）' },
@@ -80,7 +90,7 @@
   // 动态加载「需求描述」抽屉（prd.js）：与原型导航同属原型演示辅助，页面无需单独引入
   (function () {
     var s = document.createElement('script');
-    s.src = 'js/prd.js?v=2';
+    s.src = 'js/prd.js?v=64';
     document.head.appendChild(s);
   })();
 })();

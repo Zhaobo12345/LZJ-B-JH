@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>阶段详情 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=14">
+<link rel="stylesheet" href="common.css?v=20">
 <style>
   .hd { background: var(--grad-brand); color: #fff; padding: 16px; }
   .hd .n { font-size: 18px; font-weight: 700; }
@@ -16,16 +16,29 @@
   .demo-role .dr-opt { font-size: var(--fs-12); text-align: center; padding: 7px 6px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; }
   .demo-role .dr-opt + .dr-opt { margin-top: 6px; }
   .demo-role .dr-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
-  /* 指定评价人：每个施工项卡头部的评价人状态与配置入口 */
-  .item .eval-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-light); font-size: var(--fs-11); color: var(--text-3); }
-  .item .eval-bar .ev { flex: 1; min-width: 0; }
-  .item .eval-bar .ev b { color: var(--text-2); font-weight: 500; }
-  /* 评价人选择列表（弹层内单选） */
+  /* 指定评价人：每个施工项卡头部的评价人状态与配置入口（头像圈 + 灰标签 + 名字加重） */
+  .item .eval-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-light); font-size: var(--fs-11); color: var(--text-3); }
+  .item .eval-bar .ev { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+  .item .eval-bar .ev-av { width: 22px; height: 22px; border-radius: 50%; background: var(--primary-bg); color: var(--primary-deep); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .item .eval-bar .ev-lb { color: var(--text-3); flex-shrink: 0; }
+  .item .eval-bar .ev b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 去评价 CTA 行：绿色浅底横条 + 实心绿胶囊主按钮（查看评价为描边次按钮） */
+  .eval-cta { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 8px 7px 10px; border-radius: 10px; background: var(--success-bg); }
+  .eval-cta .ok-lb { flex: 1; min-width: 0; font-size: 11px; color: var(--success); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+  .eval-cta .op-go { height: 30px; padding: 0 14px; border-radius: var(--r-pill); border: none; background: var(--success); color: #fff; font-size: var(--fs-12); font-weight: 600; font-family: inherit; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 6px rgba(47,158,47,.30); }
+  .eval-cta .op-go:active { opacity: .85; }
+  .eval-cta .op-go.view { background: #fff; color: var(--success); border: 1px solid var(--success); box-shadow: none; }
+  /* 评价人选择列表（弹层内单选）：搜索 + 限高滚动，人员多时可快速定位 */
+  .eval-search { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-13); font-family: inherit; outline: none; box-sizing: border-box; margin-bottom: 8px; background: var(--bg); }
+  .eval-search:focus { border-color: var(--primary); background: #fff; }
+  .eval-list { max-height: 220px; overflow-y: auto; }
   .eval-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
   .eval-opt.on { border-color: var(--primary); background: var(--primary-bg); }
   .eval-opt .av { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
-  .eval-opt .nm { font-size: var(--fs-13); color: var(--text); flex: 1; }
-  .eval-opt .ck { color: var(--primary); font-weight: 700; }
+  .eval-opt .nm { font-size: var(--fs-13); color: var(--text); flex: 1; min-width: 0; }
+  .eval-opt .nm .brief { font-size: var(--fs-11); color: var(--text-3); }
+  .eval-opt .ck { color: var(--primary); font-weight: 700; flex-shrink: 0; }
+  .eval-empty { font-size: var(--fs-12); color: var(--text-3); text-align: center; padding: 24px 8px; }
   .stage { background: #fff; margin: 10px 16px; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow); }
   .stage > .t { padding: 12px 14px; font-size: var(--fs-15); font-weight: 700; border-bottom: 1px solid var(--line-light); background: var(--primary-bg); color: var(--primary-deep); }
   .item { padding: 12px 14px; border-bottom: 1px solid var(--line-light); }
@@ -33,26 +46,32 @@
   .item .i-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .item .i-n { font-size: var(--fs-13); font-weight: 600; }
   .item .i-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; }
-  .proc { display: flex; align-items: center; gap: 8px; padding: 7px 0 7px 8px; border-left: 2px solid var(--border); margin-left: 4px; }
+  .proc { display: flex; align-items: center; gap: 8px; padding: 7px 0 7px 8px; border-left: 2px solid var(--border); margin-left: 4px; cursor: pointer; }
+  /* 整行可点击查看工序详情：按压浅底反馈 */
+  .proc:active { background: #f7faff; }
   .proc .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; }
   .proc.done .dot { background: var(--success); border-color: var(--success); }
   .proc .main { flex: 1; min-width: 0; }
   .proc .pn { font-size: var(--fs-12); }
   .proc .meta { font-size: 10px; color: var(--text-3); margin-top: 2px; }
-  .proc .op { font-size: var(--fs-11); padding: 5px 9px; border-radius: 6px; border: none; cursor: pointer; white-space: nowrap; }
-  .op-run { background: var(--primary); color: #fff; }
-  .op-ok { background: var(--success); color: #fff; }
-  .op-wait { background: #f0f2f5; color: var(--text-3); cursor: not-allowed; }
-  .op-eval { background: var(--warning-bg); color: var(--warning); }
+  /* 操作按钮：统一 26px 胶囊语言（执行=主色 / 确认=绿 / 等待=灰 / 评价配置=主色描边） */
+  .op { font-size: var(--fs-11); height: 26px; padding: 0 11px; border-radius: var(--r-pill); border: none; cursor: pointer; white-space: nowrap; font-weight: 600; font-family: inherit; display: inline-flex; align-items: center; }
+  .op:active { opacity: .85; }
+  .op-run { background: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(22,119,255,.25); }
+  .op-ok { background: var(--success); color: #fff; box-shadow: 0 2px 5px rgba(47,158,47,.25); }
+  .op-wait { background: #f0f2f5; color: var(--text-3); cursor: not-allowed; font-weight: 500; }
+  .op-eval { background: #fff; color: var(--primary-deep); border: 1px solid var(--primary); }
+  .op-eval:active { background: var(--primary-bg); }
   .final-tip { font-size: 10px; color: var(--warning); margin-top: 4px; }
   .hd .maint { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: var(--r-pill); background: #fff; color: var(--primary); font-size: 11px; border: none; cursor: pointer; }
   .mode-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; color: var(--text-2); background: var(--bg); margin-left: 6px; }
 </style>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=17"></script>
+<script src="js/nav.js?v=38"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=16"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
 </head>
 <body data-title="阶段详情" data-back="project-detail.html">
 <div class="phone-frame">
@@ -60,7 +79,11 @@
   <div class="mask" id="evalMask">
     <div class="sheet">
       <div class="sheet-title">指定评价人</div>
-      <div class="field"><div class="field-label">从项目内现有人员中选择</div><div id="evalOptions"></div></div>
+      <div class="field">
+        <div class="field-label">从项目内现有人员中选择</div>
+        <input class="eval-search" id="evalSearch" placeholder="搜索姓名 / 个人介绍" oninput="renderEvalOptions()">
+        <div class="eval-list" id="evalOptions"></div>
+      </div>
       <button class="btn btn-primary btn-block" onclick="setEvaluator()">确定</button>
       <div class="sheet-close" onclick="Mix.hideSheet('evalMask')">取消</div>
     </div>
@@ -88,19 +111,21 @@ function render() {
   var t = Store.find('tasks', tid());
   var me = Mix.currentUser();
   if (!t) { document.getElementById('detail').innerHTML = '<div class="empty"><div class="ic">📭</div><div class="title">阶段不存在</div></div>'; return; }
-  // 项目创建人对本项目阶段有最高权限（可代操作/指定评价人）；普通成员仅操作自己被指派的工序
-  // demo 演示开关：切到「项目创建人」可体验配置评价人等项目创建人能力（与项目详情/人员信息共用状态）
+  // 工序操作严格按指派：仅被指派的执行人执行、被指派的确认人确认，任何身份（含创建人/管理员）不可代操作
+  // demo 演示开关：切到「项目创建人」可体验配置评价人等能力（与项目详情/人员信息共用状态）
   var project = Store.find('projects', t.projectId);
   var demoOwner = demoRole() === 'owner';
-  var canManage = Store.canManageProject(project, me) || demoOwner;
-  // 维护施工流程：项目创建人 或 被授权成员（canManage 仍为项目创建人最高权限，用于指定评价人等）
+  // 维护施工流程 / 指定改派评价人：项目创建人 或 被授予「维护施工流程」权限的成员
   var canMaintain = Store.canMaintainFlow(project, me, demoOwner);
-  var isPlatformAdmin = Store.isPlatformAdmin(me);
-  var roleTip = canManage ? '项目创建人' + (demoOwner ? '（演示）' : '') + '：可代操作工序、指定评价人'
-    : (isPlatformAdmin ? '平台管理员：平台层级角色，不默认拥有本项目阶段操作权限，可在右侧切换项目创建人视角'
-    : '成员：仅可操作指派给自己的工序');
-  var h = '<div class="hd"><div class="n">' + t.name + '</div><div class="s">施工项 → 工序 · 顺序验收</div>' +
-    '<div class="role-tip">' + roleTip + '</div>' +
+  // 项目内阶段序位（按 order 排序）：头部直观显示当前阶段排序位置
+  var sibs = Store.all('tasks').filter(function (x) { return x.projectId === t.projectId; })
+    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  var sIdx = -1;
+  for (var si = 0; si < sibs.length; si++) { if (sibs[si].id === t.id) { sIdx = si; break; } }
+  var roleTip = '仅可操作指派给自己的工序（执行 / 确认均不可由他人代操作）';
+  var h = '<div class="hd"><div class="n">' + t.name + '</div><div class="s">' +
+    (sIdx >= 0 ? '第 ' + (sIdx + 1) + ' / ' + sibs.length + ' 阶段 · ' : '') + '施工项 → 工序 · 顺序验收</div>' +
+    (roleTip ? '<div class="role-tip">' + roleTip + '</div>' : '') +
     (canMaintain ? '<button class="maint" onclick="maintainTask()">维护阶段结构</button>' : '') + '</div>';
   // 每个施工项 = 一张卡，卡下直接列工序（与项目详情层级一致：阶段 → 施工项 → 工序）
   (t.items || []).forEach(function (it) {
@@ -112,20 +137,21 @@ function render() {
       h += '<div class="stage"><div class="item"><div class="i-hd"><div class="i-n">施工项 · ' + it.name +
         '<span class="mode-tag">' + (Store.isSequential(it) ? '顺序执行' : '并行执行') + '</span></div>' +
         '<span class="tag ' + tagCls + '">' + tag + '</span></div>';
-      // 评价人配置：每个施工项都有，不依赖工序完成状态；已评价后锁定，项目创建人也不得改派
-      h += '<div class="eval-bar"><span class="ev">评价人：<b>' + (it.evaluator ? esc(it.evaluator) : '未指定') + '</b></span>' +
+      // 评价人配置：每个施工项都有，不依赖工序完成状态；已评价后锁定，任何人都不得改派
+      h += '<div class="eval-bar"><span class="ev"><span class="ev-av">' + (it.evaluator ? esc(it.evaluator.slice(0, 1)) : '?') + '</span>' +
+        '<span class="ev-lb">评价人</span><b>' + (it.evaluator ? esc(it.evaluator) : '未指定') + '</b></span>' +
         (rated ? '<span class="op op-wait">已评价 · 不可改派</span>'
-        : (canManage ? '<button class="op op-eval" onclick="openEval(\'' + it.id + '\')">' + (it.evaluator ? '改派' : '指定评价人') + '</button>' : '')) +
+        : (canMaintain ? '<button class="op op-eval" onclick="openEval(\'' + it.id + '\')">' + (it.evaluator ? '改派' : '指定评价人') + '</button>' : '')) +
         '</div>';
       it.processes.forEach(function (p, idx) {
         var can = Store.canStartProcess(it, p.id);
-        var stTxt = { todo: '待执行', doing: '执行中', confirming: '待确认', done: '已完成' }[p.status];
-        // 指派权限：执行人执行/提交，确认人（可多人）确认；项目创建人可代操作（便于演示）
+        var stTxt = { todo: '待开始', doing: '执行中', confirming: '确认中', done: '已完成' }[p.status];
+        // 指派权限：仅被指派的执行人执行 / 提交、被指派的确认人确认；任何身份（含创建人 / 管理员）不可代操作
         var myId = me.id || Store.userIdByName(me.name);
         var isExecutor = Store.procExecutorId(p) === myId;
         var isConfirmer = Store.procConfirmerIds(p).indexOf(myId) !== -1;
         var needConfirm = Store.procNeedConfirm(p);
-        var mayAct = canManage || (p.status === 'confirming' ? isConfirmer : isExecutor);
+        var mayAct = p.status === 'confirming' ? isConfirmer : isExecutor;
         var btn = '';
         // 前置未完成（顺序执行未到 / 末道整体验收未解锁）时，无论角色都展示置灰与规则提示
         if (p.status === 'todo' && !can) {
@@ -144,7 +170,7 @@ function render() {
           btn = '<span class="tag tag-success">✓</span>';
         }
         var cfMeta = needConfirm ? Store.procConfirmers(p).join('、') : '无需确认';
-        h += '<div class="proc ' + (p.status === 'done' ? 'done' : '') + '">' +
+        h += '<div class="proc ' + (p.status === 'done' ? 'done' : '') + '" onclick="procGo(event,\'' + it.id + '\',\'' + p.id + '\')">' +
           '<div class="dot">' + (p.status === 'done' ? '✓' : '') + '</div>' +
           '<div class="main"><div class="pn">' + (idx + 1) + '. ' + p.name + (p.isFinal ? ' <span class="tag tag-warning">整体验收</span>' : '') + '</div>' +
           '<div class="meta">' + stTxt + ' · 执行：' + p.executor + ' · 确认：' + cfMeta + '</div>' +
@@ -157,13 +183,21 @@ function render() {
         var myId = me.id || Store.userIdByName(me.name);
         var canEvalHere = evId ? evId === myId : (!!it.evaluator && it.evaluator === me.name);
         if (canEvalHere) {
-          h += '<div style="padding:8px 0 0;text-align:right"><span style="font-size:11px;color:var(--success)">✓ 验收通过 · 可评价</span> ' +
-            '<button class="op op-eval" onclick="Mix.go(\'evaluation.html?tid=' + encodeURIComponent(t.id) + '&iid=' + encodeURIComponent(it.id) + '&from=' + encodeURIComponent('task-detail.html?id=' + encodeURIComponent(t.id)) + '\')">' + (rated ? '查看评价' : '去评价') + '</button></div>';
+          h += '<div class="eval-cta"><span class="ok-lb">✓ 验收通过 · ' + (rated ? '已评价' : '可评价') + '</span>' +
+            '<button class="op-go' + (rated ? ' view' : '') + '" onclick="Mix.go(\'evaluation.html?tid=' + encodeURIComponent(t.id) + '&iid=' + encodeURIComponent(it.id) + '&from=' + encodeURIComponent('task-detail.html?id=' + encodeURIComponent(t.id)) + '\')">' + (rated ? '查看评价' : '去评价') + '</button></div>';
         }
       }
       h += '</div></div>';
   });
   document.getElementById('detail').innerHTML = h;
+}
+/* 有查看权限即可点行查看工序详情：按钮点击不触发（按钮走各自 act 流程） */
+function procGo(e, itemId, procId) {
+  if (e && e.target && e.target.closest && e.target.closest('button')) return;
+  var back = 'task-detail.html?id=' + encodeURIComponent(tid());
+  Mix.go('process-detail.html?tid=' + encodeURIComponent(tid()) +
+    '&iid=' + encodeURIComponent(itemId) + '&pid=' + encodeURIComponent(procId) +
+    '&from=' + encodeURIComponent(back));
 }
 /* S1 双引擎收敛：所有工序动作统一跳工序详情主引擎（submitRec），
    本页不再直接写 status / 记录，避免绕过「全员确认才完成」规则。 */
@@ -203,19 +237,38 @@ function openEval(itemId) {
   if (isItemEvaluated(itemId)) { Mix.toast('该施工项已评价，评价人不可改派'); return; }
   currentItem = itemId;
   var t = Store.find('tasks', tid());
-  var project = Store.find('projects', t.projectId);
   var it = t.items.filter(function (x) { return x.id === itemId; })[0];
   evalPick = it && it.evaluator ? it.evaluator : '';   // 默认选中当前评价人（改派场景）
+  var search = document.getElementById('evalSearch');
+  if (search) search.value = '';                       // 每次打开重置关键词，展示全部成员
+  renderEvalOptions();
+  Mix.showSheet('evalMask');
+}
+/* 项目成员模糊搜索选择：按姓名 / 个人介绍（brief）包含匹配，与阶段维护口径一致 */
+function evalMemberMatch(kw, u) {
+  if (!kw) return true;
+  var k = String(kw).toLowerCase();
+  return (u.name || '').toLowerCase().indexOf(k) >= 0 || String(Store.userBrief(u) || u.desc || '').toLowerCase().indexOf(k) >= 0;
+}
+function renderEvalOptions() {
+  var t = Store.find('tasks', tid());
+  var project = t ? Store.find('projects', t.projectId) : null;
   var ids = (project && project.memberIds) || [];
-  var users = ids.map(function (id) { return Store.find('users', id); }).filter(Boolean);
-  document.getElementById('evalOptions').innerHTML = users.length ? users.map(function (u) {
+  var search = document.getElementById('evalSearch');
+  var kw = search ? search.value.trim() : '';
+  // 项目内全部成员（按 memberIds 顺序），再按关键词过滤
+  var users = ids.map(function (id) { return Store.find('users', id); }).filter(function (u) {
+    return u && evalMemberMatch(kw, u);
+  });
+  var box = document.getElementById('evalOptions');
+  if (!box) return;
+  box.innerHTML = users.length ? users.map(function (u) {
     var on = u.name === evalPick;
     return '<div class="eval-opt' + (on ? ' on' : '') + '" data-name="' + esc(u.name) + '" onclick="pickEval(\'' + esc(u.name) + '\')">' +
       '<div class="av">' + esc(u.avatar || u.name.slice(0, 1)) + '</div>' +
-      '<div class="nm">' + esc(u.name) + (u.craft ? ' · ' + esc(u.craft) : '') + '</div>' +
+      '<div class="nm">' + esc(u.name) + '<span class="brief"> · ' + esc(Store.userBrief(u)) + '</span></div>' +
       '<div class="ck">' + (on ? '✓' : '') + '</div></div>';
-  }).join('') : '<div style="font-size:var(--fs-12);color:var(--text-3);padding:12px 0">项目内暂无成员</div>';
-  Mix.showSheet('evalMask');
+  }).join('') : '<div class="eval-empty">' + (kw ? '未找到匹配的成员，可换个关键词试试' : '项目内暂无成员') + '</div>';
 }
 function pickEval(name) {
   evalPick = name;
@@ -231,7 +284,7 @@ function setEvaluator() {
   if (!evalPick) { Mix.toast('请从项目成员中选择评价人'); return; }
   var t = Store.find('tasks', tid());
   var project = Store.find('projects', t.projectId);
-  if (!Store.canManageProject(project, Mix.currentUser()) && demoRole() !== 'owner') { Mix.toast('仅项目创建人可指定评价人'); return; }
+  if (!Store.canMaintainFlow(project, Mix.currentUser(), demoRole() === 'owner')) { Mix.toast('你暂无指定 / 改派评价人的权限'); return; }
   t.items.forEach(function (it) { if (it.id === currentItem) it.evaluator = evalPick; });
   var allTasks2 = Store.all('tasks');
   for (var j = 0; j < allTasks2.length; j++) { if (allTasks2[j].id === t.id) { allTasks2[j] = t; break; } }

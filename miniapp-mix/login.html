@@ -4,27 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>登录 / 注册 - 家装服务平台</title>
-<link rel="stylesheet" href="common.css?v=14">
+<link rel="stylesheet" href="common.css?v=20">
 <style>
   .login-wrap { padding: 22px 20px 16px; }
   .login-hero { text-align: center; margin-bottom: 18px; }
   .login-hero .logo { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px; background: var(--grad-brand); color: #fff; font-size: 32px; line-height: 68px; box-shadow: 0 8px 20px rgba(22,119,255,.28); }
   .login-hero .name { font-size: 20px; font-weight: 700; color: var(--text); }
   .login-hero .slogan { font-size: var(--fs-12); color: var(--text-3); margin-top: 4px; }
-  .agree { display: flex; align-items: flex-start; gap: 8px; font-size: var(--fs-12); color: var(--text-2); margin-bottom: 16px; line-height: 1.6; }
-  .agree .box { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer; }
+  .agree { display: flex; align-items: flex-start; gap: 8px; font-size: var(--fs-12); color: var(--text-2); margin-bottom: 16px; line-height: 1.7; }
+  .agree .box { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer; transition: background .15s, border-color .15s; }
   .agree .box.checked { background: var(--primary); border-color: var(--primary); }
-  .agree .link { color: var(--primary); cursor: pointer; }
+  /* 未勾选即点登录：勾选框标红 + 整行抖动，明确告知拦截原因 */
+  .agree .box.warn { border-color: var(--danger); background: var(--danger-bg); }
+  .agree .box:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+  .agree .txt { flex: 1; cursor: pointer; }
+  .agree .link { color: var(--primary); cursor: pointer; font-weight: 500; }
+  @keyframes agreeShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
+  .agree.shake { animation: agreeShake .45s ease-in-out; }
   .login-btn { width: 100%; min-height: 52px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; cursor: pointer; text-align: left; font-family: inherit; }
   .login-btn .ic { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
   .login-btn .main { flex: 1; }
   .login-btn .t { font-size: var(--fs-15); font-weight: 600; }
   .login-btn .s { display: block; font-size: var(--fs-11); opacity: .75; margin-top: 2px; }
   .login-btn .arrow { font-size: 18px; opacity: .6; }
-  .btn-phone { background: var(--grad-brand); color: #fff; border: none; }
-  .btn-phone .ic { background: rgba(255,255,255,.2); }
-  .btn-wx { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-wx .ic { background: #eaf7e8; }
+  /* 登录方式按钮：主链路（微信）为主色，手机号一键登录为次要样式，可用性由透明度表达 */
+  .btn-wx { background: var(--grad-brand); color: #fff; border: none; }
+  .btn-wx .ic { background: rgba(255,255,255,.2); }
+  .btn-phone { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-phone .ic { background: var(--primary-bg); }
+  .login-btn:active { transform: translateY(1px); filter: brightness(.98); }
   .btn-guest { width: 100%; background: transparent; border: none; color: var(--text-3); font-size: var(--fs-13); padding: 10px; cursor: pointer; }
   .login-tip { text-align: center; font-size: var(--fs-11); color: var(--text-3); margin-top: 6px; line-height: 1.7; }
   .guide { display: none; margin: 10px 0 0; padding: 9px 12px; background: var(--warning-bg); color: #a65a00; border-radius: 8px; font-size: var(--fs-11); line-height: 1.6; }
@@ -52,12 +60,39 @@
   .spinner { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--primary-bg); border-top-color: var(--primary); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .auth-loading .t { font-size: var(--fs-14); color: var(--text-2); margin-top: 14px; }
+
+  /* 微信隐私保护指引授权（原型自定义弹窗；真实端由 getPrivacySetting / onNeedPrivacyAuthorization 驱动） */
+  .privacy-mask { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; z-index: 260; }
+  .privacy-mask.show { display: flex; }
+  .privacy-sheet { width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 20px; }
+  .privacy-title { font-size: var(--fs-16); font-weight: 700; color: var(--text); }
+  .privacy-sub { margin-top: 4px; font-size: var(--fs-11); color: var(--text-3); }
+  .privacy-purpose { margin-top: 14px; padding: 11px 12px; border-radius: 10px; background: var(--bg); font-size: var(--fs-12); color: var(--text-2); line-height: 1.8; }
+  .privacy-purpose b { color: var(--text); }
+  .privacy-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .privacy-actions .btn { flex: 1; min-height: 42px; }
+  .privacy-link { display: inline-block; margin-top: 12px; color: var(--primary); font-size: var(--fs-12); cursor: pointer; }
+  .privacy-banner { display: none; margin: 0 0 12px; padding: 9px 11px; border-radius: 8px; background: var(--warning-bg); color: #a65a00; font-size: var(--fs-11); line-height: 1.7; }
+  .privacy-banner.show { display: block; }
+  .privacy-banner .retry { color: var(--primary); font-weight: 600; cursor: pointer; }
+
+  /* 框外演示注记（本页含两个演示开关）：限宽 + 限高滚动，避免内容截断或超出视口 */
+  #demoNote { width: 200px; max-height: calc(100vh - 32px); overflow-y: auto; overflow-x: hidden; }
+  #demoNote .dn-sw-tip { margin-top: 5px; line-height: 1.5; }
+  @media (max-width: 720px) {
+    /* 窄屏改为页面内静态块，跟在手机框下方，避免固定定位跑出屏幕 */
+    #demoNote {
+      position: static !important; left: auto !important; top: auto !important;
+      width: 100%; max-width: 375px; max-height: none; overflow: visible; margin: 12px auto 0;
+    }
+  }
 </style>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=17"></script>
+<script src="js/nav.js?v=38"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=16"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/form-rules.js?v=2"></script>
 </head>
 <body data-title="登录 / 注册">
 <div class="phone-frame">
@@ -68,23 +103,23 @@
         <div class="name">家装服务平台</div>
         <div class="slogan">项目 · 任务 · 协作，透明可控</div>
       </div>
-      <div class="agree">
-        <div class="box" id="agreeBox" onclick="toggleAgree()" role="checkbox" aria-checked="false">✓</div>
-        <div>我已阅读并同意 <span class="link" onclick="openAgreement('用户协议')">《用户协议》</span> 与 <span class="link" onclick="openAgreement('隐私政策')">《隐私政策》</span></div>
+      <div class="agree" id="agreeRow">
+        <div class="box" id="agreeBox" role="checkbox" aria-checked="false" aria-labelledby="agreeTxt" tabindex="0" onclick="toggleAgree(event)" onkeydown="agreeKey(event)"></div>
+        <div class="txt" id="agreeTxt" onclick="toggleAgree(event)">我已阅读并同意 <span class="link" onclick="openAgreement(event,'user')">《用户协议》</span> 与 <span class="link" onclick="openAgreement(event,'privacy')">《隐私政策》</span>，并同意平台按该政策收集与使用我的个人信息</div>
       </div>
-      <button class="login-btn btn-phone" onclick="phoneLogin()">
-        <span class="ic">📱</span>
-        <span class="main"><span class="t">手机号一键登录</span><span class="s">首选 · 微信授权手机号，快速注册 / 登录</span></span>
-        <span class="arrow">›</span>
-      </button>
+      <div class="privacy-banner" id="privacyBanner">你此前未同意微信隐私保护指引，登录前需要同意。<span class="retry" onclick="showPrivacyModal()">重新授权</span></div>
       <button class="login-btn btn-wx" onclick="wxLogin()">
         <span class="ic">💬</span>
-        <span class="main"><span class="t">微信一键登录</span><span class="s">次选 · 拒绝手机号授权时可用</span></span>
+        <span class="main"><span class="t">微信一键登录</span><span class="s">首选 · 未认证期间使用微信授权登录</span></span>
         <span class="arrow">›</span>
       </button>
-      <div class="guide" id="guideBox"></div>
-      <button class="btn-guest" onclick="guestLogin()">暂不登录，先看看（演示态）</button>
-      <div class="login-tip">登录即注册并直接加入小程序，无需管理员审批；手机号仅用于账号与项目联系，不会公开展示</div>
+      <button class="login-btn btn-phone" onclick="phoneLogin()" style="opacity:.62">
+        <span class="ic">📱</span>
+        <span class="main"><span class="t">手机号一键登录</span><span class="s">待认证后启用 · 手机号快速验证组件仅对已认证非个人主体开放</span></span>
+        <span class="arrow">›</span>
+      </button>
+      <div class="guide" id="guideBox" role="alert" aria-live="polite"></div>
+      <div class="login-tip">本小程序需登录后使用，未登录无法查看项目与创建项目。<br>当前企业主体尚未完成微信认证，请使用「微信一键登录」；认证通过后将恢复手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码</div>
     </div>
   </div>
 
@@ -96,7 +131,7 @@
         <div><div class="t">家装服务平台</div><div class="s">申请获取你的手机号</div></div>
       </div>
       <div class="auth-phone"><span>微信绑定手机号</span><span class="v">138 **** 8000</span><span class="tag tag-primary">可用于注册</span></div>
-      <div class="auth-desc">用于账号注册登录、项目联系人展示与任务验证通知。允许后即完成注册并加入小程序，无需审批；拒绝仍可使用微信一键登录或演示态。</div>
+      <div class="auth-desc">用于账号注册登录、项目联系人展示与任务验证通知。允许后即完成注册并加入小程序，无需审批；拒绝仍可使用微信一键登录。</div>
       <div class="auth-actions">
         <button class="btn btn-primary" style="flex:1" onclick="allowPhoneAuth()">允许</button>
         <button class="btn btn-plain" style="flex:1" onclick="denyPhoneAuth()">拒绝</button>
@@ -120,6 +155,45 @@
     </div>
   </div>
 
+  <!-- 多微信号：手机号已绑定其他微信账号（演示场景，由框外开关触发） -->
+  <div class="auth-mask" id="bindMask">
+    <div class="auth-sheet">
+      <div class="auth-head">
+        <div class="app">🔗</div>
+        <div><div class="t">该手机号已绑定其他微信账号</div><div class="s">一个手机号只能绑定一个登录账号</div></div>
+      </div>
+      <div class="auth-desc" style="text-align:left">
+        账号以<b>微信身份</b>区分，手机号只用于绑定与联系。当前微信尚未绑定该手机号，你可以：
+      </div>
+      <div class="auth-desc" style="text-align:left">
+        ① <b>继续登录</b>：当前微信作为独立账号使用，不绑定该手机号；<br>
+        ② <b>转移绑定</b>：验证手机号后绑定到当前微信，原微信账号自动解绑（原账号的项目成员身份仍保留在原账号）；<br>
+        ③ <b>取消</b>：返回登录页。
+      </div>
+      <div class="auth-actions" style="flex-direction:column;gap:8px">
+        <button class="btn btn-primary" onclick="bindContinueOnly()">继续登录（不绑定手机号）</button>
+        <button class="btn btn-plain" onclick="bindTransfer()">验证手机号并转移到当前微信</button>
+        <button class="btn btn-plain" onclick="bindCancel()">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信隐私保护指引授权（原型自定义弹窗） -->
+  <div class="privacy-mask" id="privacyMask">
+    <div class="privacy-sheet">
+      <div class="privacy-title">隐私保护指引</div>
+      <div class="privacy-sub">请在同意前阅读《小程序用户隐私保护指引》</div>
+      <div class="privacy-purpose">
+        <b>为了向你提供登录、项目协作、施工记录与客服服务</b>，我们会在具体功能使用时申请手机号、相册 / 相机、剪切板等权限，并按《隐私政策》处理你的信息。你可以先查看全文，再决定是否同意；同意后将自动继续登录，暂不同意会停留在本页，登录需先同意该指引，可稍后再试。
+      </div>
+      <div class="privacy-link" onclick="openPrivacyContract()">查看《隐私政策》全文 ›</div>
+      <div class="privacy-actions">
+        <button class="btn btn-plain" onclick="rejectPrivacy()">暂不同意</button>
+        <button class="btn btn-primary" onclick="agreePrivacy()">同意并继续</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 授权中 -->
   <div class="auth-loading" id="authLoading">
     <div class="spinner"></div>
@@ -128,50 +202,225 @@
 </div>
 <script>
 var agreed = false;
-function toggleAgree() {
-  agreed = !agreed;
+var privacyState = 'none';              // none（新用户 / 未表态） | agreed | rejected
+var PRIVACY_AGREED_KEY = 'mix_privacy_agreed';
+var PRIVACY_REJECTED_KEY = 'mix_privacy_rejected';
+var pendingLogin = null;                // 同意隐私指引后自动续接的登录动作
+function privacyReadState() {
+  try {
+    if (localStorage.getItem(PRIVACY_AGREED_KEY) === '1') return 'agreed';
+    if (localStorage.getItem(PRIVACY_REJECTED_KEY) === '1') return 'rejected';
+  } catch (e) {}
+  return 'none';
+}
+function privacyWriteState(s) {
+  try {
+    localStorage.setItem(PRIVACY_AGREED_KEY, s === 'agreed' ? '1' : '0');
+    localStorage.setItem(PRIVACY_REJECTED_KEY, s === 'rejected' ? '1' : '0');
+  } catch (e) {}
+}
+function showPrivacyBanner() {
+  var el = document.getElementById('privacyBanner');
+  if (el) el.classList.add('show');
+}
+function hidePrivacyBanner() {
+  var el = document.getElementById('privacyBanner');
+  if (el) el.classList.remove('show');
+}
+// 进入页不打断：新用户不弹窗、不显示提示条；仅当此前明确拒绝过，才把提示条作为「重新授权」入口
+function initPrivacyState() {
+  privacyState = privacyReadState();
+  if (privacyState === 'rejected') { showPrivacyBanner(); } else { hidePrivacyBanner(); }
+}
+function showPrivacyModal() {
+  hidePrivacyBanner();
+  Mix.showSheet('privacyMask');
+}
+// 登录前置：已同意直接继续；未同意先确认，同意后自动续接原登录动作（无需再点一次）
+function requirePrivacy(next) {
+  if (privacyState === 'agreed') { next(); return; }
+  pendingLogin = next;
+  hideGuide();
+  Mix.showSheet('privacyMask');
+}
+function agreePrivacy() {
+  privacyState = 'agreed';
+  privacyWriteState('agreed');
+  hidePrivacyBanner();
+  Mix.hideSheet('privacyMask');
+  hideGuide();
+  Mix.toast('已同意微信隐私保护指引');
+  var next = pendingLogin;
+  pendingLogin = null;
+  if (next) setTimeout(next, 0);
+}
+function rejectPrivacy() {
+  privacyState = 'rejected';
+  privacyWriteState('rejected');
+  pendingLogin = null;
+  Mix.hideSheet('privacyMask');
+  showPrivacyBanner();
+  showGuide('登录需要同意隐私保护指引，可稍后再试；也可点击上方「重新授权」再次确认，不会自动重复弹窗。');
+}
+function openPrivacyContract() {
+  Mix.hideSheet('privacyMask');
+  location.href = 'agreement.html?type=privacy&from=login.html';
+}
+initPrivacyState();
+// 框外演示注记：说明本页模拟点（界面内不出现演示字样）
+Mix.demoNote([
+  '《用户协议》《隐私政策》为原型文本，运营主体、邮箱、电话待补，上线前按备案主体替换',
+  '企业主体默认未认证：以微信授权登录为主，手机号一键登录默认不可用；可用下方开关切「已认证」演示',
+  '手机号 / 微信授权为模拟弹层；多微信号冲突为演示场景',
+  '隐私指引：进入不打断，点登录时才确认，同意后自动续接，拒绝不重复弹；真实端按 wx.getPrivacySetting → open-type="agreePrivacyAuthorization" / onNeedPrivacyAuthorization 接入',
+  '必须登录才能访问小程序，不提供游客浏览'
+]);
+function renderLoginDemoSwitch() {
+  var box = document.getElementById('demoNote');
+  if (!box) return;
+  var pv = phoneVerifyEnabled();
+  var bc = demoGet(DEMO_BIND_CONFLICT_KEY);
+  box.insertAdjacentHTML('beforeend',
+    '<div class="dn-switch">' +
+      '<div class="dn-sw-title">手机号快速验证组件</div>' +
+      '<div class="dn-sw-btns">' +
+        '<button class="dn-sw-btn' + (pv ? '' : ' active') + '" onclick="setDemoPhoneVerify(false)">未认证</button>' +
+        '<button class="dn-sw-btn' + (pv ? ' active' : '') + '" onclick="setDemoPhoneVerify(true)">已认证</button>' +
+      '</div>' +
+      '<div class="dn-sw-tip">默认未认证；切「已认证」可跑通手机号登录全流程。</div>' +
+    '</div>' +
+    '<div class="dn-switch">' +
+      '<div class="dn-sw-title">手机号已绑定其他微信</div>' +
+      '<div class="dn-sw-btns">' +
+        '<button class="dn-sw-btn' + (bc ? '' : ' active') + '" onclick="setDemoBindConflict(false)">常规</button>' +
+        '<button class="dn-sw-btn' + (bc ? ' active' : '') + '" onclick="setDemoBindConflict(true)">命中冲突</button>' +
+      '</div>' +
+      '<div class="dn-sw-tip">切「命中冲突」后，微信登录会先提示手机号已绑定其他账号。</div>' +
+    '</div>');
+  if (Mix.placeDemoNote) Mix.placeDemoNote();
+}
+
+/* ===== 协议勾选（微信审核口径：默认不勾选、必须用户主动勾选、不记忆上次同意） ===== */
+function renderAgree() {
   var b = document.getElementById('agreeBox');
+  if (!b) return;
   b.classList.toggle('checked', agreed);
+  if (agreed) b.classList.remove('warn');
   b.setAttribute('aria-checked', agreed ? 'true' : 'false');
   b.textContent = agreed ? '✓' : '';
+}
+function toggleAgree(e) {
+  // 勾选框与右侧文案均可点击切换；协议链接自身会阻止冒泡，不会误触发勾选
+  if (e && e.stopPropagation) e.stopPropagation();
+  agreed = !agreed;
+  renderAgree();
   hideGuide();
+}
+function agreeKey(e) {
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') { e.preventDefault(); toggleAgree(); }
 }
 function showGuide(msg) {
   var g = document.getElementById('guideBox');
   g.textContent = msg; g.classList.add('show');
 }
 function hideGuide() { document.getElementById('guideBox').classList.remove('show'); }
-function checkAgree() {
-  if (!agreed) { showGuide('请先勾选并同意《用户协议》与《隐私政策》后再登录'); return false; }
-  return true;
+// 未勾选拦截：勾选框标红 + 整行抖动 + 引导文案（不发登录流程）
+function blockByAgree() {
+  var row = document.getElementById('agreeRow');
+  document.getElementById('agreeBox').classList.add('warn');
+  row.classList.remove('shake');
+  void row.offsetWidth;          // 强制重排以重新触发抖动动画
+  row.classList.add('shake');
+  showGuide('请先阅读并勾选《用户协议》与《隐私政策》后再登录');
+  return false;
 }
-function openAgreement(name) { Mix.toast(name + '（原型演示）'); }
+function checkAgree() { return agreed ? true : blockByAgree(); }
+// 协议全文页：登录前即可查看，不改变当前勾选状态
+function openAgreement(e, type) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  location.href = 'agreement.html?type=' + type + '&from=login.html';
+}
+/* ===== 框外演示场景开关：手机号快速验证组件认证态 / 多微信号绑定冲突 ===== */
+var DEMO_PHONE_VERIFY_KEY = 'mix_demo_phone_verify';
+var DEMO_BIND_CONFLICT_KEY = 'mix_demo_bind_conflict';
+function demoGet(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+function demoSet(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }
+function phoneVerifyEnabled() { return demoGet(DEMO_PHONE_VERIFY_KEY); } // 默认 false：企业主体未认证
+function setDemoPhoneVerify(v) { demoSet(DEMO_PHONE_VERIFY_KEY, v); location.reload(); }
+function setDemoBindConflict(v) { demoSet(DEMO_BIND_CONFLICT_KEY, v); location.reload(); }
+// 按演示认证态同步手机号按钮与底部提示（界面内不出现「演示」字样，差异点由框外注记说明）
+function applyPhoneVerifyUI() {
+  var ph = document.querySelector('.btn-phone');
+  if (!ph) return;
+  var ok = phoneVerifyEnabled();
+  ph.style.opacity = ok ? '1' : '.62';
+  var s = ph.querySelector('.s');
+  if (s) s.textContent = ok ? '首选 · 已认证可手机号一键登录' : '待认证后启用 · 手机号快速验证组件仅对已认证非个人主体开放';
+  // 已认证演示态：手机号按钮排到微信之前；未认证时恢复微信在前
+  var wx = document.querySelector('.btn-wx');
+  if (wx && ph.parentNode) {
+    if (ok) ph.parentNode.insertBefore(ph, wx);
+    else ph.parentNode.insertBefore(wx, ph);
+    var ws = wx.querySelector('.s');
+    if (ws) ws.textContent = ok ? '备用 · 也可使用微信授权登录' : '首选 · 未认证期间使用微信授权登录';
+  }
+  var tip = document.querySelector('.login-tip');
+  if (tip) tip.innerHTML = ok
+    ? '本小程序需登录后使用，未登录无法查看项目与创建项目。<br>企业主体已完成微信认证，可使用手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码'
+    : '本小程序需登录后使用，未登录无法查看项目与创建项目。<br>当前企业主体尚未完成微信认证，请使用「微信一键登录」；认证通过后将恢复手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码';
+}
+applyPhoneVerifyUI();
+renderLoginDemoSwitch();   // 必须在演示开关的 key 与读取函数初始化后渲染，否则选中态会退回默认值
 function phoneLogin() {
   if (!checkAgree()) return;
+  if (!phoneVerifyEnabled()) {
+    showGuide('企业主体尚未完成微信认证，手机号一键登录暂不可用；请使用「微信一键登录」。认证通过后将恢复。');
+    return;
+  }
   hideGuide();
-  Mix.showSheet('authMask');
+  requirePrivacy(function () { Mix.showSheet('authMask'); });
 }
 function denyPhoneAuth() {
   Mix.hideSheet('authMask');
-  showGuide('已拒绝手机号授权。可改用「微信一键登录」，或先以演示态浏览。');
+  showGuide('已拒绝手机号授权。可改用「微信一键登录」，仍需完成登录才能进入小程序。');
 }
 function allowPhoneAuth() { Mix.hideSheet('authMask'); doAuthLoading('phone'); }
 function wxLogin() {
   if (!checkAgree()) return;
   hideGuide();
-  Mix.showSheet('wxAuthMask');
+  requirePrivacy(function () { Mix.showSheet('wxAuthMask'); });
 }
 function denyWxAuth() {
   Mix.hideSheet('wxAuthMask');
-  showGuide('已拒绝微信授权。可重新选择登录方式，或先以演示态浏览。');
+  showGuide('已拒绝微信授权。可重新选择登录方式，完成登录后方可进入小程序。');
 }
-function allowWxAuth() { Mix.hideSheet('wxAuthMask'); doAuthLoading('wechat'); }
+function allowWxAuth() {
+  Mix.hideSheet('wxAuthMask');
+  // 演示：同一手机号已绑定其他微信账号时，先给冲突提示与选择
+  if (demoGet(DEMO_BIND_CONFLICT_KEY)) { Mix.showSheet('bindMask'); return; }
+  doAuthLoading('wechat');
+}
+/* 多微信号冲突：账号以微信身份（openid）区分，手机号只作绑定与联系信息 */
+function bindContinueOnly() {
+  Mix.hideSheet('bindMask');
+  try { localStorage.setItem('mix_login_bind', 'none'); } catch (e) {}
+  doAuthLoading('wechat');
+}
+function bindTransfer() {
+  Mix.hideSheet('bindMask');
+  try { localStorage.setItem('mix_login_bind', 'transfer'); } catch (e) {}
+  Mix.toast('已验证手机号，绑定已转移到当前微信账号');
+  doAuthLoading('wechat');
+}
+function bindCancel() {
+  Mix.hideSheet('bindMask');
+  showGuide('已取消登录。账号以微信身份区分，同一手机号不能同时绑定两个账号。');
+}
 function doAuthLoading(method) {
   var l = document.getElementById('authLoading');
   l.classList.add('show');
   setTimeout(function () { l.classList.remove('show'); finish(method); }, 900);
 }
-function guestLogin() { finish('guest'); }
 function finish(method) {
   // 登录即注册：手机号 / 微信授权成功即写入人员库（幂等，不提权），小程序层级不设审批
   if ((method === 'phone' || method === 'wechat') && window.Store && Store.ensureRegistered) {
@@ -180,9 +429,6 @@ function finish(method) {
   Mix.doLogin('u-admin');
   try {
     localStorage.setItem('mix_login_method', method);
-    // 软引导每次登录只提示一次：未完善时重新展示，已完善则不再提示
-    var u = Store.find('users', 'u-admin');
-    if (u && !Store.isProfileComplete(u)) localStorage.removeItem('mix_pg_guide_dismissed');
   } catch (e) {}
   var back = Mix.consumeReturn('project-detail.html');
   location.href = Mix.withLoginFlag(Mix.safeUrl(back, 'project-detail.html'));

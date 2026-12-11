@@ -1,0 +1,13 @@
+2026/12/10-16:27:13.659 6284 Reusing MANIFEST D:\TraeProject\LZJPro\LZJ-B-JH\miniapp-mix\.verify-evalsearch-profile\Default\Local Storage\leveldb/MANIFEST-000001
+2026/12/10-16:27:13.661 6284 Recovering log #10
+2026/12/10-16:27:13.661 6284 Level-0 table #12: started
+2026/12/10-16:27:13.667 6284 Level-0 table #12: 16865 bytes OK
+2026/12/10-16:27:13.671 6284 Delete type=0 #10
+2026/12/10-16:27:13.672 4870 Compacting 4@0 + 0@1 files
+2026/12/10-16:27:13.678 4870 Generated table #14@0: 16 keys, 16660 bytes
+2026/12/10-16:27:13.678 4870 Compacted 4@0 + 0@1 files => 16660 bytes
+2026/12/10-16:27:13.678 4870 compacted to: files[ 0 1 0 0 0 0 0 ]
+2026/12/10-16:27:13.680 4870 Delete type=2 #3
+2026/12/10-16:27:13.680 4870 Delete type=2 #6
+2026/12/10-16:27:13.680 4870 Delete type=2 #9
+2026/12/10-16:27:13.680 4870 Delete type=2 #12

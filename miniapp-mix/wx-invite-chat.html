@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>微信邀请消息（被邀请人视角） - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  /* 微信会话窗（被邀请人视角）：框内只呈现真实会看到的消息与卡片，演示说明放框外 */
+  .wx-chat-page { min-height: 100%; background: #ededed; padding: 14px 12px 20px; }
+  .chat-day { text-align: center; font-size: 11px; color: #9a9a9a; margin: 2px 0 16px; }
+  .chat-row { display: flex; gap: 8px; align-items: flex-start; }
+  .chat-row .av { width: 38px; height: 38px; border-radius: 5px; background: #4a90d9; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+  .chat-main { max-width: calc(100% - 46px); min-width: 0; }
+  .chat-nick { font-size: 11px; color: #9a9a9a; margin: 0 0 5px 2px; }
+  .bubble { position: relative; background: #fff; border-radius: 5px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .bubble:before { content: ''; position: absolute; left: -5px; top: 13px; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 5px solid #fff; }
+  .bubble .txt { font-size: var(--fs-14); line-height: 1.65; color: #191919; }
+  .bubble .card-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f0f0f0; cursor: pointer; }
+  .bubble .card-wrap:active { opacity: .65; }
+  .bubble .card-wrap .wx-card { border: none; padding: 0; background: transparent; gap: 10px; }
+  .bubble .card-wrap .wx-cover { width: 56px; height: 56px; }
+  .bubble .card-wrap .wx-cover .brand-logo { width: 56px; height: 56px; }
+  .bubble .card-wrap .wx-title { font-size: var(--fs-13); font-weight: 500; }
+  .chat-time { text-align: right; font-size: 11px; color: #b2b2b2; margin-top: 6px; }
+  .chat-hint { text-align: center; font-size: 11px; color: #9a9a9a; line-height: 1.8; margin-top: 22px; }
+
+  /* 框外演示开关：切换「小程序层级 / 项目层级」两张卡片 */
+  .wx-level { position: fixed; z-index: 1001; width: 172px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  .wx-level .wl-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 7px; }
+  .wx-level .wl-opt { font-size: 11px; text-align: center; padding: 7px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; }
+  .wx-level .wl-opt + .wl-opt { margin-top: 6px; }
+  .wx-level .wl-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
+  .wx-level .wl-tip { font-size: 10px; color: var(--text-3); line-height: 1.6; margin-top: 8px; }
+</style>
+<script src="js/app.js?v=19"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=38"></script>
+<script src="js/page-nav.js?v=17"></script>
+<script src="js/store.js?v=33"></script>
+<script src="js/share.js?v=3"></script>
+</head>
+<body data-title="微信会话 · 邀请消息" data-back="project-detail.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="wx-chat-page">
+      <div class="chat-day">今天 09:41</div>
+      <div class="chat-row">
+        <div class="av" id="chatAv">陈</div>
+        <div class="chat-main">
+          <div class="chat-nick" id="chatNick">陈庄</div>
+          <div class="bubble">
+            <div class="txt" id="chatText"></div>
+            <div class="card-wrap" id="chatCard" onclick="openLanding()"></div>
+          </div>
+          <div class="chat-time">09:41</div>
+        </div>
+      </div>
+      <div class="chat-hint">点击卡片进入小程序落地页<br>卡片仅显示标题 / 封面 / 小程序标识，无「描述」字段</div>
+    </div>
+  </div>
+</div>
+<!-- 框外演示开关（原型辅助，不属产品功能） -->
+<div class="wx-level" id="wxLevel">
+  <div class="wl-title">演示场景</div>
+  <div class="wl-opt" id="wlApp" onclick="setLevel('app')">小程序层级邀请</div>
+  <div class="wl-opt active" id="wlProject" onclick="setLevel('project')">项目层级邀请</div>
+  <div class="wl-tip">切换后卡片标题、会话文案与落地页终态不同</div>
+</div>
+<script>
+/* 当前演示场景：project=项目层级（默认） / app=小程序层级 */
+var LEVEL = new URLSearchParams(location.search).get('level') === 'app' ? 'app' : 'project';
+var CUR_IV = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 复用最近一条未处理、同层级的分享邀请，避免反复刷新堆积记录 */
+function ensureInvite() {
+  var all = Store.all('invites');
+  for (var i = all.length - 1; i >= 0; i--) {
+    var x = all[i];
+    if (x.via !== 'share' || x.status !== 'invited') continue;
+    if ((LEVEL === 'app') === Store.isAppInvite(x)) return x;
+  }
+  return Store.createShareInvite({
+    fromUser: Mix.currentUser(),
+    fromName: '陈庄',
+    projectId: LEVEL === 'project' ? 'p-1' : '',
+    projectName: LEVEL === 'project' ? '西安全屋整装' : ''
+  });
+}
+
+function render() {
+  CUR_IV = ensureInvite();
+  var isApp = LEVEL === 'app';
+  var from = CUR_IV.from || '陈庄';
+  document.getElementById('chatAv').textContent = from.slice(0, 1);
+  document.getElementById('chatNick').textContent = from;
+  document.getElementById('chatText').innerHTML = isApp
+    ? '给你发了个小程序，点开就能加入我们的家装服务平台，登录即完成注册。'
+    : '这是我们的装修项目，点卡片进来看看，同意加入后我再确认一下就好。';
+  document.getElementById('chatCard').innerHTML = Mix.share.cardHtml({
+    isApp: isApp,
+    projectName: isApp ? '' : (CUR_IV.projectName || '西安全屋整装'),
+    fromName: from
+  });
+  document.getElementById('wlApp').classList.toggle('active', isApp);
+  document.getElementById('wlProject').classList.toggle('active', !isApp);
+}
+
+/* 点击会话卡片 → 真实端由微信带入 iv / t 参数打开落地页 */
+function openLanding() {
+  if (!CUR_IV) return;
+  Mix.go(Mix.share.sharePath(CUR_IV));
+}
+
+function setLevel(level) {
+  if (level === LEVEL) return;
+  var url = 'wx-invite-chat.html?level=' + level;
+  if (/(?:^|[?&])logged=1(?:&|$)/.test(location.search)) url += '&logged=1';
+  location.href = url;
+}
+
+function placeWxLevel() {
+  var el = document.getElementById('wxLevel');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var w = el.offsetWidth;
+  var left = r.left - w - 12;
+  if (left < 8) left = r.right + 8;   // 左侧空间不足时回退到手机框右侧
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = Math.round(r.top + 60) + 'px';
+}
+window.addEventListener('resize', placeWxLevel);
+
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('wx-invite-chat.html' + location.search); return; }
+  render();
+  placeWxLevel();
+  Mix.demoNote([
+    '本页模拟微信会话窗：好友收到的是小程序卡片，不在平台消息中心',
+    '卡片仅 title / imageUrl / path 三个开发者可控字段，无「描述」字段',
+    '单聊转发不返回 shareTicket，好友点开前平台不知接收人是谁',
+    '落地链接永久有效，仅以「邀请是否已被处理」判定失效'
+  ]);
+})();
+</script>
+</body>
+</html>

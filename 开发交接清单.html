@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发交接清单 · 原型之外必须完成的事项</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --text:#1f2937; --muted:#667085; --line:#e4e7ec;
+    --p0:#b42318; --p0bg:#fef3f2; --p1:#b54708; --p1bg:#fffaeb; --p2:#175cd3; --p2bg:#eff8ff;
+    --ok:#027a48; --okbg:#ecfdf3; --brand:#1d4ed8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;}
+  .wrap{max-width:1440px;margin:0 auto;padding:28px 28px 80px;}
+  header{background:linear-gradient(135deg,#0f2b6b,#1d4ed8 55%,#2f7cf6);color:#fff;border-radius:16px;padding:30px 32px;box-shadow:0 12px 30px rgba(29,78,216,.18);}
+  header h1{margin:0 0 10px;font-size:26px;letter-spacing:.5px;}
+  header .meta{font-size:13px;opacity:.92;line-height:1.9;}
+  header .meta b{font-weight:600;}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font-size:13px;}
+  .stat b{font-size:18px;margin-right:4px;}
+  nav{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:18px -28px 0;padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap;}
+  nav a{color:var(--brand);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);}
+  nav a:hover{background:#eef4ff;border-color:#bfd3ff;}
+  section{margin-top:26px;}
+  h2{font-size:20px;margin:0 0 12px;padding-left:10px;border-left:5px solid var(--brand);line-height:1.3;}
+  p.lead{margin:8px 0;color:#344054;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(16,24,40,.04);}
+  .note{background:#f8fafc;border:1px solid var(--line);border-left:4px solid #98a2b3;border-radius:8px;padding:10px 14px;color:#475467;font-size:13px;margin:10px 0;}
+  .note.warn{background:#fffcf5;border-left-color:#f79009;color:#7a4b00;}
+  .note.ok{background:#f6fef9;border-left-color:#12b76a;color:#05603a;}
+  .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  table{width:100%;border-collapse:collapse;min-width:1240px;}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;}
+  th{background:#f8fafc;color:#344054;font-size:12.5px;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:2;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fbfdff;}
+  td.id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#475467;white-space:nowrap;}
+  td.what{min-width:300px;}
+  td.why{min-width:230px;font-size:12.5px;color:#344054;}
+  td.who{min-width:96px;white-space:nowrap;}
+  td.ac{min-width:240px;font-size:12.5px;}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+  .p0{color:var(--p0);background:var(--p0bg);}
+  .p1{color:var(--p1);background:var(--p1bg);}
+  .okp{color:var(--ok);background:var(--okbg);}
+  .tag{display:inline-block;padding:1px 7px;border-radius:6px;background:#f2f4f7;color:#475467;font-size:11px;margin-right:4px;}
+  code{background:#f2f4f7;border:1px solid #eaecf0;border-radius:5px;padding:0 4px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#344054;word-break:break-all;}
+  a{color:var(--brand);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 0;}
+  footer{margin-top:36px;color:var(--muted);font-size:12px;line-height:1.9;border-top:1px solid var(--line);padding-top:14px;}
+  @media print{
+    body{background:#fff;} .wrap{max-width:none;padding:0;}
+    nav{display:none;} header{box-shadow:none;border-radius:0;}
+    .tablewrap{overflow:visible;} th{position:static;}
+    section{break-inside:auto;} tr{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>开发交接清单 · 原型之外必须完成的事项</h1>
+  <div class="meta">
+    评审对象：<b>miniapp-mix</b> 静态原型（已完成部分见 <code>miniapp-mix/功能清单.html</code> 与 <code>js/prd.js</code>）<br>
+    清单范围：<b>只列原型做不到的事</b>——服务端接口与鉴权、微信开放能力接入、小程序后台配置、真实物料与提审准备；原型已闭环的页面交互不重复列<br>
+    核对日期：<b>2026-12-11</b>　｜　依据：微信小程序审核与运营规范（2.3.10 / 2.3.12 / 2.5.12 / 3.2.11）、《个人信息保护法》、项目内 C01–C09 结论
+  </div>
+  <div class="stats">
+    <div class="stat"><b>6</b>模块</div>
+    <div class="stat"><b>24</b>交接事项</div>
+    <div class="stat"><b>21</b>项阻塞提审</div>
+    <div class="stat"><b>3</b>项上线后补齐</div>
+  </div>
+</header>
+
+<nav>
+  <a href="#how">0 使用说明</a>
+  <a href="#account">1 账号与登录</a>
+  <a href="#privacy">2 隐私与协议</a>
+  <a href="#profile">3 资料与权限</a>
+  <a href="#report">4 举报与内容安全</a>
+  <a href="#service">5 客服</a>
+  <a href="#release">6 提审物料</a>
+</nav>
+
+<section id="how">
+  <h2>0 使用说明</h2>
+  <div class="card">
+    <p class="lead">本清单是开发与提审的验收依据，按模块分组。每条写清「要做什么 / 为什么 / 由谁做 / 验收标准 / 是否阻塞提审」；<b>阻塞提审 = 是</b>的事项未完成前不建议提交审核。</p>
+    <div class="note">原型已完成的部分（手机号与身份证脱敏展示、身份证单独同意与查看日志、隐私授权时序、举报三项必填与工单状态、多微信号冲突交互、客服口径统一等）不在本清单重复，见 <code>miniapp-mix/功能清单.html</code> 与各页左下角「需求描述」。</div>
+    <div class="legend">
+      <span><span class="pill p0">阻塞提审 · 是</span> 未完成不得提审</span>
+      <span><span class="pill p1">阻塞提审 · 否</span> 可上线后补齐，但需在评审记录中说明</span>
+      <span><span class="tag">C06</span> 对应清单条目编号</span>
+    </div>
+  </div>
+</section>
+
+<section id="account">
+  <h2>1 账号与登录</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">A1</td>
+          <td>账号唯一标识落库</td>
+          <td class="what">用 <code>wx.login</code> 的 code 换取 <code>openid</code> / <code>unionid</code>，作为账号主键；手机号只作绑定与联系字段；登录态用服务端会话或 token。</td>
+          <td class="why">账号不能以手机号为主键，否则会出现同号不同人共用账号、换微信后项目身份丢失。<span class="tag">C09</span><span class="tag">多微信号</span></td>
+          <td class="who">后端</td>
+          <td class="ac">同一微信二次进入为同一 userId；不同微信为不同 userId；退出登录后 token 失效；换设备登录仍识别为同一账号。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">A2</td>
+          <td>手机号绑定表与换绑校验</td>
+          <td class="what">建手机号绑定表（手机号唯一、openid 唯一），提供绑定 / 解绑 / 转移接口；换绑需手机号快速验证或短信二次校验；记录绑定日志。</td>
+          <td class="why">同一手机号只能绑定一个账号；冲突时需返回明确错误码供前端弹「已绑定其他微信账号」三选一。<span class="tag">多微信号</span></td>
+          <td class="who">后端</td>
+          <td class="ac">重复绑定返回可识别 code；转移后原账号自动解绑；解绑后原账号不得再以该号登录或展示；日志可按账号查询。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">A3</td>
+          <td>企业主体微信认证 + 手机号组件开通</td>
+          <td class="what">完成小程序主体微信认证；开通「手机号快速验证组件」并按次充值；确认 <code>getPhoneNumber</code> 可用。</td>
+          <td class="why">该组件仅对已认证的非个人主体开放；未认证调用直接失败，是提审高风险点。<span class="tag">C09</span></td>
+          <td class="who">业务方 / 运营</td>
+          <td class="ac">后台显示已认证且主体与备案一致；真机点击手机号登录能拿到 code；无 errno 112 或权限报错。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">A4</td>
+          <td>生产态登录状态与演示开关剥离</td>
+          <td class="what">登录页可用性改由服务端认证状态下发；删除 <code>mix_demo_phone_verify</code>、<code>mix_demo_bind_conflict</code>、框外演示注记及其开关；清理 <code>?logged=1</code> 自动登录。</td>
+          <td class="why">演示开关属于原型设施，上线包残留会被判为功能不可用或虚假配置。<span class="tag">C08</span><span class="tag">C09</span></td>
+          <td class="who">前端</td>
+          <td class="ac">生产包全局搜索不到 <code>mix_demo_</code> / <code>logged=1</code> / 演示注记；按钮主次与文案按认证状态固定，不依赖本地存储。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="privacy">
+  <h2>2 隐私与协议</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">B1</td>
+          <td>《用户隐私保护指引》后台填报</td>
+          <td class="what">在小程序后台按实际收集项逐项声明：微信昵称头像、手机号、姓名、身份证号（选填、单独同意）、项目与施工记录、评价、图片、设备与日志；写明用途与保存期限。</td>
+          <td class="why">未声明或与实际收集不一致会触发隐私接口禁用与审核驳回。<span class="tag">C03</span></td>
+          <td class="who">运营 / 业务方</td>
+          <td class="ac">后台指引审核通过；每一项与代码实际调用接口一一对应；提审说明中给出指引截图。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">B2</td>
+          <td>微信隐私授权 API 接入</td>
+          <td class="what">按 <code>wx.getPrivacySetting</code> → <code>wx.onNeedPrivacyAuthorization</code> / <code>&lt;button open-type="agreePrivacyAuthorization"&gt;</code> → <code>wx.openPrivacyContract</code> 接入；保持「进入不打断、点登录才确认、同意自动续接、拒绝不重复弹」的时序。</td>
+          <td class="why">自定义弹窗只是原型模拟，真实端必须走微信隐私授权链路才能通过审核。<span class="tag">C03</span></td>
+          <td class="who">前端</td>
+          <td class="ac">首次进入无弹窗；点登录弹原生确认；同意后自动继续登录；拒绝停留且不重复弹；后台更新指引后再次触发确认。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">B3</td>
+          <td>协议真实主体与联系方式</td>
+          <td class="what">替换 <code>agreement.html</code> 中运营主体、客服邮箱、电话的「待补」占位；确认与备案主体、隐私指引一致。</td>
+          <td class="why">占位或编造信息属于审核高风险，2.3.12 要求可联系到运营方。<span class="tag">C08</span></td>
+          <td class="who">业务方 / 前端</td>
+          <td class="ac">协议全文无「待补」「示例」「example.com」「400-800-0000」；联系方式可实际接通；两处联系方式一致。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">B4</td>
+          <td>身份证单独同意记录服务端化</td>
+          <td class="what">同意记录落库（账号、版本、时间、范围、来源页面）；提供撤回接口，撤回后停止收集并可删除已存完整号。</td>
+          <td class="why">敏感个人信息需单独同意且可撤回，原型仅本地存储无法举证。<span class="tag">C04</span></td>
+          <td class="who">后端 / 前端</td>
+          <td class="ac">同意与撤回均有记录可查；未同意时接口不接收完整号；撤回后完整号删除或不可再查。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">B5</td>
+          <td>隐私政策与实际收集一致</td>
+          <td class="what">把举报截图、设备与日志、客服会话等实际字段补进隐私政策；核对保存期限、共享范围、用户权利路径。</td>
+          <td class="why">政策与实际不一致会被认定为超范围收集。<span class="tag">C03</span><span class="tag">C06</span></td>
+          <td class="who">业务方 / 法务</td>
+          <td class="ac">接口清单与政策章节逐项对应；删除 / 撤回 / 注销路径可实际走通。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="profile">
+  <h2>3 资料与权限</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">C1</td>
+          <td>手机号 / 身份证接口脱敏与鉴权</td>
+          <td class="what">成员、审批、消息等接口只返回脱敏值；完整号仅本人、平台管理员、项目创建人 / 审批权限成员且在目标已同意时可取；越权返回 403。</td>
+          <td class="why">2.5.12 第 6 项禁止向其他用户显示手机号；身份证属敏感个人信息。<span class="tag">C01</span><span class="tag">C02</span></td>
+          <td class="who">后端</td>
+          <td class="ac">抓包确认非本人场景无完整手机号与身份证号；越权请求被拒；前端脱敏逻辑仅作展示兜底。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">C2</td>
+          <td>完整号查看审计</td>
+          <td class="what">新增查看日志表（谁、看了谁、什么字段、时间、来源页面）；后台可查询与导出，导出需审批。</td>
+          <td class="why">敏感信息点开查看必须留痕，原型日志在 localStorage 无法作为审计依据。<span class="tag">C02</span></td>
+          <td class="who">后端</td>
+          <td class="ac">每次查看生成一条记录；记录不可前端篡改；可按人 / 时间筛选。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">C3</td>
+          <td>项目成员与审批权限服务端判定</td>
+          <td class="what">成员身份、审批权限、项目移交以服务端数据为准；前端只做展示，所有写操作服务端校验角色。</td>
+          <td class="why">原型权限判断在本地，可被绕过；移交与审批涉及多方权益。<span class="tag">C02</span></td>
+          <td class="who">后端</td>
+          <td class="ac">非成员无法读取项目；无审批权限无法查看完整资料；移交后原成员权限即时失效。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="report">
+  <h2>4 举报与内容安全</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">D1</td>
+          <td>举报工单服务端化</td>
+          <td class="what">建工单表与接口（提交、我的举报、详情、后台处理）；服务端生成工单号；状态机待处理 / 处理中 / 已处理；处理结果字段与异议转客服流转。</td>
+          <td class="why">2.3.10 要求可定位侵权内容、有处理流程与时限、能反馈结果；原型工单仅本地。<span class="tag">C06</span></td>
+          <td class="who">后端 / 运营</td>
+          <td class="ac">提交后台可见；状态变更用户端同步；已处理必填处理结果；异议可转客服且可追踪。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">D2</td>
+          <td>内容安全接口接入</td>
+          <td class="what">文本接 <code>security.msgSecCheck</code>，图片接 <code>security.mediaCheckAsync</code>；风险内容先拦截或转人工，保留 trace_id。</td>
+          <td class="why">3.2.11 要求对用户发布内容做过滤；原型关键词仅为占位演示。<span class="tag">C06</span></td>
+          <td class="who">后端</td>
+          <td class="ac">违规文本 / 图片无法发布；命中记录可查；误判可人工复核放行。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">D3</td>
+          <td>处理时限与公示口径定稿</td>
+          <td class="what">运营确认 3 个工作日是否定稿；同步举报页提示、内容规范、后台 SLA 与工单回复模板，统一注明「具体以工单回复为准」。</td>
+          <td class="why">时限需对外一致，暂定值长期保留会削弱 2.3.12 的可信度。<span class="tag">C06</span></td>
+          <td class="who">运营</td>
+          <td class="ac">三处文案一致；超时工单有升级或说明机制。</td>
+          <td><span class="pill p1">否</span></td>
+        </tr>
+        <tr>
+          <td class="id">D4</td>
+          <td>分散内容举报入口（P1）</td>
+          <td class="what">在动态、评价、成员资料等内容旁增加就地举报按钮，复用同一工单接口并带上内容 ID。</td>
+          <td class="why">2.3.10 要求便捷投诉入口；当前只有「我的」统一入口。<span class="tag">C06</span></td>
+          <td class="who">前端</td>
+          <td class="ac">任意 UGC 可在 2 步内发起举报；工单能定位到具体内容。</td>
+          <td><span class="pill p1">否</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="service">
+  <h2>5 客服</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">E1</td>
+          <td>接入小程序原生客服</td>
+          <td class="what">「我的 · 在线客服」改为 <code>&lt;button open-type="contact"&gt;</code>，删除自建聊天 UI 与欢迎语模拟。</td>
+          <td class="why">自建聊天界面无真实服务能力，2.3.12 要求可用的咨询渠道。<span class="tag">C07</span></td>
+          <td class="who">前端</td>
+          <td class="ac">点击直接拉起微信客服会话；上线包无自建聊天页；客服可回复。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">E2</td>
+          <td>后台客服人员与工作时间配置</td>
+          <td class="what">小程序后台绑定客服人员微信号（≤100 个）；配置自动回复与工作时间；与页面公示的「工作日 9:00–18:00」一致。</td>
+          <td class="why">客服入口可用性依赖后台绑定，未绑定会无人应答。<span class="tag">C07</span></td>
+          <td class="who">运营</td>
+          <td class="ac">提审账号发消息能在约定时间内收到回复；非工作时间有自动回复。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">E3</td>
+          <td>客服与举报申诉联动 SOP</td>
+          <td class="what">定义举报异议、身份证查看争议、注销协助等场景的转办与回复模板；客服会话可关联工单号。</td>
+          <td class="why">举报页已提供「对结果有异议，联系在线客服」，需要有承接流程。<span class="tag">C06</span><span class="tag">C07</span></td>
+          <td class="who">运营</td>
+          <td class="ac">异议可转工单并回填处理结果；同类问题回复口径统一。</td>
+          <td><span class="pill p1">否</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="release">
+  <h2>6 提审物料</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>编号</th><th>事项</th><th>要做什么</th><th>为什么（依据）</th><th>由谁做</th><th>验收标准</th><th>阻塞提审</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="id">F1</td>
+          <td>真实运营主体与联系方式</td>
+          <td class="what">提供运营主体全称、客服邮箱、客服电话、工作时间，替换协议页与「我的」页占位。</td>
+          <td class="why">提审需主体信息一致且可联系。<span class="tag">C08</span></td>
+          <td class="who">业务方</td>
+          <td class="ac">主体与后台认证、ICP 备案一致；电话可接通。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">F2</td>
+          <td>类目与备案一致性</td>
+          <td class="what">确认小程序服务类目、ICP 备案、实际功能三者匹配；补充需要的资质材料。</td>
+          <td class="why">类目不符是常见驳回原因。<span class="tag">C08</span></td>
+          <td class="who">业务方 / 运营</td>
+          <td class="ac">类目覆盖家装施工协作功能；资质在有效期内。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">F3</td>
+          <td>审核测试账号与路径说明</td>
+          <td class="what">提供可登录的测试账号或说明如何授权进入；列出核心路径：登录 → 项目 → 工序 → 举报 → 客服。</td>
+          <td class="why">审核员无法进入会直接判为功能不可用。<span class="tag">C08</span></td>
+          <td class="who">业务方 / 前端</td>
+          <td class="ac">审核说明中的每一步可复现；测试账号有真实数据且不含演示字样。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">F4</td>
+          <td>演示设施全面剥离</td>
+          <td class="what">移除 <code>?logged=1</code>、右上「原型导航」、左下「需求描述」、框外演示注记与演示工具、模拟微信授权页、<code>wx-invite-chat.html</code> / <code>wx-invite-poster.html</code> 等模拟页；清理 <code>mix_*</code> 本地键。</td>
+          <td class="why">演示设施会暴露原型性质并可能被判为虚假功能。<span class="tag">C08</span></td>
+          <td class="who">前端</td>
+          <td class="ac">全局搜索「演示 / 原型 / 模拟 / 示例 / 占位 / 待补 / example.com / 400-800-0000」为零；导航与注记不出现。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+        <tr>
+          <td class="id">F5</td>
+          <td>四项一致性核对</td>
+          <td class="what">主体、隐私指引、协议文本、类目 / 备案四项交叉核对，留存核对截图与版本号。</td>
+          <td class="why">四项不一致是隐私与主体类驳回的主要来源。<span class="tag">C03</span><span class="tag">C08</span></td>
+          <td class="who">运营</td>
+          <td class="ac">四项主体名称完全相同；协议版本号与提审版本对应；核对记录归档。</td>
+          <td><span class="pill p0">是</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  说明：本清单只覆盖原型无法完成的事项；原型已完成项以 <code>miniapp-mix/功能清单.html</code> 与各页「需求描述」为准。阻塞提审项建议在提审前逐条勾选留档，未完成项在评审记录中注明原因与计划。
+</footer>
+
+</div>
+</body>
+</html>

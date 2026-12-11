@@ -207,16 +207,9 @@ body {
 .sheet { width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: var(--sp-5); max-height: 80%; overflow-y: auto; }
 .sheet-title { font-size: var(--fs-15); font-weight: 600; margin-bottom: var(--sp-4); text-align: center; }
 .sheet-close { text-align: center; padding: 12px; color: var(--text-3); margin-top: 8px; cursor: pointer; }
-/* 资料校验弹层 / 软引导提示条 */
+/* 资料校验弹层 */
 .pg-sheet { max-height: 92%; }
 .pg-tip { background: var(--warning-bg); color: #a65a00; border-radius: 8px; padding: 10px 12px; font-size: var(--fs-11); line-height: 1.7; margin-bottom: 14px; }
-.pg-guide { margin: 12px 16px 0; padding: 11px 13px; background: var(--warning-bg); border-radius: 10px; display: flex; align-items: center; gap: 10px; }
-.pg-guide .ic { font-size: 18px; }
-.pg-guide .main { flex: 1; min-width: 0; }
-.pg-guide .t { font-size: var(--fs-12); color: #a65a00; font-weight: 600; }
-.pg-guide .s { font-size: var(--fs-11); color: #a65a00; opacity: .85; margin-top: 2px; }
-.pg-guide .go { font-size: var(--fs-11); color: var(--primary); font-weight: 600; white-space: nowrap; cursor: pointer; }
-.pg-guide .x { font-size: 17px; color: #a65a00; opacity: .6; cursor: pointer; padding: 0 2px; }
 .profile-status { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
 .profile-status.done { background: var(--success-bg); color: var(--success); }
 .profile-status.todo { background: var(--warning-bg); color: #a65a00; }
@@ -228,6 +221,74 @@ body {
   padding: 8px 16px; border-radius: 20px; font-size: var(--fs-13);
   z-index: 10000; white-space: nowrap; max-width: 90%; text-align: center;
 }
+
+/* 框外演示注记条：原型演示差异点（模拟短信验证码 / 未接入微信分享 SDK / 占位图等）的外侧标注
+   统一放在手机框外，界面内只保留真实功能与真实文案，避免评审把模拟效果误读为真实设计 */
+.demo-note {
+  position: fixed; z-index: 1001; width: 156px;
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; box-shadow: 0 6px 20px rgba(22, 119, 255, .12);
+}
+.demo-note .dn-title { font-size: var(--fs-11); color: var(--text-3); margin-bottom: 6px; }
+.demo-note .dn-item { font-size: var(--fs-11); line-height: 1.7; color: var(--text-2); }
+.demo-note .dn-item + .dn-item { margin-top: 4px; }
+.demo-note .dn-item b { color: var(--text); font-weight: 500; }
+
+/* 框外演示开关：如「接受邀请」落地页的访客身份切换（需手动点选，不自动切换） */
+.demo-note .dn-switch { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line-light); }
+.demo-note .dn-sw-title { font-size: var(--fs-11); color: var(--text-3); margin-bottom: 6px; }
+.demo-note .dn-sw-btns { display: flex; gap: 6px; }
+.demo-note .dn-sw-btn {
+  flex: 1; font-size: var(--fs-11); line-height: 1.3; padding: 6px 4px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text-2);
+}
+.demo-note .dn-sw-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+.demo-note .dn-sw-tip { font-size: var(--fs-11); line-height: 1.6; color: var(--text-3); margin-top: 6px; }
+
+/* 品牌标识：围绕「家」字，字为主体、屋顶为上方装饰线（内联 SVG，尺寸由 --logo-size 控制）
+   用途：主页面左上角展示 + 微信分享卡片封面图（5:4 比例裁切自同一标识）
+   渐变 id 由 Mix.brandLogo() 逐实例生成唯一值，避免同页多实例引用冲突 */
+.brand-logo {
+  width: var(--logo-size, 32px); height: var(--logo-size, 32px);
+  display: block; flex-shrink: 0;
+}
+.brand-logo .lg-roof {
+  fill: none; stroke: #fff; stroke-width: 4.5;
+  stroke-linecap: round; stroke-linejoin: round; opacity: .85;
+}
+.brand-logo .lg-char {
+  fill: #fff; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-weight: 600; text-anchor: middle;
+}
+
+/* 微信分享卡片预览（模拟微信会话内的小程序卡片） */
+.wx-card { display: flex; gap: 10px; padding: 12px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+.wx-card .wx-cover { width: 60px; height: 48px; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.wx-card .wx-cover .brand-logo { width: 60px; height: 48px; }
+.wx-card .wx-main { flex: 1; min-width: 0; }
+.wx-card .wx-title { font-size: var(--fs-13); color: var(--text); line-height: 1.45; }
+.wx-card .wx-app { font-size: var(--fs-11); color: var(--text-3); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+.wx-card .wx-app .wx-badge { border: 1px solid var(--border); border-radius: 3px; padding: 0 3px; font-size: 9px; line-height: 13px; color: var(--text-3); }
+
+/* 微信好友邀请：分享卡片预览弹层 */
+.sh-title { font-size: var(--fs-15); font-weight: 600; color: var(--text); margin-bottom: 14px; }
+.sh-card { margin-bottom: 14px; }
+.sh-goal { font-size: var(--fs-13); color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+.sh-steps { font-size: var(--fs-12); color: var(--text-2); line-height: 1.75; background: var(--primary-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+
+/* 邀请方式（js/invite-way.js 弹层内）：方式行 + 层级说明 + 二维码占位 */
+.way-note { font-size: var(--fs-11); color: var(--text-2); line-height: 1.75; background: var(--primary-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.way-list { border: 1px solid var(--line-light); border-radius: var(--r-card); overflow: hidden; }
+.way { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line-light); cursor: pointer; }
+.way:last-child { border-bottom: none; }
+.way .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.way .main { flex: 1; min-width: 0; }
+.way .t { font-size: var(--fs-15); font-weight: 600; }
+.way .s { font-size: var(--fs-11); color: var(--text-3); margin-top: 3px; }
+.way .arrow { color: var(--text-3); flex-shrink: 0; }
+.way-more { text-align: center; font-size: var(--fs-12); color: var(--primary); padding: 12px 0 2px; cursor: pointer; }
+.qr { text-align: center; padding: 24px; }
+.qr .box { width: 180px; height: 180px; margin: 0 auto 14px; border: 2px dashed var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 64px; color: var(--primary); background: #fff; }
 
 /* 右侧原型导航 */
 .page-nav {

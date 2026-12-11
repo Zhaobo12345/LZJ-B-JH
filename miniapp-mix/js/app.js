@@ -45,7 +45,7 @@
       var seeded = w.Store.find('users', 'u-admin');
       if (seeded) return seeded;
     }
-    return { id: 'u-admin', name: '陈庄', craft: '平台管理员', phone: '138****8000', avatar: '陈', isAdmin: true };
+    return { id: 'u-admin', name: '陈庄', craft: '平台管理员，负责项目整体协调', phone: '13800138000', avatar: '陈', isAdmin: true };
   }
   function doLogin(userId) {
     w.__MIX_LOGGED__ = true;
@@ -100,9 +100,72 @@
     w.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, duration || 1800);
   }
 
+  /* ---------- 品牌标识（围绕「家」字） ----------
+     主页面左上角展示 + 微信分享卡片封面图共用同一标识。
+     设计：品牌底 + 上方屋顶装饰线 + 放大的「家」字主体（字为识别锚点，屋顶仅作点缀）。
+     渐变 id 逐实例唯一，避免同页多实例引用冲突；返回 SVG 字符串，调用方直接 innerHTML。 */
+  var logoSeq = 0;
+  function brandLogo(size) {
+    var s = size || 32;
+    var gid = 'brandLogoGrad' + (++logoSeq);
+    return '<svg class="brand-logo" viewBox="0 0 88 88" width="' + s + '" height="' + s + '" ' +
+      'style="--logo-size:' + s + 'px" role="img" aria-label="家装服务平台">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#2b8bff"/><stop offset="1" stop-color="#0b57d0"/>' +
+      '</linearGradient></defs>' +
+      '<rect x="0" y="0" width="88" height="88" rx="22" fill="url(#' + gid + ')"/>' +
+      '<path class="lg-roof" d="M26 30 L44 14 L62 30"/>' +
+      '<text class="lg-char" x="44" y="70" font-size="42">家</text>' +
+      '</svg>';
+  }
+
+  /* ---------- 框外演示注记条 ----------
+     原型演示差异点（模拟短信验证码、未接入微信分享 SDK、占位图等）的说明统一置于手机框外侧，
+     手机界面内只保留真实功能与真实文案，避免评审把模拟效果误读为真实设计。 */
+  function demoNote(items) {
+    if (!w.document.querySelector('.phone-frame')) return;
+    var el = w.document.getElementById('demoNote');
+    if (!el) {
+      el = w.document.createElement('div');
+      el.id = 'demoNote';
+      el.className = 'demo-note';
+      w.document.body.appendChild(el);
+    }
+    var list = Array.isArray(items) ? items : [items];
+    el.innerHTML = '<div class="dn-title">原型演示说明</div>' + list.filter(Boolean).map(function (t) {
+      return '<div class="dn-item">' + t + '</div>';
+    }).join('');
+    el.style.display = '';
+    placeDemoNote();
+  }
+  function hideDemoNote() {
+    var el = w.document.getElementById('demoNote');
+    if (el) el.style.display = 'none';
+  }
+  function placeDemoNote() {
+    var el = w.document.getElementById('demoNote');
+    var frame = w.document.querySelector('.phone-frame');
+    if (!el || !frame || el.style.display === 'none') return;
+    var r = frame.getBoundingClientRect();
+    var nav = w.document.querySelector('.page-nav');
+    var navLeft = nav ? nav.getBoundingClientRect().left : w.innerWidth;
+    var width = el.offsetWidth;
+    var left = r.right + 8;                       // 贴手机框右侧外侧
+    if (left + width > navLeft - 8) left = Math.max(r.right + 8, navLeft - width - 8);
+    el.style.right = 'auto';
+    el.style.left = left + 'px';
+    el.style.top = Math.round(r.top + r.height / 2 - el.offsetHeight / 2) + 'px';  // 垂直居中，避开顶部框外控件
+  }
+  w.addEventListener('resize', placeDemoNote);
+
   /* ---------- 浮层 ---------- */
   function showSheet(id) { var el = w.document.getElementById(id); if (el) el.classList.add('show'); }
   function hideSheet(id) { var el = w.document.getElementById(id); if (el) el.classList.remove('show'); }
+  /* 点击遮罩关闭浮层（C23）：只有点在遮罩本身时关闭，点弹层内容不受影响 */
+  w.document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('mask')) t.classList.remove('show');
+  });
 
   /* ---------- 导航 ---------- */
   function go(url) { w.location.href = withLoginFlag(url); }
@@ -119,7 +182,9 @@
     lsGet: lsGet, lsSet: lsSet, lsRemove: lsRemove, jsGet: jsGet, jsSet: jsSet,
     isLoggedIn: isLoggedIn, currentUser: currentUser, doLogin: doLogin, doLogout: doLogout,
     requireLogin: requireLogin, consumeReturn: consumeReturn, safeUrl: safeUrl, withLoginFlag: withLoginFlag,
-    toast: toast, showSheet: showSheet, hideSheet: hideSheet, go: go, setActiveNav: setActiveNav
+    toast: toast, showSheet: showSheet, hideSheet: hideSheet, go: go, setActiveNav: setActiveNav,
+    brandLogo: brandLogo,
+    demoNote: demoNote, hideDemoNote: hideDemoNote, placeDemoNote: placeDemoNote
   };
 
   if (w.document.readyState === 'loading') {

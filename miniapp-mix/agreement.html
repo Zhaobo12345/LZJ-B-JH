@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>用户协议 / 隐私政策 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  /* 协议全文页：登录前即可查看，不参与登录守卫 */
+  .doc-tabs { display: flex; gap: 8px; padding: 12px 16px 0; position: sticky; top: 0; z-index: 5; background: var(--bg-grad); }
+  .doc-tab { flex: 1; text-align: center; padding: 9px 4px; border-radius: 10px; background: #fff; border: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-13); font-weight: 500; cursor: pointer; }
+  .doc-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .doc-hero { margin: 12px 16px 0; padding: 12px 14px; background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .doc-hero .n { font-size: var(--fs-15); font-weight: 700; color: var(--text); line-height: 1.5; }
+  .doc-hero .m { margin-top: 4px; font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; }
+  .doc-hero .m span + span::before { content: ' · '; }
+  .doc-body { margin: 10px 16px 0; padding: 12px 14px 16px; background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .doc-intro { background: var(--primary-bg); color: var(--primary-deep); border-radius: 8px; padding: 9px 12px; font-size: var(--fs-12); line-height: 1.75; margin-bottom: 12px; }
+  .doc-sec + .doc-sec { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line-light); }
+  .doc-sec h3 { font-size: var(--fs-13); font-weight: 700; color: var(--text); line-height: 1.5; padding-left: 8px; border-left: 3px solid var(--primary); margin-bottom: 5px; }
+  .doc-sec p { font-size: var(--fs-12); color: var(--text-2); line-height: 1.75; margin: 4px 0; }
+  .doc-sec p b { color: var(--text); }
+  .doc-sec ul { margin: 3px 0 3px 16px; list-style: disc; }
+  .doc-sec li { font-size: var(--fs-12); color: var(--text-2); line-height: 1.75; margin: 3px 0; }
+  .doc-sec li b { color: var(--text); }
+  .doc-note { background: var(--warning-bg); color: #a65a00; border-radius: 8px; padding: 8px 11px; font-size: var(--fs-11); line-height: 1.7; margin-top: 7px; }
+  /* 个人信息收集清单：移动端用条目卡代替宽表 */
+  .doc-items { border: 1px solid var(--line-light); border-radius: 10px; overflow: hidden; margin: 6px 0 2px; }
+  .doc-items .it { padding: 8px 11px; background: #fff; border-bottom: 1px solid var(--line-light); }
+  .doc-items .it:last-child { border-bottom: none; }
+  .doc-items .it:nth-child(even) { background: #f8faff; }
+  .doc-items .it .k { font-size: var(--fs-12); font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .doc-items .it .k .req { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: var(--r-pill); background: var(--primary-bg); color: var(--primary); }
+  .doc-items .it .k .req.opt { background: #f0f2f5; color: var(--text-3); }
+  .doc-items .it .r { font-size: var(--fs-11); color: var(--text-2); line-height: 1.65; margin-top: 2px; }
+  .doc-items .it .r em { font-style: normal; color: var(--text-3); }
+  .doc-foot { margin: 10px 16px 16px; padding: 12px 14px; background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .doc-foot .t { font-size: var(--fs-12); font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .doc-foot .r { font-size: var(--fs-11); color: var(--text-2); line-height: 1.9; }
+  .doc-foot .r b { color: var(--text); }
+  .doc-foot .back { margin-top: 12px; }
+</style>
+<script src="js/app.js?v=19"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=38"></script>
+<script src="js/page-nav.js?v=17"></script>
+</head>
+<body data-title="用户协议" data-back="login.html">
+<div class="phone-frame">
+  <div class="page-body" id="docScroll">
+    <div class="doc-tabs">
+      <div class="doc-tab active" id="tabUser" onclick="switchDoc('user')">《用户协议》</div>
+      <div class="doc-tab" id="tabPrivacy" onclick="switchDoc('privacy')">《隐私政策》</div>
+    </div>
+
+    <div class="doc-hero">
+      <div class="n" id="docName">家装服务平台用户协议</div>
+      <div class="m" id="docMeta"></div>
+    </div>
+
+    <div class="doc-body" id="docBody"></div>
+
+    <div class="doc-foot">
+      <div class="t">联系我们</div>
+      <div class="r">
+        运营主体：<b>待补</b>（尚未提供，以小程序认证主体与 ICP 备案主体为准）<br>
+        客服邮箱：<b>待补</b><br>
+        客服电话：<b>待补</b>（服务时间待运营确认）<br>
+        我们将在收到你的请求并核验身份后 <b>15 个工作日</b> 内答复。
+      </div>
+      <button class="btn btn-primary btn-block back" id="docBackBtn" onclick="goBack()">我已阅读，返回登录</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   协议全文数据：用户协议 / 隐私政策
+   写法：简短说明型（对齐竞品「住得顺」的阅读体验），单份 6 章、一屏左右读完；
+   平台自身的业务范围、实际收集的信息与用途、共享范围、用户权利、联系方式
+   逐项保留，不做发挥性描述。
+   ========================================================================== */
+var DOCS = {
+  user: {
+    name: '家装服务平台用户协议',
+    title: '用户协议',
+    ver: '版本 v1.0',
+    date: '生效日期：2026 年 12 月 10 日',
+    intro: '请阅读并<b>主动勾选同意</b>本协议后使用本平台；如不同意，请停止使用。',
+    secs: [
+      { h: '一、平台提供的服务', list: [
+        '本平台是<b>家装施工协作工具</b>：创建项目，按「阶段 → 施工项 → 工序」协作，邀请成员加入，接收工序通知，留存施工记录并评价。',
+        '平台只提供工具与过程留痕，<b>不参与线下交易、承揽与结算</b>，不对施工质量、工期、价款作保证；模板为参考流程，可自行调整。'
+      ] },
+      { h: '二、账号与实名信息', list: [
+        '微信一键登录或手机号一键登录（企业主体认证后开放），登录即完成注册；账号以微信身份（openid / unionid）区分，手机号仅作绑定与联系信息，同一手机号只能绑定一个账号，可解绑或验证后转移；换绑手机号或更换微信登录不会自动继承原账号的项目成员身份；账号仅限本人使用，不得出借或转让。',
+        '创建项目、提交记录、确认工序、提交评价前，需完成<b>实名资料登记</b>（姓名、手机号必填；身份证号选填）。完整身份证号需<b>单独同意</b>，暂不提供可由管理员线下核验；完整号仅平台管理员和项目审核权限人员可查看，其他成员默认脱敏。'
+      ] },
+      { h: '三、使用规范', list: [
+        '不得伪造施工记录、照片与验收结论，不得冒用他人身份。',
+        '不得发布违法违规、侵权或骚扰信息，不得擅自收集、传播其他成员的个人信息，不得以技术手段干扰平台运行。'
+      ] },
+      { h: '四、内容与知识产权', list: [
+        '你上传的施工照片、记录、评价应权利合法，并授权平台在项目协作所必需的范围内（如同项目成员之间）展示。',
+        '平台界面、标识、模板与程序代码归运营方所有；项目数据归属项目创建人与参与成员。'
+      ] },
+      { h: '五、服务变更与责任', list: [
+        '维护升级、不可抗力或微信登录等第三方服务异常时，服务可能中断，我们会尽量提前告知。',
+        '严重违规时我们可限制功能或终止服务；因你自身操作、设备网络或第三方原因造成的损失，我们在法律允许范围内不承担责任。'
+      ] },
+      { h: '六、协议更新、法律适用与联系', list: [
+        '协议更新将在小程序内公示，<b>重大变更</b>会提示你重新阅读并勾选同意；本协议适用中华人民共和国法律，争议由平台运营方所在地法院管辖。',
+        '疑问或投诉请通过本页底部客服邮箱 / 客服电话联系，我们 15 个工作日内答复。'
+      ] }
+    ]
+  },
+
+  privacy: {
+    name: '家装服务平台隐私政策',
+    title: '隐私政策',
+    ver: '版本 v1.0',
+    date: '生效日期：2026 年 12 月 10 日',
+    intro: '我们依据《个人信息保护法》等法规处理你的个人信息，<b>仅收集提供服务所必需的信息</b>。',
+    secs: [
+      { h: '一、收集的信息与用途', ps: [
+        '下表为平台实际收集的信息，未列明的不会收集。'
+      ], items: [
+        { k: '微信昵称、头像', req: '微信登录时必填', s: '微信授权登录时获取', u: '注册与项目内身份展示' },
+        { k: '手机号', req: '登录时必填', s: '手机号一键登录时获取，或个人信息页绑定', u: '登录与账号识别、项目联系与通知（完整号码仅本人可见，他人仅见脱敏号）' },
+        { k: '姓名', req: '必填', s: '个人信息页填写', u: '实名资料登记、项目内身份展示' },
+        { k: '身份证号', req: '选填（完整号需单独同意）', s: '个人信息页填写', u: '平台持有方身份核对、项目内身份核对、争议处理（完整号仅平台管理员和项目审核权限人员可见）' },
+        { k: '项目信息', req: '创建项目时必填', s: '项目名称、项目地址、施工流程', u: '项目协作与进度展示（成员可见）' },
+        { k: '施工记录与评价', req: '按操作产生', s: '执行记录、照片、确认、评价、备注', u: '过程留痕、验收与争议举证' },
+        { k: '设备与日志', req: '自动收集', s: '机型、系统版本、IP、访问时间', u: '安全风控与故障排查' }
+      ], note: '我们<b>不收集</b>你的通讯录、短信、通话记录与位置轨迹；相册、相机仅在上传施工照片时调用。' },
+      { h: '二、使用目的', list: [
+        '注册登录与账号识别、项目协作与通知（指派、确认、邀请审批）、实名资料登记与安全风控、争议核实。',
+        '以去标识化统计优化产品；如需超范围使用，会另行征得你的<b>单独同意</b>。',
+        '手机号、相册 / 相机、订阅消息仅在使用对应功能时调用，可在微信授权管理中关闭。'
+      ] },
+      { h: '三、共享范围', list: [
+        '<b>同项目成员</b>可见你的姓名、脱敏手机号（如 138****8000）与项目内施工、评价记录；<b>完整手机号仅你本人可见</b>，审批人与平台管理员也不展示完整手机号。',
+        '<b>身份证号</b>：完整号仅平台管理员、项目内拥有「用户加入项目审批」权限的成员可见；其他成员仅见脱敏号。成员列表、审批列表、动态、评价、消息不展示完整号；有权限者默认也先看到脱敏号，点「查看完整身份证号」才展开，并记录查看日志。',
+        '<b>微信（腾讯）</b>仅在你使用微信登录或手机号快速验证时提供必要信息；我们<b>不出售</b>、不公开披露你的个人信息，转让时要求承接方继续履行本政策。'
+      ] },
+      { h: '四、身份证号（敏感个人信息）', list: [
+        '<b>收集目的</b>：仅用于小程序持有方对你的身份进行核对，以及你所在项目内的身份核对、施工责任追溯与争议处理。',
+        '<b>敏感个人信息</b>：身份证号属于敏感个人信息。我们会在你填写、保存完整身份证号前<b>单独征得你的同意</b>；该同意默认不勾选，且不与登录协议捆绑。',
+        '<b>可见范围</b>：完整身份证号仅<b>平台管理员</b>与<b>你所在项目中拥有「用户加入项目审批」权限的成员</b>可见；其他成员仅看到脱敏号（如 110***********1234）。有权限者默认也先看到脱敏号，点「查看完整身份证号」才展开，并记录查看日志。',
+        '<b>拒绝与替代</b>：你可以暂不提供完整身份证号，不影响加入项目或执行工序；需要核对时由管理员线下核验。',
+        '<b>保存期限</b>：不设固定年限，在实现上述处理目的所必需的最短期限内保存；账号注销或项目结束后删除或匿名化，法律法规另有规定的除外。',
+        '<b>安全措施</b>：加密存储、访问权限最小化、查看日志；仅在授权范围内使用。'
+      ] },
+      { h: '五、存储与安全', list: [
+        '个人信息存储于<b>中华人民共和国境内</b>，不跨境传输；<b>不设固定年限</b>，在实现处理目的所必需的最短期限内保存；账号注销或项目结束后删除或匿名化，法律法规另有规定的除外。',
+        '采取传输加密、访问权限最小化、操作留痕等措施；发生安全事件将及时告知你并按规定报告。'
+      ] },
+      { h: '六、你的权利', list: [
+        '<b>查阅与更正</b>：在「我的 · 个人信息」中查看、修改姓名、手机号、身份证号。',
+        '<b>撤回同意</b>：在微信「设置 → 隐私 → 授权管理」关闭授权，或在个人信息页解绑微信 / 手机号（需保留至少一个渠道）；<b>身份证号单独同意</b>可联系客服撤回，撤回后完整号不再向管理员/项目审核人员展示，也可选择删除。',
+        '<b>删除、注销与投诉</b>：可在「我的 → 个人信息 → 注销账号」自行提交注销，或通过本页客服电话提出投诉；我们核验身份后 15 个工作日内答复。'
+      ] },
+      { h: '七、未成年人、政策更新与联系', list: [
+        '本服务面向家装从业者与业主，<b>未满 14 周岁</b>请在监护人同意后使用；政策更新将公示，重大变更会重新征得你的同意。',
+        '联系方式：客服邮箱 <b>待补</b>，客服电话 <b>待补</b>（服务时间待运营确认）。'
+      ] }
+    ]
+  }
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function getQuery(name) {
+  var m = new RegExp('[?&]' + name + '=([^&]+)').exec(location.search);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+function render(type) {
+  var d = DOCS[type] || DOCS.user;
+  document.getElementById('docName').textContent = d.name;
+  document.getElementById('docMeta').innerHTML = '<span>' + esc(d.ver) + '</span><span>' + esc(d.date) + '</span>';
+  document.getElementById('tabUser').classList.toggle('active', type === 'user');
+  document.getElementById('tabPrivacy').classList.toggle('active', type === 'privacy');
+  var title = document.querySelector('.nav-bar .title');
+  if (title) title.textContent = d.title;
+  document.body.setAttribute('data-title', d.title);
+
+  var html = '';
+  if (d.intro) html += '<div class="doc-intro">' + d.intro + '</div>';
+  d.secs.forEach(function (s) {
+    html += '<div class="doc-sec"><h3>' + esc(s.h) + '</h3>';
+    (s.ps || []).forEach(function (p) { html += '<p>' + p + '</p>'; });
+    if (s.items) {
+      html += '<div class="doc-items">' + s.items.map(function (it) {
+        return '<div class="it"><div class="k">' + esc(it.k) +
+          '<span class="req' + (/必填$/.test(it.req) && !/按操作|自动生成/.test(it.req) ? '' : ' opt') + '">' + esc(it.req) + '</span></div>' +
+          '<div class="r"><em>收集场景：</em>' + esc(it.s) + '</div>' +
+          '<div class="r"><em>使用目的：</em>' + esc(it.u) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    if (s.list) html += '<ul>' + s.list.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul>';
+    if (s.note) html += '<div class="doc-note">' + s.note + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('docBody').innerHTML = html;
+  document.getElementById('docScroll').scrollTop = 0;
+}
+function switchDoc(type) {
+  render(type);
+  // 切换不产生新的历史记录，避免返回键需要多次退出
+  if (window.history && history.replaceState) history.replaceState(null, '', 'agreement.html?type=' + type);
+}
+function goBack() {
+  // 返回来源页：登录前进入回登录页（协议勾选不记忆，需用户重新主动勾选）；
+  // 登录后从「我的 → 帮助与反馈」进入则回来源页，不回登录页
+  location.href = BACK;
+}
+/* 来源页：优先 from 参数，缺省回登录页；登录态入口必须显式传 from */
+var BACK = Mix.safeUrl(getQuery('from'), 'login.html');
+(function () {
+  var type = getQuery('type') === 'privacy' ? 'privacy' : 'user';
+  render(type);   // 先写 body data-title，layout.js 据此渲染导航栏标题
+  // 导航返回箭头与底部按钮同源，避免「进来是登录页、返回回错页」
+  document.body.setAttribute('data-back', BACK);
+  var btn = document.getElementById('docBackBtn');
+  if (btn) btn.textContent = BACK === 'login.html' ? '我已阅读，返回登录' : '返回';
+  // 框外演示注记：主体与联系方式「待补」说明统一置于手机框外，界面内只保留协议正文
+  Mix.demoNote([
+    '协议文本为原型文案，运营主体与客服联系方式待补（尚未提供，不编造），上线前按实际备案主体替换',
+    '协议页仅供阅读，「同意」在登录页勾选框完成'
+  ]);
+})();
+</script>
+</body>
+</html>
