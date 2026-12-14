@@ -75,7 +75,7 @@ function scale(t) {
 function canReference() {
   var p = pid ? Store.find('projects', pid) : null;
   var me = Mix.currentUser();
-  return !!(p && Store.canManageProject(p, me) && (!existingTasks().length || !Store.hasExecutedWork(pid)));
+  return !!(p && Store.canManageProject(p, me) && !Store.hasStartedProcess(pid));
 }
 function init() {
   // 无项目上下文（如从主页导航进入）：仅浏览与预览，不提供引用入口
@@ -85,8 +85,8 @@ function init() {
     var p = Store.find('projects', pid);
     if (!p || !Store.canManageProject(p, Mix.currentUser())) {
       document.getElementById('tip').textContent = '仅真实项目创建人可引用或替换模板；当前可浏览与预览模板。';
-    } else if (Store.hasExecutedWork(pid)) {
-      document.getElementById('tip').textContent = '当前项目已有工序状态推进或执行 / 确认留痕，不支持引用模板替换；历史施工记录必须保留。';
+    } else if (Store.hasStartedProcess(pid)) {
+      document.getElementById('tip').textContent = '当前项目已有工序处于执行中 / 确认中 / 已完成，不支持引用模板替换；替换会破坏已有施工记录。';
     } else if (existingTasks().length) {
       document.getElementById('tip').textContent = '当前项目尚未开工，可替换施工流程。';
     }
@@ -180,15 +180,15 @@ function doReference() {
   if (!Store.canManageProject(p, Mix.currentUser())) { Mix.toast('仅真实项目创建人可引用模板'); return; }
   var ex = existingTasks();
   // 提交时重新校验，防止确认弹层打开后其他页面已提交执行记录
-  if (ex.length && Store.hasExecutedWork(pid)) {
+  if (ex.length && Store.hasStartedProcess(pid)) {
     Mix.hideSheet('pvMask');
-    Mix.toast('项目已存在执行状态或留痕，已停止模板替换');
+    Mix.toast('项目已有工序处于执行中 / 确认中 / 已完成，不支持引用模板替换');
     init();
     return;
   }
   var result = Store.replaceTasksFromTemplate(pid, t, Mix.currentUser().id);
   if (!result.ok) {
-    Mix.toast(result.reason === 'started' ? '项目已存在执行状态或留痕，不支持替换' : '模板引用失败，请刷新后重试');
+    Mix.toast(result.reason === 'started' ? '项目已有工序处于执行中 / 确认中 / 已完成，不支持引用模板替换' : '模板引用失败，请刷新后重试');
     return;
   }
   var tasks = result.tasks;

@@ -598,7 +598,8 @@ function renderTaskTab(p, me) {
   var tasks = visibleTasks(p);
   // 维护施工流程：项目创建人 或 被授权成员（演示 owner 视角等价）
   var canEdit = Store.canMaintainFlow(p, me, demoRole() === 'owner');
-  var canReference = Store.canManageProject(p, me);
+  // 引用 / 替换模板：任一工序处于执行中 / 确认中 / 已完成即不展示入口；全部未开始或空流程才展示
+  var canReference = Store.canManageProject(p, me) && !Store.hasStartedProcess(p.id);
   if (!tasks.length) {
     // 无阶段（如创建项目时未引用模板）：空态引导 + 与有阶段时统一的操作入口（仅可维护者可见按钮）
     var emptyFoot = (canEdit || canReference)

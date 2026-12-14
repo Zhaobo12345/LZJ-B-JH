@@ -571,7 +571,8 @@ function renderTabBody(p, me) {
 function renderTaskTab(p, me) {
   var tasks = visibleTasks(p);
   var canEdit = Store.canMaintainFlow(p, me, demoRole() === 'owner');
-  var canReference = Store.canManageProject(p, me);
+  // 引用 / 替换模板：任一工序处于执行中 / 确认中 / 已完成即不展示入口；全部未开始或空流程才展示
+  var canReference = Store.canManageProject(p, me) && !Store.hasStartedProcess(p.id);
   var html = renderFlatProcList(tasks, flowQuery.trim());
   if (canEdit || canReference) {
     html += '<div class="tab-foot btns2">' +

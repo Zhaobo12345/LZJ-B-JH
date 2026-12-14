@@ -1075,14 +1075,14 @@
     saveTask(task); return p;
   }
   /* ---------- 模板整版替换（物理替换，不生成快照） ----------
-     已执行包括状态推进或任何执行 / 确认留痕；存在任一项即禁止覆盖。
+     判定：任一工序处于「执行中 / 确认中 / 已完成」即视为流程已开始，禁止引用 / 替换模板；
+     驳回后工序停留在「确认中」，同属已开始。全部未开始或流程为空时才允许引用。
      覆盖替换直接物理替换原施工流程，不生成快照、不进入回收站。 */
-  function hasExecutedWork(projectId) {
+  function hasStartedProcess(projectId) {
     return all('tasks').some(function (t) {
       return t.projectId === projectId && (t.items || []).some(function (it) {
         return (it.processes || []).some(function (pr) {
-          return pr.status === 'doing' || pr.status === 'confirming' || pr.status === 'done' ||
-            !!pr.execRec || !!(pr.execRecs && pr.execRecs.length) || !!(pr.confirmRecs && pr.confirmRecs.length);
+          return pr.status === 'doing' || pr.status === 'confirming' || pr.status === 'done';
         });
       });
     });
@@ -1092,7 +1092,7 @@
     if (!p || !template) return { ok: false, reason: 'not-found' };
     if (p.ownerClosed || !p.ownerId || p.ownerId !== operatorId) return { ok: false, reason: 'forbidden' };
     var existing = all('tasks').filter(function (t) { return t.projectId === projectId; });
-    if (hasExecutedWork(projectId)) return { ok: false, reason: 'started' };
+    if (hasStartedProcess(projectId)) return { ok: false, reason: 'started' };
     var tasks = buildTasksFromTemplateSet(template, projectId, 1);
     var others = all('tasks').filter(function (t) { return t.projectId !== projectId; });
     save('tasks', others.concat(tasks));
@@ -2045,7 +2045,7 @@
     saveTask: saveTask, findItem: findItem, findProcess: findProcess, stdPreset: stdPreset,
     buildTaskFromTemplate: buildTaskFromTemplate, nextTaskOrder: nextTaskOrder,
     buildTasksFromTemplateSet: buildTasksFromTemplateSet,
-    hasExecutedWork: hasExecutedWork, replaceTasksFromTemplate: replaceTasksFromTemplate,
+    hasStartedProcess: hasStartedProcess, replaceTasksFromTemplate: replaceTasksFromTemplate,
     addTask: addTask, moveTask: moveTask, removeTask: removeTask,
     addItem: addItem, addProcess: addProcess,
     removeItem: removeItem, removeProcess: removeProcess,
