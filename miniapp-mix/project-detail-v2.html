@@ -308,7 +308,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=40"></script>
 <script src="js/form-rules.js?v=3"></script>
 <script src="js/share.js?v=4"></script>
 <script src="js/invite-way.js?v=4"></script>
@@ -818,6 +818,11 @@ function openTask(tid) {
 }
 /* 点击工序直达工序详情（三级定位：阶段 / 施工项 / 工序） */
 function openProcess(tid, iid, pid) {
+  var task = Store.find('tasks', tid);
+  if (!Store.canViewProcess(task, iid, pid, Mix.currentUser())) {
+    Mix.toast('无查看权限：你未被指派该工序');
+    return;
+  }
   var back = 'project-detail-v2.html?id=' + encodeURIComponent(currentId());
   Mix.go('process-detail.html?tid=' + encodeURIComponent(tid) + '&iid=' + encodeURIComponent(iid) +
     '&pid=' + encodeURIComponent(pid) + '&from=' + encodeURIComponent(back));
@@ -851,12 +856,7 @@ function doApprove() {
   if (p) Mix.go('project-invite.html?id=' + p.id + '&tab=approve');
 }
 /* 邀请成员加入：就地完成——弹邀请方式（微信好友 / 二维码 / 小程序内人员），不再跳独立邀请页 */
-/* 邀请记录与审批：本项目已发出的邀请 + 加入申请处理 */
-function doRecords() {
-  var p = Store.find('projects', currentId());
-  Mix.hideSheet('memberActMask');
-  if (p) Mix.go('project-invite.html?id=' + p.id);
-}
+/* 说明：审批与邀请记录统一在 project-invite.html（成员管理面板经「审批加入申请」进入），不再单设入口 */
 function inviteMember() {
   var p = Store.find('projects', currentId());
   if (!p) { Mix.toast('请先加入或创建项目'); return; }
@@ -1410,12 +1410,6 @@ function bindStickyTabs() {
       </div>
       <div class="ai-main"><div class="ai-t">审批加入申请</div><div class="ai-s">对方已同意加入，等待你确认</div></div>
       <span class="ai-n" id="aiNum">0</span>
-    </div>
-    <div class="act-item" onclick="doRecords()">
-      <div class="ai-ic">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-      </div>
-      <div class="ai-main"><div class="ai-t">邀请记录与审批</div><div class="ai-s">查看已发出的邀请与待处理申请</div></div>
     </div>
     <div class="sheet-close" onclick="Mix.hideSheet('memberActMask')">取消</div>
   </div>

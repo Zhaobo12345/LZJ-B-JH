@@ -61,7 +61,6 @@
     mask.innerHTML = '<div class="sheet"><div class="sheet-title">邀请方式</div>' +
       '<div class="way-note">' + esc(tip) + '</div>' +
       '<div class="way-list">' + items + '</div>' +
-      (CUR.isApp ? '' : '<div class="way-more" onclick="Mix.inviteWay.gotoRecords()">查看本项目邀请记录与审批 ›</div>') +
       '<div class="sheet-close" onclick="Mix.hideSheet(\'inviteWayMask\')">取消</div></div>';
     Mix.showSheet('inviteWayMask');
 
@@ -82,13 +81,6 @@
     } else if (kind === 'inapp') {
       openUserList();
     }
-  }
-
-  /* 项目层级：查看本项目的邀请记录与审批（project-invite.html） */
-  function gotoRecords() {
-    Mix.hideSheet('inviteWayMask');
-    if (!CUR.projectId) { Mix.toast('请先加入或创建项目'); return; }
-    Mix.go('project-invite.html?id=' + CUR.projectId);
   }
 
   /* ---------- 二维码邀请（一码多扫，一人一邀请） ----------
@@ -265,39 +257,179 @@
     try { w.dispatchEvent(new w.CustomEvent('mix:invite-changed')); } catch (e) {}
   }
 
-  /* ---------- 小程序内人员邀请（仅项目层级） ---------- */
-  function openUserList() {
-    var me = Mix.currentUser();
-    var p = CUR.projectId ? Store.find('projects', CUR.projectId) : null;
-    if (!p) { Mix.toast('请先加入或创建项目'); return; }
-    // 去重：排除自己、已是成员、以及已有待处理邀请（invited / accepted）的人
-    var pendingUids = Store.all('invites').filter(function (iv) {
-      return iv.projectId === p.id && (iv.status === 'invited' || iv.status === 'accepted');
-    }).map(function (iv) { return Store.inviteUserId(iv); });
-    var users = Store.all('users').filter(function (u) {
-      return u.id !== me.id && (p.memberIds || []).indexOf(u.id) === -1 && pendingUids.indexOf(u.id) === -1;
-    });
-    var mask = ensureMask('inviteUserMask');
-    mask.innerHTML = '<div class="sheet"><div class="sheet-title">选择平台内人员</div>' +
-      '<div id="inviteUserList">' + (users.length ? users.map(function (u) {
-        return '<div class="menu-row" data-uid="' + esc(u.id) + '" data-name="' + esc(u.name) + '">' +
-          '<div class="mr-ic">' + esc((u.avatar || u.name.slice(0, 1))) + '</div>' +
-          '<div class="mr-main"><div class="mr-name">' + esc(u.name) + '</div>' +
-          '<div class="mr-sub">' + esc(Store.userBrief(u)) + '</div></div>' +
-          '<div class="mr-arrow">›</div></div>';
-      }).join('') : '<div class="empty"><div class="title">没有其他可邀请人员</div></div>') + '</div>' +
-      '<div class="sheet-close" onclick="Mix.hideSheet(\'inviteUserMask\')">取消</div></div>';
-    Mix.showSheet('inviteUserMask');
+  /* ---------- 小程序内人员邀请（仅项目层级） ----------
+     可邀请 / 无可邀请两种效果由「手机框外演示开关」切换（默认有可邀请人员）；
+     有可邀请人员时名单顶部提供人员搜索框（姓名 / 工种 / 备注模糊匹配），
+     满足后续平台人员较多时的查找交互。 */
+  var INAPP_DEMO_KEY = 'mix_inapp_invite_demo';
+  function inappDemoMode() {
+    try { return localStorage.getItem(INAPP_DEMO_KEY) || 'has'; } catch (e) { return 'has'; }
+  }
+  function injectInappDemoStyle() {
+    if (w.document.getElementById('inappDemoStyle')) return;
+    var s = w.document.createElement('style');
+    s.id = 'inappDemoStyle';
+    s.textContent =
+      '.inapp-demo{position:fixed;z-index:1001;width:130px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:var(--shadow);}' +
+      '.inapp-demo .id-title{font-size:11px;color:var(--text-3);text-align:center;margin-bottom:8px;}' +
+      '.inapp-demo .id-opt{font-size:11px;line-height:1.4;text-align:center;padding:7px 4px;border-radius:8px;cursor:pointer;color:var(--text-2);border:1px solid var(--border);background:#fff;}' +
+      '.inapp-demo .id-opt + .id-opt{margin-top:6px;}' +
+      '.inapp-demo .id-opt.active{background:var(--primary);color:#fff;font-weight:600;border-color:var(--primary);}' +
+      '.inapp-demo.id-narrow .id-opt{font-size:9px;padding:6px 3px;}' +
+      '.iu-search{width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid var(--border);border-radius:8px;font-size:var(--fs-13);color:var(--text-1);background:#fff;outline:none;}' +
+      '.iu-search:focus{border-color:var(--primary);}' +
+      '.iu-search::placeholder{color:var(--text-3);}';
+    (w.document.head || w.document.documentElement).appendChild(s);
+  }
+  function ensureInappDemo() {
+    injectInappDemoStyle();
+    var el = w.document.getElementById('inappDemo');
+    if (el) return el;
+    el = w.document.createElement('div');
+    el.id = 'inappDemo';
+    el.className = 'inapp-demo';
+    el.innerHTML = '<div class="id-title">可邀请人员（演示）</div>' +
+      '<div class="id-opt" data-m="has">有可邀请人员</div>' +
+      '<div class="id-opt" data-m="none">无可邀请人员</div>';
+    var opts = el.querySelectorAll('.id-opt');
+    for (var i = 0; i < opts.length; i++) {
+      (function (node) {
+        node.addEventListener('click', function () { setInappDemo(node.getAttribute('data-m')); });
+      })(opts[i]);
+    }
+    w.document.body.appendChild(el);
+    return el;
+  }
+  function syncInappDemo() {
+    var el = w.document.getElementById('inappDemo');
+    if (!el) return;
+    var m = inappDemoMode();
+    var opts = el.querySelectorAll('.id-opt');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('active', opts[i].getAttribute('data-m') === m);
+    }
+  }
+  function placeInappDemo() {
+    var el = w.document.getElementById('inappDemo');
+    var frame = w.document.querySelector('.phone-frame');
+    if (!el || !frame || el.style.display === 'none') return;
+    var r = frame.getBoundingClientRect();
+    var nav = w.document.querySelector('.page-nav');
+    var navCollapsed = nav && nav.classList.contains('collapsed');
+    // 导航收起时不占位；展开时右侧空间不足则压缩控件宽度，不压到导航
+    var navLeft = (nav && !navCollapsed) ? nav.getBoundingClientRect().left : w.innerWidth;
+    var gap = navLeft - 8 - (r.right + 8);
+    el.classList.toggle('id-narrow', gap < 130);
+    if (!el.classList.contains('id-narrow')) el.style.width = '130px';
+    else el.style.width = Math.max(72, gap) + 'px';
+    el.style.right = 'auto';
+    el.style.left = Math.round(r.right + 8) + 'px';
+    el.style.top = Math.round(r.top + r.height / 2 - el.offsetHeight / 2) + 'px';
+  }
+  function showInappDemo() {
+    var el = ensureInappDemo();
+    syncInappDemo();
+    el.style.display = '';
+    placeInappDemo();
+  }
+  function hideInappDemo() {
+    var el = w.document.getElementById('inappDemo');
+    if (el) el.style.display = 'none';
+  }
+  w.addEventListener('resize', placeInappDemo);
+  w.addEventListener('scroll', placeInappDemo, true);
+  /* 弹层关闭（取消 / 点行发出邀请 / 点遮罩）同步收起框外演示开关 */
+  function watchUserMaskClose(mask) {
+    if (!mask || mask.__demoWatch) return;
+    mask.__demoWatch = true;
+    new w.MutationObserver(function () {
+      if (!mask.classList.contains('show')) hideInappDemo();
+    }).observe(mask, { attributes: true, attributeFilter: ['class'] });
+  }
+  function setInappDemo(m) {
+    try { localStorage.setItem(INAPP_DEMO_KEY, m === 'none' ? 'none' : 'has'); } catch (e) {}
+    syncInappDemo();
+    var mask = w.document.getElementById('inviteUserMask');
+    if (mask && mask.classList.contains('show')) renderUserList(mask);
+  }
 
+  /* 按关键词过滤：姓名 / 工种 / 备注模糊匹配 */
+  function matchUser(u, q) {
+    if (!q) return true;
+    var brief = '';
+    try { brief = Store.userBrief(u) || ''; } catch (e) {}
+    return (u.name || '').toLowerCase().indexOf(q) !== -1 ||
+           String(brief).toLowerCase().indexOf(q) !== -1;
+  }
+  function userRowHtml(u) {
+    return '<div class="menu-row" data-uid="' + esc(u.id) + '" data-name="' + esc(u.name) + '">' +
+      '<div class="mr-ic">' + esc((u.avatar || u.name.slice(0, 1))) + '</div>' +
+      '<div class="mr-main"><div class="mr-name">' + esc(u.name) + '</div>' +
+      '<div class="mr-sub">' + esc(Store.userBrief(u)) + '</div></div>' +
+      '<div class="mr-arrow">›</div></div>';
+  }
+  function bindUserRows(mask) {
     var rows = mask.querySelectorAll('#inviteUserList .menu-row');
     for (var i = 0; i < rows.length; i++) {
       (function (node) {
         node.addEventListener('click', function () {
-          Mix.hideSheet('inviteUserMask');
+          Mix.hideSheet('inviteUserMask');   // 关闭后由 watchUserMaskClose 同步收起演示开关
           sendInvite(node.getAttribute('data-uid'), node.getAttribute('data-name'));
         });
       })(rows[i]);
     }
+  }
+  /* 渲染名单主体：演示开关为 none 时强制空态；has 时用真实去重数据（兜底补孙磊）+ 搜索框 */
+  function renderUserList(mask) {
+    var me = Mix.currentUser();
+    var p = CUR.projectId ? Store.find('projects', CUR.projectId) : null;
+    var mode = inappDemoMode();
+    var users = [];
+    if (mode === 'has' && p) {
+      // 去重：排除自己、已是成员、以及已有待处理邀请（invited / accepted）的人
+      var pendingUids = Store.all('invites').filter(function (iv) {
+        return iv.projectId === p.id && (iv.status === 'invited' || iv.status === 'accepted');
+      }).map(function (iv) { return Store.inviteUserId(iv); });
+      users = Store.all('users').filter(function (u) {
+        return u.id !== me.id && (p.memberIds || []).indexOf(u.id) === -1 && pendingUids.indexOf(u.id) === -1;
+      });
+      if (!users.length) {
+        // 演示兜底：真实数据全部被排除时仍呈现「有可邀请人员」效果（如种子孙磊）
+        var sun = Store.find('users', 'u-sun');
+        if (sun && sun.id !== me.id) users = [sun];
+      }
+    }
+    var body;
+    if (!users.length) {
+      body = '<div class="empty"><div class="title">没有其他可邀请人员</div></div>';
+    } else {
+      body = '<input id="iuSearch" class="iu-search" type="text" placeholder="搜索姓名 / 工种 / 备注">' +
+        '<div id="inviteUserList">' + users.map(userRowHtml).join('') + '</div>';
+    }
+    mask.innerHTML = '<div class="sheet"><div class="sheet-title">选择平台内人员</div>' +
+      '<div id="inviteUserBody">' + body + '</div>' +
+      '<div class="sheet-close" onclick="Mix.hideSheet(\'inviteUserMask\')">取消</div></div>';
+    if (users.length) {
+      var input = mask.querySelector('#iuSearch');
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        var hit = users.filter(function (u) { return matchUser(u, q); });
+        mask.querySelector('#inviteUserList').innerHTML = hit.length
+          ? hit.map(userRowHtml).join('')
+          : '<div class="empty"><div class="title">未找到匹配人员</div></div>';
+        bindUserRows(mask);
+      });
+      bindUserRows(mask);
+    }
+  }
+  function openUserList() {
+    var p = CUR.projectId ? Store.find('projects', CUR.projectId) : null;
+    if (!p) { Mix.toast('请先加入或创建项目'); return; }
+    var mask = ensureMask('inviteUserMask');
+    renderUserList(mask);
+    Mix.showSheet('inviteUserMask');
+    showInappDemo();        // 框外演示开关：仅在「选择平台内人员」弹层打开期间显示
+    watchUserMaskClose(mask);
   }
 
   function sendInvite(uid, name) {
@@ -323,6 +455,7 @@
     open: open, pick: pick, openQR: openQR, openUserList: openUserList,
     forwardQR: forwardQR, saveQR: saveQR, closeQR: closeQR,
     posterHtml: posterHtml, injectPosterStyle: injectPosterStyle,
-    simulateScan: simulateScan, sendInvite: sendInvite, gotoRecords: gotoRecords
+    simulateScan: simulateScan, sendInvite: sendInvite,
+    inappDemoMode: inappDemoMode, setInappDemo: setInappDemo
   };
 })(window);

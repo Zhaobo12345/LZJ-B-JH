@@ -344,7 +344,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=40"></script>
 <script src="js/form-rules.js?v=3"></script>
 <script src="js/media-spec.js?v=2"></script>
 </head>
@@ -573,7 +573,7 @@ function render() {
   var reason = Store.processBlockReason(item, pr.id);
   var blockTip = reason === 'seq' ? '该施工项按顺序执行，需先完成前序工序后才能开始' :
                  reason === 'final' ? '需前面工序全部完成后方可执行整体验收' : '';
-  // 头部精简（方案 A）：状态由状态流高亮表达、执行/确认人由责任人员卡表达，头部不再重复；
+  // 头部精简：状态由状态流高亮表达、执行/确认人由责任人员卡表达，头部不再重复；
   // 面包屑精简为「阶段 › 施工项」两级，避免工序名在标题与面包屑重复出现
   var h = '<div class="phd"><div class="pn">' + esc(pr.name) + (pr.isFinal ? ' · 整体验收' : '') + '</div>' +
     '<div class="pbc">' + esc(task.name) + ' › ' + esc(item.name) + '</div></div>';

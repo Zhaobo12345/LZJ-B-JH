@@ -71,7 +71,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=40"></script>
 <script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="消息" data-back="my.html">
@@ -213,6 +213,9 @@ function readVerify(id) {
     var t = Store.find('tasks', m.taskId);
     var pr = t ? Store.findProcess(t, m.procId) : null;
     if (!pr) { render(); Mix.toast('该工序已被删除或调整，消息已标为已读'); return; }
+    if (!Store.canViewProcess(t, m.itemId, m.procId, Mix.currentUser())) {
+      render(); Mix.toast('无查看权限：你未被指派该工序'); return;
+    }
     Mix.go('process-detail.html?tid=' + encodeURIComponent(m.taskId) +
       '&iid=' + encodeURIComponent(m.itemId) +
       '&pid=' + encodeURIComponent(m.procId) +

@@ -70,7 +70,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=40"></script>
 <script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="阶段详情" data-back="project-detail.html">
@@ -194,6 +194,9 @@ function render() {
 /* 有查看权限即可点行查看工序详情：按钮点击不触发（按钮走各自 act 流程） */
 function procGo(e, itemId, procId) {
   if (e && e.target && e.target.closest && e.target.closest('button')) return;
+  if (!Store.canViewProcess(Store.find('tasks', tid()), itemId, procId, Mix.currentUser())) {
+    Mix.toast('无查看权限：你未被指派该工序'); return;
+  }
   var back = 'task-detail.html?id=' + encodeURIComponent(tid());
   Mix.go('process-detail.html?tid=' + encodeURIComponent(tid()) +
     '&iid=' + encodeURIComponent(itemId) + '&pid=' + encodeURIComponent(procId) +
@@ -203,6 +206,9 @@ function procGo(e, itemId, procId) {
    本页不再直接写 status / 记录，避免绕过「全员确认才完成」规则。 */
 function act(itemId, procId, action) {
   ProfileGate.require('执行 / 确认工序', function () {
+    if (!Store.canViewProcess(Store.find('tasks', tid()), itemId, procId, Mix.currentUser())) {
+      Mix.toast('无查看权限：你未被指派该工序'); return;
+    }
     var back = 'task-detail.html?id=' + encodeURIComponent(tid());
     Mix.go('process-detail.html?tid=' + encodeURIComponent(tid()) +
       '&iid=' + encodeURIComponent(itemId) + '&pid=' + encodeURIComponent(procId) +

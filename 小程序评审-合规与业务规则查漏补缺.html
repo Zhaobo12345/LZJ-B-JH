@@ -3,656 +3,183 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小程序评审 · 合规与业务规则查漏补缺</title>
+<title>小程序评审 · 待处理问题清单</title>
 <style>
   :root{
     --bg:#f4f6fa; --card:#fff; --text:#1f2937; --muted:#667085; --line:#e4e7ec;
-    --p0:#b42318; --p0bg:#fef3f2; --p1:#b54708; --p1bg:#fffaeb; --p2:#175cd3; --p2bg:#eff8ff;
-    --ok:#027a48; --okbg:#ecfdf3; --brand:#1d4ed8;
+    --p0:#b42318; --p0bg:#fef3f2; --p1:#b54708; --p1bg:#fffaeb; --brand:#1d4ed8;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;}
-  .wrap{max-width:1440px;margin:0 auto;padding:28px 28px 80px;}
-  header{background:linear-gradient(135deg,#0f2b6b,#1d4ed8 55%,#2f7cf6);color:#fff;border-radius:16px;padding:30px 32px;box-shadow:0 12px 30px rgba(29,78,216,.18);}
-  header h1{margin:0 0 10px;font-size:26px;letter-spacing:.5px;}
-  header .meta{font-size:13px;opacity:.92;line-height:1.9;}
-  header .meta b{font-weight:600;}
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
-  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font-size:13px;}
-  .stat b{font-size:18px;margin-right:4px;}
-  nav{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:18px -28px 0;padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap;}
-  nav a{color:var(--brand);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);}
-  nav a:hover{background:#eef4ff;border-color:#bfd3ff;}
-  section{margin-top:26px;}
-  h2{font-size:20px;margin:0 0 12px;padding-left:10px;border-left:5px solid var(--brand);line-height:1.3;}
-  h3{font-size:16px;margin:22px 0 8px;}
-  p.lead{margin:8px 0;color:#344054;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(16,24,40,.04);}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
-  .note{background:#f8fafc;border:1px solid var(--line);border-left:4px solid #98a2b3;border-radius:8px;padding:10px 14px;color:#475467;font-size:13px;margin:10px 0;}
-  .note.warn{background:#fffcf5;border-left-color:#f79009;color:#7a4b00;}
-  .note.ok{background:#f6fef9;border-left-color:#12b76a;color:#05603a;}
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 10px;}
-  .toolbar input{flex:1 1 280px;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;}
-  .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;color:#344054;}
-  .fbtn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:999px;padding:6px 13px;cursor:pointer;font:inherit;font-size:13px;}
-  .fbtn.active{background:var(--brand);border-color:var(--brand);color:#fff;}
-  .count{font-size:12px;color:var(--muted);margin-left:auto;}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;}
+  .wrap{max-width:1320px;margin:0 auto;padding:26px 26px 60px;}
+  header{background:linear-gradient(135deg,#0f2b6b,#1d4ed8 55%,#2f7cf6);color:#fff;border-radius:14px;padding:24px 28px;box-shadow:0 10px 26px rgba(29,78,216,.18);}
+  header h1{margin:0 0 8px;font-size:23px;letter-spacing:.4px;}
+  header p{margin:0;font-size:13px;opacity:.94;line-height:1.8;}
+  section{margin-top:24px;}
+  h2{font-size:18px;margin:0 0 10px;padding-left:10px;border-left:5px solid var(--brand);line-height:1.35;}
+  h2 .n{font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px;}
   .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
-  table{width:100%;border-collapse:collapse;min-width:1180px;}
-  th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;}
-  th{background:#f8fafc;color:#344054;font-size:12.5px;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:2;}
+  table{width:100%;border-collapse:collapse;min-width:1080px;}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;}
+  th{background:#f8fafc;color:#344054;font-size:12.5px;font-weight:600;white-space:nowrap;}
   tr:last-child td{border-bottom:none;}
   tbody tr:hover{background:#fbfdff;}
-  td.id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#475467;white-space:nowrap;}
-  td.pg{min-width:190px;}
-  td.ref{min-width:220px;font-size:12.5px;color:#344054;}
-  td.act{min-width:230px;}
-  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;}
-  .p0{color:var(--p0);background:var(--p0bg);}
-  .p1{color:var(--p1);background:var(--p1bg);}
-  .p2{color:var(--p2);background:var(--p2bg);}
-  .tag{display:inline-block;padding:1px 7px;border-radius:6px;background:#f2f4f7;color:#475467;font-size:11px;margin-right:4px;}
+  td.q{min-width:300px;font-weight:600;color:#1f2937;}
+  td.loc{min-width:240px;font-size:12.5px;color:#344054;}
+  td.fix{min-width:250px;font-size:12.5px;}
+  td.who{width:118px;white-space:nowrap;font-size:12.5px;color:#344054;}
+  td.rev{width:132px;white-space:nowrap;font-size:12.5px;}
+  .rv{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;}
+  .rv.yes{color:#b42318;background:#fef3f2;border:1px solid #fecdca;}
+  .rv.no{color:#067647;background:#ecfdf3;border:1px solid #abefc6;}
+  .note{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:12.5px;color:#475467;line-height:1.75;}
   code{background:#f2f4f7;border:1px solid #eaecf0;border-radius:5px;padding:0 4px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#344054;word-break:break-all;}
-  a{color:var(--brand);}
-  ul.tight{margin:6px 0 0 18px;padding:0;}
-  ul.tight li{margin:3px 0;}
-  .ok-list li{margin:6px 0;}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 0;}
-  footer{margin-top:36px;color:var(--muted);font-size:12px;line-height:1.9;border-top:1px solid var(--line);padding-top:14px;}
-  @media print{
-    body{background:#fff;} .wrap{max-width:none;padding:0;}
-    nav,.toolbar{display:none;} header{box-shadow:none;border-radius:0;}
-    .tablewrap{overflow:visible;} th{position:static;}
-    section{break-inside:auto;} tr{break-inside:avoid;}
-  }
+  footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.9;border-top:1px solid var(--line);padding-top:12px;}
+  @media print{body{background:#fff}.wrap{max-width:none;padding:0}header{box-shadow:none;border-radius:0}.tablewrap{overflow:visible}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <h1>微信小程序合规 × 业务规则查漏补缺评审清单</h1>
-  <div class="meta">
-    评审对象：<b>miniapp-mix</b> 原型（16 个页面 + 预览/模拟页）与项目内需求描述（<code>js/prd.js</code>、<code>功能清单.html</code>）<br>
-    核对日期：<b>2026-12-11</b>　｜　依据版本：微信官方文档（文末逐条列链接）＋《个人信息保护法》等法规<br>
-    说明：本清单只做查漏补缺，<b>未修改任何原型代码</b>；原型中的演示开关、模拟微信会话、占位协议文本均不视为上线功能，上线包必须剔除或替换。
-  </div>
-  <div class="stats">
-    <div class="stat"><b>15</b>P0 必须处理</div>
-    <div class="stat"><b>23</b>P1 评审确认</div>
-    <div class="stat"><b>6</b>P2 建议优化</div>
-    <div class="stat"><b>44</b>合计条目</div>
-  </div>
+  <h1>小程序评审 · 待处理问题清单</h1>
+  <p>适用范围：<b>miniapp-mix</b> 原型现状。口径：<b>原型层按「原型自身能修复」计</b>；需研发、后台配置、资质或真实物料解决的，统一归入研发与后台前置。每条标注<b>是否影响过审</b>。已解决项不再列出，处理轨迹见归档《小程序评审-合规与业务规则查漏补缺-完整版-20261214.html》。</p>
 </header>
 
-<nav>
-  <a href="#how">0 结论与用法</a>
-  <a href="#done">1 已改造项复核</a>
-  <a href="#compliance">2 审核合规对照</a>
-  <a href="#business">3 业务规则缺口</a>
-  <a href="#matrix">4 页面 × 问题</a>
-  <a href="#decisions">5 需拍板问题</a>
-  <a href="#p0">6 P0 清单</a>
-  <a href="#refs">7 依据清单</a>
-</nav>
-
-<section id="how">
-  <h2>0. 结论与使用说明</h2>
-  <div class="card">
-    <p class="lead"><b>总体结论：</b>登录协议勾选、协议全文可读、在线客服入口、账号注销入口这四项基础合规改造已经具备，方向正确；但原型在「手机号/身份证号展示范围」「微信隐私授权同步」「内容安全与投诉举报」「客服能力口径」「提审物料」五个方面仍有硬缺口，其中前两项属于审核与《个人信息保护法》双重高风险，建议在技术评审前先定口径，再进入开发。</p>
-    <p class="lead"><b>业务侧：</b>需求描述对“页面怎么用”写得较完整，但对“人走了/权限变了/记录错了/数据要删”这类开发必须落库的规则覆盖不足。最需要先定的是：<b>管理员是否全量可见项目、移除成员后的工序归属、创建人移交、确认不通过/超时、模板覆盖删除、已完工后变更、删除与留存</b>。这些规则不定，后端表结构和接口会反复改。</p>
-    <div class="note warn"><b>怎么读：</b>第 2、3 章每行都能直接对照到页面或功能点；第 5 章是建议在评审会上逐项拍板的问题；第 6 章是上线前必须关闭的 P0。<b>P0 分两类：合规类（会驳回/接口禁用）直接决定能否提审；业务规则类（权限、状态机、数据留存）阻塞开发与上线质量，但微信不会因此拒审。</b>条款引用均标到官方文档的具体编号，文末有原文链接，便于评审时核对。</div>
-    <table style="min-width:0">
-      <thead><tr><th style="width:90px">优先级</th><th>判定标准</th><th style="width:260px">处理要求</th></tr></thead>
-      <tbody>
-        <tr><td><span class="pill p0">P0</span></td><td>可能导致审核驳回、接口被禁用、敏感个人信息违规，或造成业务数据不可恢复/流程卡死。<b>其中业务数据/流程类不属于微信拒审理由，属上线质量与举证风险。</b></td><td>上线前必须关闭；无法关闭的需产品/法务书面接受风险并给出替代方案。</td></tr>
-        <tr><td><span class="pill p1">P1</span></td><td>不一定会被驳回，但会在真实用户、真实数据量或真实组织变化下暴露，影响开发实现或运营。</td><td>技术评审拍板口径，排入本期或明确下期。</td></tr>
-        <tr><td><span class="pill p2">P2</span></td><td>体验、运营效率、边界完善类问题。</td><td>可排期优化，不阻塞提审。</td></tr>
-      </tbody>
-    </table>
-    <div class="legend"><span>图例：<span class="tag">页面/功能</span> 原型位置</span><span><span class="tag">依据</span> 官方条款编号</span><span><span class="tag">建议</span> 可执行的调整方向</span></div>
-  </div>
-</section>
-
-<section id="done">
-  <h2>1. 已改造项复核（本轮不推翻，只补残留）</h2>
+<!-- ================= 一 ================= -->
+<section>
+  <h2>一、原型层待修（4 条）<span class="n">原型可自行修复</span></h2>
   <div class="tablewrap">
-    <table style="min-width:980px">
-      <thead><tr><th style="width:170px">已改造项</th><th>已具备</th><th>本轮发现的残留问题</th><th style="width:280px">建议</th></tr></thead>
+    <table>
+      <thead><tr><th>问题</th><th>位置</th><th>怎么改</th><th>谁做</th><th>是否影响过审</th></tr></thead>
       <tbody>
         <tr>
-          <td><b>登录页协议勾选</b><br><code>login.html</code></td>
-          <td>默认不勾选、未勾选拦截、协议可点击、不记忆上次同意；协议页登录前可读。</td>
-          <td>只有自建勾选，未同步微信《小程序用户隐私保护指引》；授权文案中出现“演示态”字样（界面内不应出现演示字样）。</td>
-          <td>保留自建勾选；补 <code>wx.getPrivacySetting</code> / <code>agreePrivacyAuthorization</code> 同步；清理界面内“演示”字样。</td>
+          <td class="q">手机框界面内仍写着“仅演示 / 演示态”，截图即判非成品。</td>
+          <td class="loc"><code>my.html L93</code> 客服弹层；<code>invite-accept.html L116</code> 演示态 toast</td>
+          <td class="fix">两处文案移到手机框外「演示注记」；演示分支只在评审包出现。</td>
+          <td class="who">前端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
         <tr>
-          <td><b>协议全文页</b><br><code>agreement.html</code></td>
-          <td>登录前可读、两 Tab 切换、无“同意”按钮、返回来源可辨。</td>
-          <td>运营主体/邮箱/电话为占位；缺处理者全称、具体保存期限、第三方清单、敏感信息单独同意、数据导出；部分表述与实际功能不一致。</td>
-          <td>按第 2 章 C11/C18 补齐；上线前替换真实主体与联系方式。</td>
+          <td class="q">评审专用页、备份目录、浏览器验证目录混在主包，易被当产品文件打包。</td>
+          <td class="loc"><code>wx-invite-chat.html</code>、<code>wx-invite-poster.html</code>、<code>process-detail-visual-preview.html</code>；10 个 <code>backup-*-20261214/</code>；<code>.verify-*</code> 两个目录</td>
+          <td class="fix">集中移到 <code>review/</code> 或打包排除，备份与验证目录移出主包。</td>
+          <td class="who">前端 / 发布</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
         <tr>
-          <td><b>在线客服</b><br><code>my.html</code></td>
-          <td>“我的”页一级入口，直达客服会话；规划使用微信原生客服组件。</td>
-          <td>界面称“微信客服”，实际是小程序客服（<code>button open-type="contact"</code>）；原型自建聊天 UI，不能上线；无离线/自动回复/投诉工单。</td>
-          <td>统一称“在线客服/小程序客服”；真实端用原生组件；补自动回复与投诉处理流程。</td>
+          <td class="q">演示参数、登录演示开关、演示工具与种子数据随包存在，可绕过登录或伪造功能可用性。</td>
+          <td class="loc"><code>js/app.js L30</code>（<code>?logged=1</code>）；<code>invite-accept.html L62/L94</code>；<code>login.html L327-L377</code>；<code>my.html L106-L175</code>；<code>js/store.js</code> 种子</td>
+          <td class="fix">集中标注并移出主包、条件加载；构建期剥离见第三段最后一条。</td>
+          <td class="who">前端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
         <tr>
-          <td><b>账号注销</b><br><code>profile.html</code></td>
-          <td>有自助入口、后果清单、勾选确认、唯一管理员拦截、创建人移交、姓名快照脱敏。</td>
-          <td>唯一管理员被硬阻断且无用户可操作替代通道；注销入口三层；留存期限/范围未明确；图片/描述中的姓名与人脸未处理。</td>
-          <td>补客服人工注销通道；入口上提；明确留存清单与期限；图片去标识化。</td>
-        </tr>
-        <tr>
-          <td><b>脱敏工具</b><br><code>store.js</code></td>
-          <td>已有 <code>maskPhone</code>、<code>maskIdCard</code> 函数。</td>
-          <td>成员列表与查看信息没有使用 <code>maskPhone</code>；身份证对管理员/审批人可直接展开全号。</td>
-          <td>直接复用现有脱敏函数，统一展示层口径。</td>
+          <td class="q">自建客服聊天 UI 完整可照抄，与微信客服形态相似。</td>
+          <td class="loc"><code>my.html L89-L102</code>（<code>csMask</code>）</td>
+          <td class="fix">入口改为原生客服按钮示意（<code>open-type="contact"</code>），删会话 UI。</td>
+          <td class="who">前端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section id="compliance">
-  <h2>2. 微信审核与运营规范对照（逐页/逐功能）</h2>
-  <p class="lead">下表按“隐私与个人信息 → 账号与注销 → 内容与运营 → 能力与主体 → 提审物料”排序。条款编号均来自官方原文；官方文档会更新，提审时以当时后台要求为准。</p>
-  <div class="toolbar">
-    <button class="fbtn active" data-p="all" onclick="setP(this,'all')">全部</button>
-    <button class="fbtn" data-p="P0" onclick="setP(this,'P0')">P0</button>
-    <button class="fbtn" data-p="P1" onclick="setP(this,'P1')">P1</button>
-    <button class="fbtn" data-p="P2" onclick="setP(this,'P2')">P2</button>
-    <select id="catSel" onchange="applyFilter()">
-      <option value="all">全部分类</option>
-      <option>隐私与个人信息</option>
-      <option>账号与注销</option>
-      <option>内容与运营</option>
-      <option>能力与主体</option>
-      <option>提审物料</option>
-    </select>
-    <input id="q" type="search" placeholder="搜索页面、功能、条款，例如：手机号 / 3.4.1 / project-detail" oninput="applyFilter()">
-    <span class="count" id="countComp"></span>
+<!-- ================= 二 ================= -->
+<section>
+  <h2>二、权限矩阵残存口径（1 条）<span class="n">业务决策 · 不影响过审</span></h2>
+  <div class="note">
+    原三条业务待拍板已按 2026-12-14 口径处理：「超时与改派」不补实现（PRD <code>L1385</code> 写明线下协调）、「完工可维护」确认保留（PRD <code>L954</code> 写明符合线下实际），均已移出待办。下表只剩权限矩阵的表述重叠。
   </div>
   <div class="tablewrap">
-    <table id="compTable">
-      <thead>
+    <table>
+      <thead><tr><th>问题</th><th>位置</th><th>怎么改</th><th>谁做</th><th>是否影响过审</th></tr></thead>
+      <tbody>
         <tr>
-          <th style="width:54px">编号</th><th style="width:58px">优先级</th><th style="width:94px">分类</th>
-          <th style="width:210px">页面 / 功能点</th><th>现状与风险</th><th style="width:260px">依据（官方条款）</th><th style="width:280px">建议调整</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr data-p="P0" data-cat="隐私与个人信息">
-          <td class="id">C01</td><td><span class="pill p0">P0</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>project-detail.html</code> 成员行 L985、查看信息 L1021；<code>project-detail-v2.html</code> L970/L1006；PRD「成员行字段」</td>
-          <td><b>手机号对同项目成员、审批人、管理员明文展示，未脱敏。</b>成员列表第二行直接输出 11 位号码；查看信息弹层同样明文。与自家隐私政策“同项目成员可见脱敏手机号”自相矛盾，也与运营规范“不得向其他用户显示手机号”直接冲突。</td>
-          <td class="ref">《微信小程序平台运营规范》2.5.12 第6项：“不允许向微信小程序其他用户或任何第三方显示用户微信号、名称、QQ、手机号、电子邮箱地址和出生日期等信息。”<br>《常见拒绝情形》3.4.4 越权披露、3.4.1 在告知同意范围内使用。</td>
-          <td class="act">默认展示 <code>138****8000</code>；完整号码仅本人可见；需要联系时用站内消息/客服/中间号。若业务坚持完整号码，必须单独同意、限定最小范围、保留查看审计，并同步改隐私政策（仍不建议）。</td>
-        </tr>
-        <tr data-p="P0" data-cat="隐私与个人信息">
-          <td class="id">C02</td><td><span class="pill p0">P0</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>project-detail.html</code> L1009/L1045；<code>store.js</code> <code>canViewFullRealName</code> L1276；PRD 权限与视角</td>
-          <td><b>平台管理员、项目内拥有“用户加入项目审批”权限的成员可展开完整 18 位身份证号。</b>无单独同意、无查看日志、隐私政策未披露该展示场景；属于敏感个人信息越权披露高风险。</td>
-          <td class="ref">《运营规范》2.5.12 第1项（采集前告知同意）、2.5.12 第3项（身份证号属个人信息）；《常见拒绝情形》3.4.4 越权披露；《个人信息保护法》第 28、29 条（敏感个人信息、单独同意）。</td>
-          <td class="act">全员默认脱敏（含管理员/审批人）；审批场景只展示“姓名 + 手机号后 4 位 + 身份证后 4 位”，或改为后台核验；取消前端“收起/展开全号”；保留操作日志；收集前单独同意；重新评估是否必须收集身份证号。</td>
-        </tr>
-        <tr data-p="P0" data-cat="隐私与个人信息">
-          <td class="id">C03</td><td><span class="pill p0">P0</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>login.html</code> 协议勾选；所有调用手机号/相册/相机/剪贴板的页面</td>
-          <td><b>只有自建协议勾选，没有配置/同步微信《小程序用户隐私保护指引》。</b>代码中无 <code>wx.getPrivacySetting</code>、<code>wx.requirePrivacyAuthorize</code>、<code>agreePrivacyAuthorization</code>。真实端调用隐私接口会被禁用或提审被问询。</td>
-          <td class="ref">《小程序隐私协议开发指南》二.1：需在后台配置指引；未声明的接口/组件直接禁用。二.2：需用 <code>agreePrivacyAuthorization</code> 同步用户同意后，才可调用已声明接口。</td>
-          <td class="act">后台逐项配置隐私指引；首次调用隐私接口前弹官方隐私授权/使用 <code>agreePrivacyAuthorization</code>；自建勾选保留为补充；保证自建协议与后台指引逐项一致。</td>
-        </tr>
-        <tr data-p="P0" data-cat="隐私与个人信息">
-          <td class="id">C04</td><td><span class="pill p0">P0</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>profile.html</code> 身份证编辑；<code>Store.ProfileGate</code>（创建/执行/确认/评价前）</td>
-          <td><b>身份证号与登录协议一并概括同意，没有单独同意与必要性告知。</b>用户在不清楚“为什么必须填、不填会怎样、保存多久”的情况下被拦截在关键动作前。</td>
-          <td class="ref">《个人信息保护法》第 29 条：处理敏感个人信息应取得单独同意。<br>《小程序用户隐私保护指引内容介绍》：需声明处理目的、存储期限、对外提供。</td>
-          <td class="act">收集前单独弹窗，列明目的、必要性、保存期限、拒绝影响、撤回方式；或直接取消身份证收集，改为“姓名 + 手机号 + 实名声明”。</td>
-        </tr>
-        <tr data-p="P0" data-cat="隐私与个人信息">
-          <td class="id">C05</td><td><span class="pill p0">P0</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>profile.html</code>；<code>store.js</code> <code>isProfileComplete</code> L1505；用户协议 L97；隐私政策 L130</td>
-          <td><b>所谓“实名校验”只校验非空和 18 位格式，没有真实身份核验。</b>任意虚构号码可通过；协议与隐私政策却写“实名校验/实名资料”，存在虚假或误导表述风险。</td>
-          <td class="ref">《常见拒绝情形》3.2.5 虚假/欺诈/误导内容；《运营规范》2.3.12 如实充分披露；《个人信息保护法》第 5 条诚信原则。</td>
-          <td class="act">对外统一改称“实名资料登记/填写”；若要称“校验”，接第三方实名认证并完成隐私告知与资质评估；前端补身份证校验位与年龄校验。</td>
-        </tr>
-        <tr data-p="P0" data-cat="内容与运营">
-          <td class="id">C06</td><td><span class="pill p0">P0</span></td><td>内容与运营</td>
-          <td class="pg">全站 UGC：项目动态、评价评语、项目名/地址、成员备注、执行记录图片/视频（<code>project-detail</code>、<code>evaluation</code>、<code>task-maintain</code>、<code>process-detail</code>）</td>
-          <td><b>没有举报/投诉入口，没有内容安全过滤，没有违规处置流程。</b>目前仅“在线客服”承接投诉，不构成运营规范要求的侵权投诉机制；图片/视频/评语可被任意上传。</td>
-          <td class="ref">《运营规范》2.3.10：小程序应设置侵权投诉机制；2.3.12 披露咨询投诉渠道。<br>《常见拒绝情形》3.2.11：必须提供过滤不当内容的措施；3.2.1 不得传播骚扰/广告/垃圾信息。</td>
-          <td class="act">在动态/评价/成员/项目页增加“举报”；建立受理—核实—处置—反馈 SLA；接入 <code>msgSecCheck</code> / <code>mediaCheckAsync</code>；违规内容下架/删除/封禁；保留审核日志。</td>
-        </tr>
-        <tr data-p="P0" data-cat="内容与运营">
-          <td class="id">C07</td><td><span class="pill p0">P0</span></td><td>内容与运营</td>
-          <td class="pg"><code>my.html</code> L71-99 在线客服弹层、L142-157；PRD「服务与支持」L571-580</td>
-          <td><b>客服能力口径混乱：</b>界面写“微信客服会话”，实际规划的是小程序客服 <code>button open-type="contact"</code>；原型自建聊天 UI。微信客服是另一能力，要求非个人主体、企业微信认证、同主体绑定，个人主体不可用。</td>
-          <td class="ref">《运营规范》2.3.7：未经授权不得提供与微信客户端相同或相似功能。<br>《常见拒绝情形》3.1.6。《客服消息使用指南》：48 小时内 5 条、进入会话 1 分钟内 2 条。</td>
-          <td class="act">统一称“在线客服/小程序客服”并改文案；真实端只用原生客服组件，不上线自建 IM；若升级“微信客服”，先确认主体与企业微信认证；配置客服人员、自动回复、离线提示，保留电话/邮箱兜底。</td>
-        </tr>
-        <tr data-p="P0" data-cat="提审物料">
-          <td class="id">C08</td><td><span class="pill p0">P0</span></td><td>提审物料</td>
-          <td class="pg"><code>agreement.html</code> L66-68；<code>login.html</code> L105；<code>app.js</code> <code>?logged=1</code>；<code>nav.js</code>/<code>prd.js</code> 演示入口；<code>wx-invite-chat.html</code>、<code>wx-invite-poster.html</code></td>
-          <td><b>上线物料中仍有占位信息与演示设施：</b>运营主体/邮箱/电话为占位；登录授权文案出现“演示态”；存在演示登录参数、身份/角色切换、模拟微信会话页。模拟微信界面还可能被认定混淆腾讯关系或侵犯微信品牌。</td>
-          <td class="ref">《常见拒绝情形》3.3.1 必须是完成品、3.2.5 虚假/误导、3.2.12 不得误导与腾讯合作/背书；《运营规范》2.1.1 提供有效联系方式。</td>
-          <td class="act">上线前替换真实主体/联系方式；生产构建剔除 <code>?logged=1</code>、演示身份/角色/绑定开关、模拟微信会话/海报占位；模拟页仅保留在评审包；真机回归确认界面内无“演示/原型/模拟”字样。</td>
-        </tr>
-        <tr data-p="P0" data-cat="能力与主体">
-          <td class="id">C09</td><td><span class="pill p0">P0</span></td><td>能力与主体</td>
-          <td class="pg"><code>login.html</code> 手机号一键登录；auth-desc L105</td>
-          <td><b>以手机号一键登录为主链路，但未确认主体类型与微信认证状态。</b>手机号快速验证组件只对非个人主体且已认证的小程序开放；个人主体无法使用，主登录链路会直接不可用。</td>
-          <td class="ref">《手机号快速验证组件》请注意 1：针对非个人主体且完成认证的小程序开放；请注意 3：不合理要求手机号会被平台处理。</td>
-          <td class="act">确认主体与认证；个人主体改为微信登录 + 手动填手机号；保留“拒绝手机号仍可微信登录”的路径；文案说明收集必要性；评估 1000 次体验额度后的付费成本。</td>
-        </tr>
-        <tr data-p="P1" data-cat="能力与主体">
-          <td class="id">C10</td><td><span class="pill p1">P1</span></td><td>能力与主体</td>
-          <td class="pg">小程序后台：名称“家装服务平台”、简介、服务类目、备案</td>
-          <td><b>名称偏通用，类目/备案/简介未在仓库体现，无法核对一致性。</b>“家装服务平台”存在被判定为通用归纳类、不具有识别性名称的风险；类目与备案服务内容选错会直接驳回。</td>
-          <td class="ref">《常见拒绝情形》1.2.1.3 名称不得为通用归纳类/不具识别性；2.1.1 类目与核心内容一致；3.1.2 类目功能首页可达；3.1.3 不得超开放类目。<br>《运营规范》2.2.5、2.5.7。《类目参考表》房地产服务-装修/装饰；备案指引 生活服务-房地产-房屋装修。</td>
-          <td class="act">名称用“品牌名 + 功能词”组合；简介明确“项目/阶段/工序协作、施工留痕、成员审批”；按实际服务选类目；备案服务内容与类目一致；若涉及装修服务撮合/交易，补主体资质。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C11</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>agreement.html</code> 全文</td>
-          <td><b>隐私政策/用户协议内容缺口：</b>缺处理者全称、统一社会信用代码/地址；保存期限笼统；无第三方 SDK/服务清单（微信、短信、存储、内容安全）；无敏感信息单独同意；未成年人仅一句；无数据导出；投诉仅邮箱/电话；“项目数据归属”模糊；把“资料登记”写成“实名校验”。</td>
-          <td class="ref">《个人信息保护法》第 17、28、29、31、45、47 条；《小程序用户隐私保护指引内容介绍》处理信息、存储期限、对外提供、联系方式；《常见拒绝情形》3.4.1。</td>
-          <td class="act">补齐上述项目；区分必要/可选信息；列明共享对象与目的；给出具体保存期限；补未成年人监护人同意；增加数据导出/复制入口；明确投诉处理时限；与后台隐私指引逐项对齐。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C12</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg">登录页、协议页、个人信息页、全站</td>
-          <td><b>未成年人保护只有一句协议文本，没有落地机制。</b>没有年龄声明、监护人同意、未成年人限制；实名资料可填未成年人身份证。</td>
-          <td class="ref">《运营规范》2.3.11 保护未成年人；《个人信息保护法》第 31 条（不满 14 周岁需监护人同意）；《常见拒绝情形》3.2.8.10。</td>
-          <td class="act">明确服务对象为 18 岁以上家装从业者/业主并在协议声明；或增加年龄声明 + 监护人同意流程；不得收集儿童个人信息。</td>
-        </tr>
-        <tr data-p="P1" data-cat="账号与注销">
-          <td class="id">C13</td><td><span class="pill p1">P1</span></td><td>账号与注销</td>
-          <td class="pg"><code>profile.html</code> L153-167；<code>store.js</code> <code>closeAccount</code> L1402-1407</td>
-          <td><b>唯一管理员被硬阻断注销，且没有用户可操作的替代通道。</b>提示“由技术人员授予其他成员”，普通用户无法完成；注销入口在“我的 → 个人信息 → 注销账号”三层。存在被认定为“变相不提供注销渠道”的风险。</td>
-          <td class="ref">《常见拒绝情形》3.4.1：注销账号后应相应删除相关数据；《个人信息保护法》第 47 条删除权；四部委《App 违法违规收集使用个人信息行为认定方法》将未提供注销渠道列为违规情形。</td>
-          <td class="act">提供客服人工注销通道（身份核验 + 处理时限 + 数据处置结果告知）；注销前引导“先移交管理员”；把注销入口提升到“我的”一级或客服页；明确无法自助时的替代路径。</td>
-        </tr>
-        <tr data-p="P1" data-cat="账号与注销">
-          <td class="id">C14</td><td><span class="pill p1">P1</span></td><td>账号与注销</td>
-          <td class="pg"><code>profile.html</code> L157-161；<code>store.js</code> <code>closeAccount</code> L1439-1465</td>
-          <td><b>注销后的数据处置边界不清：</b>姓名快照替换为“已注销用户”，但施工记录/评价保留；“法定留存”没有期限/范围；图片、描述中的姓名与人脸没有处理。</td>
-          <td class="ref">《常见拒绝情形》3.4.1；《个人信息保护法》第 47 条；《运营规范》2.5.12 第4项 用户要求删除时应删除（法定保留除外）。</td>
-          <td class="act">列出留存清单、期限、法律依据；图片/视频去标识化或限制访问；注销完成告知处置结果；提供删除说明；避免“永久保留”表述。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C15</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>project-invite.html</code>；<code>invite-accept.html</code> L271；<code>store.js</code> L1084</td>
-          <td><b>邀请链接/二维码永久有效、不可撤回；落地页在审批前展示项目名 + 完整地址。</b>离职员工、泄露海报可长期申请加入；项目地址提前泄露；无法止损。</td>
-          <td class="ref">《运营规范》2.5.12 第1项 采集前告知同意、2.5.12 第6项 不得向其他用户显示个人信息；《个人信息保护法》第 6 条最小必要；《常见拒绝情形》3.4.1。</td>
-          <td class="act">增加有效期（7/30 天）+ 项目级开关/重置二维码 + 撤回；落地页审批前只显示项目名/区域；扫码频率限制与异常告警；明确“永久有效”改为可配置。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C16</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>project-detail.html</code> L503/L504；<code>invite-accept.html</code> L271；<code>store.js</code> L727-733</td>
-          <td><b>完整项目地址对成员、项目切换面板、邀请落地页未加入者可见；旧脱敏地址还被迁移为明文。</b>地址属于个人信息，邀请未加入者可见明显超出最小必要。</td>
-          <td class="ref">《运营规范》2.5.12 第1项 告知同意、2.5.12 第3项 住址属个人信息；《个人信息保护法》第 6、28 条；《常见拒绝情形》3.4.1。</td>
-          <td class="act">默认展示省市区/小区（脱敏）；完整地址仅项目成员按需查看；邀请落地页不展示；保留查看日志；旧数据迁移回脱敏口径。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C17</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>process-detail</code> 执行上传；<code>task-maintain</code> 工艺图；<code>evaluation</code>；<code>js/share.js</code> 复制/保存海报；<code>login</code> 微信昵称头像</td>
-          <td><b>相册/摄像头/相册写入/剪贴板/昵称头像等隐私接口未在后台指引声明。</b>真实端会出现接口禁用；保存海报、复制链接、上传照片都会触发对应授权。</td>
-          <td class="ref">《小程序用户隐私保护指引内容介绍》接口—信息映射；《小程序隐私协议开发指南》未声明即禁用。</td>
-          <td class="act">后台勾选“收集你选中的照片或视频信息、访问摄像头、相册仅写入、读取剪贴板、昵称头像”；首次调用前授权；文案说明用途；避免过度申请。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C18</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>agreement.html</code> 与 <code>project-detail</code>/<code>login</code> 对照</td>
-          <td><b>协议文本与实际功能不一致：</b>隐私称成员看脱敏手机号，实际明文；称审批人/管理员看完整手机号（与运营规范冲突）；用户协议称查看他人身份证默认脱敏，实际审批人/管理员可看全号；微信昵称头像“登录时必填”与实际能力不符；“登录即注册加入小程序”含义含糊。</td>
-          <td class="ref">《常见拒绝情形》3.4.1、3.4.5；《运营规范》2.5.12 第6项；《个人信息保护法》第 6 条。</td>
-          <td class="act">统一口径：手机号/身份证默认脱敏；明确管理员/审批人权限边界；修正昵称头像获取方式；定义“加入小程序”是注册平台账号还是加入项目。</td>
-        </tr>
-        <tr data-p="P1" data-cat="隐私与个人信息">
-          <td class="id">C19</td><td><span class="pill p1">P1</span></td><td>隐私与个人信息</td>
-          <td class="pg"><code>my.html</code> / <code>profile.html</code></td>
-          <td><b>没有个人信息导出/复制入口。</b>用户只能查看、修改，不能获取副本。</td>
-          <td class="ref">《个人信息保护法》第 45 条查阅、复制权；《小程序用户隐私保护指引内容介绍》用户权益。</td>
-          <td class="act">提供“导出我的资料/项目记录”（PDF/压缩包）或客服申请通道；说明范围、格式、时限。</td>
-        </tr>
-        <tr data-p="P1" data-cat="提审物料">
-          <td class="id">C20</td><td><span class="pill p1">P1</span></td><td>提审物料</td>
-          <td class="pg"><code>login.html</code> 登录与实名门</td>
-          <td><b>审核人员无法体验完整功能：</b>必须手机号/微信登录，关键动作还要身份证；没有测试账号说明。</td>
-          <td class="ref">《常见拒绝情形》3.3.4：有账号体系需提供测试号（可体验所有功能）；3.3.1 必须是完成品。</td>
-          <td class="act">提供测试账号 + 预置项目/成员/工序；或提供审核专用体验模式（不采集真实信息）；在提审备注中写清体验路径。</td>
-        </tr>
-        <tr data-p="P2" data-cat="内容与运营">
-          <td class="id">C21</td><td><span class="pill p2">P2</span></td><td>内容与运营</td>
-          <td class="pg"><code>js/invite-way.js</code>；<code>wx-invite-poster.html</code></td>
-          <td><b>转发海报/保存海报/二维码多人扫码，本身无利益诱导，边界尚可。</b>但一旦加入“邀请有礼/分享解锁/助力”等，即构成诱导分享；海报在朋友圈传播也存在合规边界。</td>
-          <td class="ref">《运营规范》2.5.1 滥用分享；《常见拒绝情形》3.2.1 诱导分享。</td>
-          <td class="act">保持无奖励、无“分享解锁”；文案避免“邀请有礼”；海报不冒用微信官方标识；朋友圈传播做专项评估。</td>
-        </tr>
-        <tr data-p="P2" data-cat="内容与运营">
-          <td class="id">C22</td><td><span class="pill p2">P2</span></td><td>内容与运营</td>
-          <td class="pg"><code>my.html</code> 客服；<code>agreement.html</code> 联系方式</td>
-          <td><b>客服可用性不足：</b>工作时间 9:00–18:00，无离线提示/自动回复/工单；协议邮箱与电话为占位。用户投诉可能长时间无人响应。</td>
-          <td class="ref">《运营规范》2.1.1 提供有效联系方式、2.3.12 披露投诉渠道；《客服消息使用指南》48 小时/5 条、1 分钟/2 条。</td>
-          <td class="act">替换真实邮箱/电话；配置自动回复与离线留言；建立投诉工单与 SLA；客服人员绑定与培训；48 小时内回复。</td>
-        </tr>
-        <tr data-p="P2" data-cat="提审物料">
-          <td class="id">C23</td><td><span class="pill p2">P2</span></td><td>提审物料</td>
-          <td class="pg">各弹层；<code>my.html</code> 退出登录</td>
-          <td><b>弹层可关闭与退出账户基本具备，但需全量核对。</b>授权、编辑、注销、绑定等弹层若个别无法关闭，会被审核拒绝。</td>
-          <td class="ref">《常见拒绝情形》3.6.2 浮层/弹窗可关闭；3.5.5 有账户体系必须提供易于发现的“退出”选项。</td>
-          <td class="act">全量自查遮罩点击/关闭按钮；确保审核路径可返回；退出登录入口明显。</td>
-        </tr>
-        <tr data-p="P2" data-cat="内容与运营">
-          <td class="id">C24</td><td><span class="pill p2">P2</span></td><td>内容与运营</td>
-          <td class="pg">施工图片、邀请海报、项目名/地址</td>
-          <td><b>用户上传图片可能含广告、网址、二维码或虚假内容。</b>邀请海报含小程序码属功能必要，但施工图片中的广告/二维码需要治理。</td>
-          <td class="ref">《常见拒绝情形》3.2.9 图片不得含广告/网址/虚假内容；3.2.5；《运营规范》2.3.10。</td>
-          <td class="act">上传审核 + 敏感词；禁止施工图片中的广告二维码；海报文案真实；违规内容下架。</td>
+          <td class="q">权限矩阵残留三处表述重叠：①“普通成员（全部施工流程只读）”与“被授权成员（切为全部范围）”语义接近；②<code>功能清单</code>“仅查看：以上皆非的项目成员”未与 part / all 对应；③项目动态全员可见，但工序按 part 过滤，出现“看得见记录、点不开工序”。</td>
+          <td class="loc">PRD <code>js/prd.js L1984-L1986</code>（已改“全部施工流程”）；<code>功能清单.html L511</code>；<code>功能清单.html L310</code>；<code>store.js visibleProjectTasks L1374-L1401</code></td>
+          <td class="fix">补一行“仅查看”与 part/all 的对应关系；动态跳转时对无权限工序给出“无查看权限”提示，或动态按 part 收敛（二选一）。</td>
+          <td class="who">产品</td>
+          <td class="rev"><span class="rv no">不影响过审（业务决策）</span></td>
         </tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section id="business">
-  <h2>3. 业务规则缺口（影响开发实现）</h2>
-  <p class="lead">这一章不讨论“页面好不好看”，只列会逼着后端改表、改接口、改状态机的规则缺口。每条都标了原型/PRD 的现有口径与冲突点。</p>
-  <div class="toolbar">
-    <select id="catSel2" onchange="applyFilter()">
-      <option value="all">全部分类</option>
-      <option>权限与角色</option>
-      <option>流程与状态</option>
-      <option>数据与留存</option>
-      <option>邀请与审批</option>
-      <option>评价与消息</option>
-      <option>工程实现</option>
-    </select>
-    <input id="q2" type="search" placeholder="搜索业务主题，例如：移交 / 移除成员 / 驳回 / 留存" oninput="applyFilter()">
-    <span class="count" id="countBiz"></span>
-  </div>
+<!-- ================= 三 ================= -->
+<section>
+  <h2>三、研发与后台前置（8 条）<span class="n">研发 / 后台 / 业务方</span></h2>
   <div class="tablewrap">
-    <table id="bizTable">
-      <thead>
+    <table>
+      <thead><tr><th>问题</th><th>位置</th><th>怎么改</th><th>谁做</th><th>是否影响过审</th></tr></thead>
+      <tbody>
         <tr>
-          <th style="width:54px">编号</th><th style="width:58px">优先级</th><th style="width:94px">分类</th>
-          <th style="width:210px">主题 / 页面</th><th>现状与缺口</th><th style="width:300px">建议规则 / 需拍板</th>
+          <td class="q">隐私指引未配置、隐私接口未声明，原型只有自定义弹窗。</td>
+          <td class="loc">C03、C17｜后台指引 + 相册/摄像头/剪贴板/昵称头像声明</td>
+          <td class="fix">后台逐项配置并接 <code>getPrivacySetting</code> / <code>agreePrivacyAuthorization</code>。</td>
+          <td class="who">运营 + 前端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-      </thead>
-      <tbody>
-        <tr data-p="P0" data-cat="权限与角色">
-          <td class="id">B01</td><td><span class="pill p0">P0</span></td><td>权限与角色</td>
-          <td class="pg">平台管理员；<code>store.js</code> <code>canViewProject</code> L1215；PRD 公共规则 L1768-1815</td>
-          <td><b>“管理员可查看全部项目”与实现/项目授权规则冲突。</b><code>canViewProject</code> 只认成员、创建人、项目审批授权，没有 <code>isAdmin</code> 兜底；管理员若非项目成员且未获授权，看不到项目。PRD 注释又承认“未获项目级授权按未加入处理”。同时“管理员可编辑备注”也要先能进入项目。</td>
-          <td class="act"><b>必须拍板：</b>管理员是否全量可见项目。<br>若否：删除“全部项目”表述，管理员仅按项目授权；若是：增加 <code>isAdmin</code> 受控访问 + 审计日志 + 敏感信息脱敏 + 明确“只读/可操作”边界。不要保留两套口径。</td>
+        <tr>
+          <td class="q">举报工单与内容过滤仍在本地，无法举证处理。</td>
+          <td class="loc">C06｜<code>report.html</code> 本地工单、关键词占位</td>
+          <td class="fix">服务端工单表 + 状态机，接 <code>msgSecCheck</code> / <code>mediaCheckAsync</code>。</td>
+          <td class="who">后端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P0" data-cat="权限与角色">
-          <td class="id">B02</td><td><span class="pill p0">P0</span></td><td>权限与角色</td>
-          <td class="pg">新成员默认权限；PRD 公共规则 L1792-1798；项目详情权限表 L893-906</td>
-          <td><b>新成员默认权限三处不一致：</b>一处写“默认仅参与施工流程工序项（part）”；同一张表又写“普通成员：所在项目内容，只读”；项目详情又写“普通成员可查看项目/流程/成员”。<code>perm</code> 的 <code>all/part</code> 与 <code>flowPerm/approvePerm</code> 的组合关系也没有唯一矩阵。</td>
-          <td class="act">输出唯一权限矩阵：<b>查看范围（全部 / 仅参与）× 功能权限（审批 / 维护流程 / 备注）× 业务操作（执行/确认/评价）</b>；明确默认 part、动态/成员/地址/身份证可见性；创建人如何调整；前端与后端共用同一矩阵。</td>
+        <tr>
+          <td class="q">协议主体、客服邮箱/电话、第三方清单、期限表仍为“待补”。</td>
+          <td class="loc">C08、C11、C22｜<code>agreement.html L66-L68、L165</code></td>
+          <td class="fix">替换真实信息与期限/共享清单，替换后回归协议全文。</td>
+          <td class="who">业务方 + 法务</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P0" data-cat="权限与角色">
-          <td class="id">B03</td><td><span class="pill p0">P0</span></td><td>权限与角色</td>
-          <td class="pg"><code>store.js</code> <code>removeProjectMember</code> L1304-1338、<code>memberAffectedProcCount</code> L1340；项目详情「移除成员」</td>
-          <td><b>移除成员只清权限与邀请，不处理工序归属。</b>若该成员是执行人/确认人/评价人：进行中/确认中工序会变成无人可操作的孤儿；待确认永久卡住；评价人无法评价；历史记录保留但无人接手。当前只弹“受影响工序数”，没有后续处置。</td>
-          <td class="act">移除前强制改派或阻止；提供批量改派；确认中工序由创建人重新指定确认人（审计）；评价人自动改派/通知；明确被移除成员的历史记录保留与访问边界；后端用事务处理“移除 + 改派 + 邀请失效”。</td>
+        <tr>
+          <td class="q">名称偏通用，类目、备案、简介未核对一致性。</td>
+          <td class="loc">C10｜小程序后台</td>
+          <td class="fix">改名“品牌词 + 功能词”，类目选装修/装饰，备案与简介对齐。</td>
+          <td class="who">业务方 + 运营</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P0" data-cat="权限与角色">
-          <td class="id">B04</td><td><span class="pill p0">P0</span></td><td>权限与角色</td>
-          <td class="pg"><code>store.js</code> <code>closeAccount</code> L1412-1436、<code>ownerSuccessor</code> L1382；<code>profile.html</code> 注销</td>
-          <td><b>创建人只能“注销时自动移交”，没有主动移交/失联接管。</b>继任者按 <code>perm</code> 分数与成员顺序选出，未征得接收人同意；<code>ownerClosed</code>（项目无其他成员）后 <code>ownerId</code> 为空，项目对所有人不可见、无人可管理；创建人离职/失联没有 SOP。</td>
-          <td class="act">增加“项目移交”：创建人发起或管理员强制，接收人确认 + 审计 + 全员通知；明确 ownerClosed 项目的平台接管/归档/删除规则；创建人变更后重算权限；离职交接 SOP。</td>
+        <tr>
+          <td class="q">企业未认证、手机号组件未开通，审核也没有测试账号。</td>
+          <td class="loc">C09、C20｜主体资质与提审材料</td>
+          <td class="fix">完成认证与组件开通；提供测试号 + 预置项目 + 体验路径。</td>
+          <td class="who">业务方</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P0" data-cat="流程与状态">
-          <td class="id">B05</td><td><span class="pill p0">P0</span></td><td>流程与状态</td>
-          <td class="pg"><code>process-detail.html</code> 确认环节；PRD「仅可确认、无驳回」；<code>task-maintain</code> 确认人锁定</td>
-          <td><b>确认环节只有“确认完成”，没有驳回/整改；确认人提交后锁定；没有超时、催办、强制改派。</b>质量不合格只能不确认，工序永久停在“确认中”；确认人离职/失联则卡死。</td>
-          <td class="act"><b>必须拍板：</b>是否接受“无驳回”作为产品风险（建议不接受）。至少增加“确认不通过 + 原因/问题记录”；超时提醒/升级；创建人强制改派（审计）；定义确认人变更与重确认规则。</td>
+        <tr>
+          <td class="q">手机号/身份证脱敏、查看审计、注销后的数据处置都只在前端。</td>
+          <td class="loc">C01、C02、C04、C13、C14、B17｜<code>store.js</code> 本地实现</td>
+          <td class="fix">接口按角色下发脱敏值，完整号鉴权 + 审计表；后台执行注销与处置。</td>
+          <td class="who">后端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P1" data-cat="数据与留存">
-          <td class="id">B06</td><td><span class="pill p1">P1</span></td><td>数据与留存</td>
-          <td class="pg"><code>template-list.html</code> 覆盖替换 L184-201；PRD 模板口径；公共规则 L1786</td>
-          <td><b>“覆盖替换”会物理删除现有全部阶段及执行/确认记录，不可恢复。</b>已完工项目也可覆盖；误操作无法挽回；与施工留痕/举证、隐私政策“法定留存”表述冲突。<b>微信侧无回收站/快照/可恢复要求，此条不构成拒审</b>；风险在举证、告知一致性与误操作。</td>
-          <td class="act"><b>最小留痕：</b>软删除标记（<code>deletedAt/deletedBy/原因</code>）+ 模板变更日志（换前/换后模板、影响记录 ID 与条数）+ 覆盖前确认单（列出将失效的工序与记录数）；仅创建人可操作；已完工/有记录项目限制覆盖或需审批；默认归档旧工序，用户明确选择才删除。<b>不做回收站/版本快照。</b></td>
+        <tr>
+          <td class="q">业务规则尚未落库：软删除与日志、并发幂等、附件 EXIF/内容审核、地址结构、邀请有效期、审批原因、评价修改/申诉、消息触达、手机号唯一、归档、异常兜底。</td>
+          <td class="loc">B06、B08–B16、B18–B20｜数据模型与接口（附件数量/格式、评价人独立性已在原型收口）</td>
+          <td class="fix">按评审结论设计表结构与状态机，关键操作加事务与审计。</td>
+          <td class="who">产品 + 后端</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
-        <tr data-p="P0" data-cat="流程与状态">
-          <td class="id">B07</td><td><span class="pill p0">P0</span></td><td>流程与状态</td>
-          <td class="pg"><code>process-detail.html</code> L682-685、L824-827；PRD 项目状态自动更新</td>
-          <td><b>已完工项目仍可执行/确认/维护，只 toast“不生成额外留痕消息”。</b>项目状态会自动回退“进行中”；验收/结算依据被改变；没有变更记录；已完工变更无法回溯。</td>
-          <td class="act">完工后默认锁定只读；如需变更走“变更单”（原因/审批/记录）；状态回退留痕 + 通知；导出完工快照（PDF/归档）；明确“完工”是否是结算依据。</td>
-        </tr>
-        <tr data-p="P1" data-cat="数据与留存">
-          <td class="id">B08</td><td><span class="pill p1">P1</span></td><td>数据与留存</td>
-          <td class="pg"><code>message-list.html</code> <code>clearRead</code> L394；<code>task-maintain.html</code> L641；项目删除/归档缺失</td>
-          <td><b>删除与留存没有统一规则：</b>“清空已读”物理删除消息；删除阶段/施工项/工序物理删除；没有项目删除/归档；没有保留期限表；项目动态无上限、无清理。与举证、审计、用户删除权/法定义务边界不清。<b>微信不要求回收站，故不构成拒审</b>；但注销时必须以物理删除或匿名化落地（3.4.1、2.5.12 第4项），不能用软删除替代。</td>
-          <td class="act">业务删除用软删除/本人隐藏 + 只追加审计日志；补保留期限表（消息/施工记录/附件/日志）；项目归档/导出；消息“清空”改为本人隐藏；用户主动删除与注销走物理删除或匿名化。<b>不做回收站。</b></td>
-        </tr>
-        <tr data-p="P1" data-cat="工程实现">
-          <td class="id">B09</td><td><span class="pill p1">P1</span></td><td>工程实现</td>
-          <td class="pg">多确认人、多审批人、扫码邀请、执行上传；<code>store.js</code> 本地存储</td>
-          <td><b>没有并发/幂等/离线规则。</b>两人同时确认、两个审批人同时点同意、同一人重复扫码、上传中断、重复提交，都可能产生重复记录或状态覆盖；原型没有服务端锁与事务。</td>
-          <td class="act">服务端唯一约束 + 乐观锁/版本号 + 幂等键；关键操作事务；上传重试/断点；操作日志；前端防重 + 后端二次校验。</td>
-        </tr>
-        <tr data-p="P1" data-cat="工程实现">
-          <td class="id">B10</td><td><span class="pill p1">P1</span></td><td>工程实现</td>
-          <td class="pg"><code>process-detail</code> 执行媒体；<code>task-maintain</code> 工艺图；<code>evaluation</code> 评语</td>
-          <td><b>附件规格缺失：</b>只写“媒体或文字至少一项”，没有数量、大小、格式、时长、压缩、EXIF、存储周期、内容审核规则。真实端会在存储、带宽、审核和隐私（照片定位）上出问题。</td>
-          <td class="act">定义上限（如 9 图/1 视频、单文件 ≤20MB、视频 ≤60s）；压缩/去 EXIF/水印；异步内容审核；失败提示/重试；存储周期与归档。</td>
-        </tr>
-        <tr data-p="P1" data-cat="流程与状态">
-          <td class="id">B11</td><td><span class="pill p1">P1</span></td><td>流程与状态</td>
-          <td class="pg"><code>project-create.html</code> 项目名称/地址；<code>invite-accept.html</code> L271</td>
-          <td><b>项目地址是 4-60 字自由文本，无省市区/POI；项目名可重复、无敏感词；地址明文展示。</b>地址不规范会影响导航与统计；重复名称影响切换；明文地址有隐私风险。</td>
-          <td class="act">省市区 + 详细地址分离；名称重复提示/敏感词；地址默认脱敏、仅成员可见；邀请落地页不展示完整地址。</td>
-        </tr>
-        <tr data-p="P1" data-cat="邀请与审批">
-          <td class="id">B12</td><td><span class="pill p1">P1</span></td><td>邀请与审批</td>
-          <td class="pg"><code>project-invite.html</code>；<code>invite-accept.html</code>；<code>store.js</code> L1084；PRD 边界 L1632-1644</td>
-          <td><b>邀请永久有效、不可撤回、无频率限制；二维码可转发；群分享只有第一个打开者绑定。</b>离职员工/泄露海报长期可申请；群内其他人打开会被判“已处理”；扫码人数可被刷。</td>
-          <td class="act">有效期 + 撤回 + 重置二维码；扫码频率限制/异常告警；群分享提示“仅首位打开者绑定”或改为一人一码；项目级邀请开关。</td>
-        </tr>
-        <tr data-p="P1" data-cat="邀请与审批">
-          <td class="id">B13</td><td><span class="pill p1">P1</span></td><td>邀请与审批</td>
-          <td class="pg"><code>message-list.html</code> 审批卡；<code>project-invite.html</code>；PRD 邀请状态机</td>
-          <td><b>审批只有同意/驳回，驳回不写原因；申请人只看到结果；没有申诉/重新申请规则；多审批人任一人通过即可。</b>驳回不透明、争议难处理；重复申请与审批一致性没有规则。</td>
-          <td class="act">驳回必填原因；结果通知申请人；允许重新申请；定义“或签/会签/回避”；审批操作审计；申请进度可查。</td>
-        </tr>
-        <tr data-p="P1" data-cat="评价与消息">
-          <td class="id">B14</td><td><span class="pill p1">P1</span></td><td>评价与消息</td>
-          <td class="pg"><code>evaluation.html</code>；<code>task-detail.html</code> 评价人指定；PRD 评价规则</td>
-          <td><b>评价规则缺口：</b>评价人可以是执行人/确认人（自我评价）；一次评价不可修改/删除；没有违规处理/申诉；评价人被移除后无法评价；展示范围写“所有人”但未说明匿名/可见边界。</td>
-          <td class="act">明确评价人独立性（建议排除执行人/确认人，或显式允许自评）；一次评价 + 追评/更正；违规删除/申诉；评价人移除自动改派；展示范围/匿名规则。</td>
-        </tr>
-        <tr data-p="P1" data-cat="评价与消息">
-          <td class="id">B15</td><td><span class="pill p1">P1</span></td><td>评价与消息</td>
-          <td class="pg"><code>message-list.html</code>；PRD 数据口径“不做订阅消息”</td>
-          <td><b>关键节点只有站内消息，没有订阅消息/短信/推送。</b>施工验证、审批、完工提醒，用户不打开小程序就收不到；消息还可能被“清空已读”删掉。</td>
-          <td class="act">接入订阅消息（一次性/长期）并申请模板；关键节点短信兜底（需同意）；消息保留期限；未读提醒；重要通知不可被本人清空（或可恢复）。</td>
-        </tr>
-        <tr data-p="P1" data-cat="权限与角色">
-          <td class="id">B16</td><td><span class="pill p1">P1</span></td><td>权限与角色</td>
-          <td class="pg"><code>store.js</code> <code>saveProfile</code> L1523、<code>ensureRegistered</code> L1056；<code>profile.html</code> 更换手机号</td>
-          <td><b>手机号没有唯一性校验：</b><code>saveProfile</code> 可改成他人号码；<code>ensureRegistered</code> 按手机号匹配，可能登录到别人的账号；姓名变更不改历史快照；微信/手机号双账号没有合并规则；注销后重注册是新 ID。</td>
-          <td class="act">手机号唯一索引 + 验证码；姓名变更留痕/快照策略；账号合并/解绑规则；注销重注册说明；后端事务。</td>
-        </tr>
-        <tr data-p="P1" data-cat="工程实现">
-          <td class="id">B17</td><td><span class="pill p1">P1</span></td><td>工程实现</td>
-          <td class="pg"><code>app.js</code> <code>?logged=1</code>；<code>demoRole</code>；页面内 <code>canX</code> 判定；localStorage</td>
-          <td><b>权限判定目前全在前端，且保留演示绕过参数。</b>生产若保留 <code>?logged=1</code>、演示角色切换、可改 localStorage，就能越权查看/操作；接口层没有鉴权。</td>
-          <td class="act">后端统一鉴权；移除演示参数/工具；接口级权限校验；审计；上线前安全测试/渗透测试。</td>
-        </tr>
-        <tr data-p="P1" data-cat="流程与状态">
-          <td class="id">B18</td><td><span class="pill p1">P1</span></td><td>流程与状态</td>
-          <td class="pg"><code>store.js</code> <code>derivedProjectStatus</code> L715；项目列表/切换面板</td>
-          <td><b>项目状态只有进行中/已完工，且由工序完成度自动派生：</b>空项目永远“进行中”；没有归档/关闭；已完工后新增工序自动回退；成员数含 owner；V2 统计按可见工序。没有“项目删除/恢复”规则。</td>
-          <td class="act">增加“已归档/已关闭”；完工需确认；统计口径表；归档只读；项目删除/恢复规则；空项目清理策略。</td>
-        </tr>
-        <tr data-p="P2" data-cat="流程与状态">
-          <td class="id">B19</td><td><span class="pill p2">P2</span></td><td>流程与状态</td>
-          <td class="pg"><code>store.js</code> <code>canStartProcess</code> L827；<code>task-maintain</code> 排序；PRD 工序创建人 L1283</td>
-          <td><b>工序依赖只有“同一施工项内顺序/并行 + 末道验收”，跨施工项无依赖；排序变更会影响前序判定；PRD 说“工序创建人=项目创建人”，但被授予维护流程权限的成员也能建流程。</b>依赖模型与“谁能配置执行人/确认人/评价人”没有统一。</td>
-          <td class="act">明确依赖模型与排序变更校验；统一“流程维护者”能力（结构 + 人员配置 + 评价人）或明确 owner 专属；文档化“工序创建人”定义。</td>
-        </tr>
-        <tr data-p="P2" data-cat="工程实现">
-          <td class="id">B20</td><td><span class="pill p2">P2</span></td><td>工程实现</td>
-          <td class="pg">全局：网络异常/错误页；客服运营；数据备份/迁移/灰度</td>
-          <td><b>异常与运营兜底不足：</b>只有空态，没有网络错误/服务端错误/重试/降级；客服无离线/工单；没有数据备份、迁移、灰度、生产禁用种子的规则。</td>
-          <td class="act">全局错误/重试/降级；客服 SOP/工单/培训；备份/迁移/灰度；生产禁用种子与演示数据；发布检查清单。</td>
+        <tr>
+          <td class="q">生产剥离未执行，客服后台与人工注销 SOP 未配置。</td>
+          <td class="loc">C08、C07、C22｜构建流程 + 客服后台</td>
+          <td class="fix">构建移除演示设施并做提审包检索；绑定客服、自动回复、注销 SOP。</td>
+          <td class="who">前端发布 + 运营</td>
+          <td class="rev"><span class="rv yes">影响过审</span></td>
         </tr>
       </tbody>
     </table>
-  </div>
-</section>
-
-<section id="matrix">
-  <h2>4. 页面 × 问题对照（评审时按页过）</h2>
-  <div class="tablewrap">
-    <table style="min-width:1000px">
-      <thead><tr><th style="width:220px">页面 / 模块</th><th>合规条目</th><th>业务条目</th><th style="width:280px">本页评审重点</th></tr></thead>
-      <tbody>
-        <tr><td><code>login.html</code> 登录/注册</td><td>C03、C08、C09、C17、C18、C20</td><td>B17</td><td>协议勾选保留；补微信隐私授权同步；确认手机号组件主体；清理“演示态”；准备测试账号。</td></tr>
-        <tr><td><code>agreement.html</code> 协议/隐私</td><td>C04、C05、C11、C12、C13、C14、C18、C19、C22</td><td>—</td><td>替换占位主体/联系方式；补保存期限、第三方清单、单独同意、未成年人、导出、投诉 SLA。</td></tr>
-        <tr><td><code>my.html</code> 我的</td><td>C07、C13、C19、C22</td><td>B20</td><td>客服能力口径；注销入口上提；数据导出；客服离线/工单。</td></tr>
-        <tr><td><code>profile.html</code> 个人信息</td><td>C02、C04、C05、C11、C13、C14、C19</td><td>B16</td><td>身份证单独同意/是否收集；注销唯一管理员替代通道；手机号唯一性；姓名变更留痕。</td></tr>
-        <tr><td><code>project-detail.html</code> / V2</td><td>C01、C02、C06、C15、C16、C18、C24</td><td>B01、B02、B03、B05、B07、B18、B19</td><td>手机号/身份证/地址脱敏；管理员可见性；移除成员工序归属；已完工锁定；动态/评价内容安全。</td></tr>
-        <tr><td><code>project-create.html</code></td><td>C16</td><td>B11、B18</td><td>地址结构/脱敏；名称敏感词/重复；初始成员与提醒收件人。</td></tr>
-        <tr><td><code>template-list.html</code> 引用模板</td><td>—</td><td>B06、B08</td><td>覆盖替换改软删除/归档 + 变更日志；覆盖前确认；审计（非提审阻塞）。</td></tr>
-        <tr><td><code>task-maintain.html</code> 阶段维护</td><td>C06、C24</td><td>B03、B06、B08、B19</td><td>删除/覆盖的记录保留；工序/施工项删除影响；排序与依赖；工艺图内容安全。</td></tr>
-        <tr><td><code>task-detail.html</code> 阶段详情</td><td>C06</td><td>B03、B14、B19</td><td>评价人指定/改派；评价人移除；内容安全。</td></tr>
-        <tr><td><code>process-detail.html</code> 工序详情</td><td>C06、C17、C24</td><td>B03、B05、B07、B09、B10</td><td>确认驳回/超时/改派；附件规格/审核；并发幂等；执行人/确认人移除；已完工变更。</td></tr>
-        <tr><td><code>evaluation.html</code> 评价</td><td>C06</td><td>B14、B15</td><td>评价独立性、修改/删除、违规处理、评价人移除、展示范围。</td></tr>
-        <tr><td><code>message-list.html</code> 消息</td><td>C06</td><td>B08、B13、B15</td><td>清空已读改隐藏；审批驳回原因；订阅消息/短信触达；审批通知。</td></tr>
-        <tr><td><code>project-invite.html</code></td><td>C15、C16</td><td>B12、B13</td><td>有效期/撤回/限流；落地页地址脱敏；驳回原因；审批一致性。</td></tr>
-        <tr><td><code>invite-accept.html</code> 落地页</td><td>C15、C16、C18</td><td>B12、B13</td><td>审批前不展示完整地址；永久有效改可配置；实名门/同意；群分享绑定规则。</td></tr>
-        <tr><td><code>wx-invite-chat.html</code> / <code>wx-invite-poster.html</code></td><td>C08、C21</td><td>—</td><td>模拟微信界面仅评审用，不得上线；海报不冒用微信标识；分享无利益诱导。</td></tr>
-        <tr><td>全站 / 后台</td><td>C03、C06、C08、C10、C17、C20、C23</td><td>B09、B17、B20</td><td>隐私指引、类目/备案/名称、内容安全、测试账号、演示参数清理、后端鉴权、异常/备份。</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="decisions">
-  <h2>5. 技术评审建议拍板的问题</h2>
-  <p class="lead">以下 10 个问题不定，开发只能“先按原型做”，后面大概率返工。建议评审会上逐项给结论并记录。</p>
-  <div class="tablewrap">
-    <table style="min-width:1050px">
-      <thead><tr><th style="width:44px">#</th><th style="width:220px">问题</th><th style="width:300px">可选方案</th><th style="width:260px">建议</th><th>影响</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td><b>手机号如何展示？</b></td><td>A. 全员脱敏；B. 仅审批人/管理员可见完整；C. 完全不展示，只留联系按钮。</td><td><b>A</b>（+ 站内联系/中间号）。B 仍与运营规范 2.5.12 第6项 冲突。</td><td>成员列表、查看信息、隐私政策、后端字段权限。</td></tr>
-        <tr><td>2</td><td><b>身份证号是否必须收集？</b></td><td>A. 取消收集；B. 仅本人可见、后台核验；C. 保留现状（审批人/管理员可看全号）。</td><td><b>A 或 B</b>。若保留，必须单独同意 + 全链路脱敏 + 审计；C 不建议。</td><td>实名门、注销、隐私政策、审核问询。</td></tr>
-        <tr><td>3</td><td><b>平台管理员是否全量可见项目？</b></td><td>A. 否，仅按项目授权；B. 是，只读 + 审计；C. 是，可操作。</td><td><b>A</b> 最清晰；若运营需要 B，明确只读/脱敏/审计。</td><td><code>canViewProject</code>、后端鉴权、备注、客服处理。</td></tr>
-        <tr><td>4</td><td><b>确认环节是否加驳回/整改？</b></td><td>A. 保持无驳回；B. 增加“确认不通过 + 原因”；C. 增加完整返工流程。</td><td><b>B</b>（低成本、可闭环）；C 可后续。</td><td>工序状态机、消息、确认人锁定、数据表。</td></tr>
-        <tr><td>5</td><td><b>模板覆盖是否允许物理删除？</b></td><td>A. 保持物理删除；B. 软删除/归档 + 变更日志（不做快照/回收站）；C. 禁止覆盖。</td><td><b>B</b>；已完工/有记录项目禁止覆盖或需额外审批。<b>非提审阻塞</b>，微信无回收站/快照要求。</td><td>数据模型、存储、审计、举证。</td></tr>
-        <tr><td>6</td><td><b>已完工项目是否锁定？</b></td><td>A. 保持可改但留痕；B. 锁定 + 变更单；C. 完全不可改。</td><td><b>B</b>；至少状态回退要留痕并通知。</td><td>项目状态、详情、消息、导出。</td></tr>
-        <tr><td>7</td><td><b>邀请有效期/撤回？</b></td><td>A. 永久有效；B. 7/30 天 + 可撤回；C. 一码一用。</td><td><b>B</b>；二维码支持重置；群分享提示绑定规则。</td><td>邀请表、二维码实例、落地页、风控。</td></tr>
-        <tr><td>8</td><td><b>唯一管理员如何注销？</b></td><td>A. 继续硬阻断；B. 客服人工注销；C. 自动顺位。</td><td><b>B</b>；注销前引导移交管理员；保留操作记录。</td><td>注销流程、客服 SOP、合规。</td></tr>
-        <tr><td>9</td><td><b>移除成员时工序怎么处理？</b></td><td>A. 仅提示；B. 阻止移除；C. 强制改派后移除。</td><td><b>C</b>；确认中工序重新指定确认人；评价人改派。</td><td>成员管理、工序、消息、事务。</td></tr>
-        <tr><td>10</td><td><b>关键通知走什么渠道？</b></td><td>A. 仅站内；B. 订阅消息；C. 订阅消息 + 短信。</td><td><b>B 起步，C 兜底</b>（需用户同意与成本评估）。</td><td>消息、微信能力、运营成本、用户触达。</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="p0">
-  <h2>6. 上线前必须完成（P0 清单）</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>合规侧</h3>
-      <ul class="tight">
-        <li>后台配置《小程序用户隐私保护指引》，前端接入 <code>getPrivacySetting</code>/<code>agreePrivacyAuthorization</code>（C03）。</li>
-        <li>手机号、身份证号、项目地址全链路脱敏；取消对管理员/审批人的全号展示（C01、C02、C16）。</li>
-        <li>身份证收集前单独同意；重新评估是否必须收集（C04）。</li>
-        <li>“实名校验”改称“实名资料登记”，或接入真实核验（C05）。</li>
-        <li>补举报/投诉入口 + 内容安全过滤 + 违规处置（C06）。</li>
-        <li>统一“在线客服/小程序客服”口径，真实端只用原生组件（C07）。</li>
-        <li>替换占位主体/邮箱/电话；清理演示参数、演示控件、模拟微信页（C08）。</li>
-        <li>确认手机号组件主体/认证；准备测试账号与体验路径（C09、C20）。</li>
-        <li>补唯一管理员注销的人工通道与数据处置说明（C13、C14）。</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>业务侧</h3>
-      <ul class="tight">
-        <li>输出唯一权限矩阵，定管理员可见性与新成员默认权限（B01、B02）。</li>
-        <li>移除成员：强制改派/阻止 + 事务 + 审计（B03）。</li>
-        <li>创建人主动移交 + ownerClosed 接管/归档（B04）。</li>
-        <li>确认环节加“不通过 + 原因/超时/改派”（B05）。</li>
-        <li>已完工锁定 + 变更单 + 状态回退留痕（B07）。</li>
-        <li>补并发/幂等/离线/附件规格，后端统一鉴权（B09、B10、B17）。</li>
-      </ul>
-    </div>
-  </div>
-  <div class="note warn"><b>提醒：</b>以上 P0 中有多项需要产品/法务先拍板（是否收集身份证、管理员是否全量可见、是否接受无驳回），不是前端单方面能改。建议评审会先过第 5 章，再排开发。<br><b>B06、B08 已从 P0 调整为 P1：</b>微信规则未要求回收站/快照/删除可恢复，缺这些不会拒审；其风险在举证、告知一致性与误操作，按最小留痕（软删除标记 + 变更日志 + 归档）执行即可，不占用提审前必须关闭的名额。</div>
-</section>
-
-<section id="refs">
-  <h2>7. 依据清单（官方原文与法规）</h2>
-  <div class="card">
-    <h3>微信官方文档</h3>
-    <ol class="tight">
-      <li><a href="https://developers.weixin.qq.com/miniprogram/product/" target="_blank" rel="noopener">《微信小程序平台运营规范》</a>：2.1.1 联系方式、2.2.5 名称识别性、2.3.7 不得提供与微信相同功能、2.3.10 侵权投诉机制、2.3.11 未成年人、2.3.12 如实披露、2.5.1 滥用分享、2.5.7 类目不符、2.5.12 第1项/2.5.12 第3项/2.5.12 第4项/2.5.12 第6项 收集用户隐私（收集前告知同意、不得要求非必要个人信息、用户要求删除、不得向其他用户显示手机号等）。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/product/reject.html" target="_blank" rel="noopener">《微信小程序平台常见拒绝情形》</a>：1.2.1.3 名称通用归纳、2.1.1 类目与核心内容一致、3.1.2 类目功能首页可达、3.1.3 不得超开放类目、3.1.6 不得提供与微信相同功能、3.2.1 诱导分享、3.2.5 虚假/误导、3.2.9 图片广告/网址、3.2.11 内容过滤、3.2.12 误导腾讯关系、3.3.1 完成品、3.3.4 测试号、3.4.1 隐私告知与注销删除、3.4.4 越权披露、3.4.5 未经授权显示头像昵称、3.5.5 退出账户、3.6.2 弹层可关闭。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html" target="_blank" rel="noopener">《小程序隐私协议开发指南》</a>：二.1 后台配置《小程序用户隐私保护指引》、未声明接口禁用；二.2 <code>agreePrivacyAuthorization</code> 同步同意后才可调用隐私接口。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html" target="_blank" rel="noopener">《小程序用户隐私保护指引内容介绍》</a>：处理的信息、第三方插件/服务商、用户权益、存储期限、信息使用规则、对外提供、联系方式。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html" target="_blank" rel="noopener">《手机号快速验证组件》</a>：仅非个人主体且完成认证的小程序开放；不合理要求手机号会被平台处理。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/introduction/custom.html" target="_blank" rel="noopener">《客服消息使用指南》</a>：用户发送信息后 48 小时内 5 条、进入客服会话后 1 分钟内 2 条；客服子商户。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/product/material/" target="_blank" rel="noopener">《小程序开放的服务类目》</a>与<a href="https://developers.weixin.qq.com/doc/oplatform/Third-party_Platforms/2.0/product/Register_Mini_Programs/Category_Reference_Table.html" target="_blank" rel="noopener">《类目参考表》</a>：房地产服务-装修/装饰等；具体以提交时后台类目与材料要求为准。</li>
-      <li><a href="https://developers.weixin.qq.com/miniprogram/product/record/receord_category.html" target="_blank" rel="noopener">《微信小程序备案 · 服务内容选择指引》</a>：生活服务-房地产-房屋装修等备案服务内容需与实际一致。</li>
-    </ol>
-
-    <h3>法律法规（补充依据）</h3>
-    <ol class="tight">
-      <li>《中华人民共和国个人信息保护法》第 5 条（诚信）、第 6 条（最小必要）、第 17 条（告知）、第 28/29 条（敏感个人信息与单独同意）、第 31 条（未成年人）、第 45 条（查阅复制）、第 47 条（删除权）。</li>
-      <li>四部委《App 违法违规收集使用个人信息行为认定方法》：未提供删除个人信息功能/注销渠道等情形。</li>
-      <li>《中华人民共和国网络安全法》第 21 条：网络日志留存不少于六个月（用于安全审计与日志留存设计）。</li>
-    </ol>
-
-    <div class="note"><b>核对说明：</b>微信官方文档页面会更新，且类目、资质、备案材料以提交审核时小程序后台的要求为准。本清单引用的条款以 2026-12-11 可访问的官方页面为准；提审前建议由运营同学在后台再核对一遍类目、隐私指引与备案服务内容。</div>
   </div>
 </section>
 
 <footer>
-  <div>评审清单生成：2026-12-11　｜　范围：<code>miniapp-mix</code> 原型与 <code>js/prd.js</code> / <code>功能清单.html</code> 需求描述　｜　未修改原型代码。</div>
-  <div>建议用法：评审会按第 5 章逐项拍板 → 按第 6 章拆任务 → 开发完成后用第 2、3 章逐条回归；本清单可直接作为提审前自查表。</div>
+  依据：微信《运营规范》《常见拒绝情形》、隐私指引开发指南、《个人信息保护法》。共 13 条待处理（原型层 4、权限口径 1、研发与后台 8）；其中 12 条影响过审，1 条为业务决策不影响过审。驳回、移除成员、创建人移交、管理员查看已实测通过；超时/改派与完工维护已确认按现状写入 PRD，不再列为待办。完整 44 条复核轨迹见归档完整版。
 </footer>
 
 </div>
-<script>
-  var curP = 'all';
-  function setP(btn, p){
-    curP = p;
-    var btns = document.querySelectorAll('.fbtn');
-    for (var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i] === btn);
-    applyFilter();
-  }
-  function applyFilter(){
-    var cat1 = document.getElementById('catSel').value;
-    var cat2 = document.getElementById('catSel2').value;
-    var q1 = (document.getElementById('q').value || '').trim().toLowerCase();
-    var q2 = (document.getElementById('q2').value || '').trim().toLowerCase();
-    filterTable('compTable', curP, cat1, q1, 'countComp');
-    filterTable('bizTable', curP, cat2, q2, 'countBiz');
-  }
-  function filterTable(id, p, cat, q, countId){
-    var table = document.getElementById(id);
-    if (!table) return;
-    var rows = table.tBodies[0].rows, shown = 0;
-    for (var i=0;i<rows.length;i++){
-      var tr = rows[i];
-      var okP = (p === 'all') || (tr.getAttribute('data-p') === p);
-      var okC = (!cat || cat === 'all') || (tr.getAttribute('data-cat') === cat);
-      var okQ = !q || tr.innerText.toLowerCase().indexOf(q) !== -1;
-      var show = okP && okC && okQ;
-      tr.style.display = show ? '' : 'none';
-      if (show) shown++;
-    }
-    var el = document.getElementById(countId);
-    if (el) el.textContent = '显示 ' + shown + ' 条';
-  }
-  applyFilter();
-</script>
 </body>
 </html>

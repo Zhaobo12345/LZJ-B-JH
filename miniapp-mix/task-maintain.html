@@ -16,6 +16,7 @@
   .mini:active { background: var(--bg); }
   .mini.primary { color: var(--primary); border-color: #bcd8ff; background: var(--primary-bg); }
   .mini.danger { color: var(--danger); border-color: #ffd3d0; background: var(--danger-bg); }
+  /* 已完成工序的锁定标识：替代「编辑」按钮（已完成工序不支持编辑） */
 
   /* ===== 施工项卡 ===== */
   .sc { background: #fff; border-radius: var(--r-card); margin: 10px 16px; box-shadow: var(--shadow); overflow: hidden; }
@@ -57,7 +58,6 @@
   .cf-pick { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #fff; }
   .pick-search { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-13); font-family: inherit; outline: none; box-sizing: border-box; margin-bottom: 6px; background: var(--bg); }
   .pick-search:focus { border-color: var(--primary); background: #fff; }
-  .pick-search[disabled] { opacity: .55; cursor: not-allowed; }
   .pick-list { max-height: 148px; overflow-y: auto; }
   .pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 6px; font-size: var(--fs-12); color: var(--text-2); cursor: pointer; }
   .pick-row + .pick-row { border-top: 1px dashed var(--line-light); }
@@ -70,6 +70,12 @@
   .pick-row .pk-radio.on { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
   .pick-row.on { background: var(--primary-bg); border-radius: 6px; }
   .pick-empty { padding: 14px 10px; font-size: var(--fs-12); color: var(--text-3); text-align: center; }
+  /* ===== 锁定态只读展示：仅展示选中人员（不提供搜索与人员列表） ===== */
+  .picked-ro { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  .picked-ro .pk-ro { display: inline-flex; align-items: center; gap: 5px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 9px 3px 4px; font-size: var(--fs-12); color: var(--text); font-weight: 500; }
+  .picked-ro .pk-ro .pk-av { width: 20px; height: 20px; border-radius: 50%; background: var(--primary-bg); color: var(--primary-deep); font-size: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .picked-ro .pk-ro .pk-ck { color: var(--primary); font-weight: 700; font-size: 11px; }
+  .picked-ro .ro-empty { font-size: var(--fs-12); color: var(--text-3); }
   /* ===== 工艺参考示例（一排三张，最多 9 张） ===== */
   .cf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
   .cf-grid:empty { display: none; }
@@ -122,7 +128,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=40"></script>
 <script src="js/form-rules.js?v=3"></script>
 <script src="js/media-spec.js?v=2"></script>
 </head>
@@ -263,11 +269,14 @@ function render() {
     var seq = it.sequential !== false;
     var prs = (it.processes || []).map(function (pr, pi) {
       var st = PROC_ST[pr.status] || PROC_ST.todo;
+      // 已完成的工序不支持编辑与删除：操作入口不展示（弹层与保存层仍有兜底拦截）
+      var ops = pr.status === 'done' ? ''
+        : '<span class="mini" onclick="openForm(\'process\',{itemId:\'' + it.id + '\',procId:\'' + pr.id + '\'})">编辑</span>' +
+          '<span class="mini danger" onclick="askRemove(\'process\',{procId:\'' + pr.id + '\'})">删除</span>';
       return '<div class="pr"><span class="pr-idx">' + (pi + 1) + '</span>' +
         '<span class="pr-nm">' + esc(pr.name) + '</span>' +
         '<span class="pr-st ' + st[1] + '">' + st[0] + '</span>' +
-        '<span class="mini" onclick="openForm(\'process\',{itemId:\'' + it.id + '\',procId:\'' + pr.id + '\'})">编辑</span>' +
-        '<span class="mini danger" onclick="askRemove(\'process\',{procId:\'' + pr.id + '\'})">删除</span></div>';
+        ops + '</div>';
     }).join('');
     return '<div class="sc"><div class="sc-hd">' +
       '<span class="sc-nm">' + esc(it.name) + '</span>' +
@@ -323,6 +332,8 @@ function openForm(kind, ctx) {
   } else if (kind === 'process') {
     var it2 = Store.findItem(t, ctx.itemId);
     var pr = ctx.procId ? Store.findProcess(t, ctx.procId) : null;
+    // 已完成的工序不支持编辑：操作层兜底拦截（入口不展示，此处防直调与状态竞态）
+    if (pr && pr.status === 'done') { Mix.toast('工序已完成，不支持编辑'); return; }
     title = pr ? '编辑工序' : '增加工序';
     // 三类标准：已有工序取已存值；新增工序按施工项预置默认文案（口径同 service-miniapp 编辑任务）
     var preset = Store.stdPreset(it2 ? it2.name : '');
@@ -347,15 +358,19 @@ function openForm(kind, ctx) {
       '<input class="field-input" id="fName" data-fr="processName" value="' + attr(pr ? pr.name : '') + '" placeholder="如：布线（2–30 字）"></div>' +
       '<div class="field"><div class="field-label"><span>执行人</span><span class="q-ic" onclick="showHint(event,\'执行人负责现场施工与过程记录。\')">?</span>' +
       (execLocked ? '<span class="field-lock">🔒 已开始执行，不可修改</span>' : '') + '</div>' +
+      // 锁定态仅展示选中人员（不提供搜索与人员列表）；未锁定展示搜索 + 全员选择列表
+      (execLocked ? '<div class="picked-ro">' + memberReadonly(formState.executor) + '</div></div></div>' :
       '<div class="cf-pick">' +
-      '<input class="pick-search" id="fExecSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍"' + (execLocked ? ' disabled' : '') + ' oninput="renderExecPick()">' +
-      '<div class="pick-list" id="fExecutorList"></div></div></div>' +
+      '<input class="pick-search" id="fExecSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍" oninput="renderExecPick()">' +
+      '<div class="pick-list" id="fExecutorList"></div></div></div>') +
       '<div class="field"><div class="field-label"><span>确认人（可多选，最多 ' + Store.CONFIRMERS_MAX + ' 人）</span>' +
       '<span class="q-ic" onclick="showHint(event,\'确认方式由是否选择确认人直接决定：<b>未选择确认人 = 无需确认</b>（执行完成即工序完成），选择后需全部确认人确认才算完成。<br><br>确认人负责结果核验与验收确认，可确认通过或驳回（驳回原因必填，状态仍为确认中，可再次确认）；全部确认人当前结论均为通过后工序完成。<br><br><b>施工项内最后一个工序自动作为验收工序</b>：需其余工序全部完成才可执行，验收通过后方可评价。\')">?</span>' +
       (cfLocked ? '<span class="field-lock">🔒 ' + (pr.status === 'done' ? '工序已完成' : '确认中') + '，确认人不可修改</span>' : '') + '</div>' +
+      // 锁定态仅展示选中确认人（不提供搜索与人员列表）；未锁定展示搜索 + 全员多选列表
+      (cfLocked ? '<div class="picked-ro">' + memberReadonly(formState.confirmers) + '</div></div></div>' :
       '<div class="cf-pick">' +
-      '<input class="pick-search" id="fCfSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍"' + (cfLocked ? ' disabled' : '') + ' oninput="renderCfPick()">' +
-      '<div class="pick-list" id="fConfirmers"></div></div></div>' +
+      '<input class="pick-search" id="fCfSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍" oninput="renderCfPick()">' +
+      '<div class="pick-list" id="fConfirmers"></div></div></div>') +
       '<div class="field"><div class="field-label">执行标准 <span class="req">*</span><span class="q-ic" onclick="showHint(event,\'说明本工序的施工动作、工艺要求与过程控制要点。\')">?</span></div>' +
       '<textarea class="field-textarea" id="fExecStandard" data-fr="execStandard" placeholder="请输入执行标准（10–500 字）">' + esc(execStd) + '</textarea></div>' +
       '<div class="field"><div class="field-label">工艺参考示例（执行标准）<span class="q-ic" onclick="showHint(event,\'最多 9 张，一排三张；单文件 ≤20MB；支持 JPG / PNG / GIF / WebP / HEIC，上传后自动压缩并加水印。\')">?</span></div>' +
@@ -421,6 +436,19 @@ document.addEventListener('click', function () {
 });
 
 /* ---------- 成员模糊搜索选择（确认人多选 / 执行人单选共用）：按姓名 / 个人介绍包含匹配 ---------- */
+/* 锁定态只读胶囊：仅展示选中人员（头像 + 姓名 + ✓），不提供搜索与人员列表 */
+function memberReadonly(names) {
+  var list = Array.isArray(names) ? names : (names ? [names] : []);
+  if (!list.length || !list.filter(function (n) { return n; }).length) {
+    return '<span class="ro-empty">未指定（无需确认）</span>';
+  }
+  return list.filter(function (n) { return n; }).map(function (n) {
+    var u = null;
+    Store.all('users').forEach(function (x) { if ((x.name || '') === n) u = x; });
+    return '<span class="pk-ro"><span class="pk-av">' + esc((n || '?')[0]) + '</span>' +
+      '<span class="pk-nm">' + esc(n) + '</span><span class="pk-ck">✓</span></span>';
+  }).join('');
+}
 function memberMatch(kw, u) {
   if (!kw) return true;
   return (u.name || '').indexOf(kw) >= 0 || String(u.desc || '').indexOf(kw) >= 0;
@@ -519,7 +547,7 @@ function renameRef(type, idx, text) {
   var v = String(text || '').trim();
   list[idx].title = v || ('工艺参考 ' + (idx + 1));
 }
-/* 工艺参考上传：图片 ≤9 张 / 单文件 ≤20MB，压缩 + 水印（A3 不去 EXIF）；失败可重试 */
+/* 工艺参考上传：图片 ≤9 张 / 单文件 ≤20MB，压缩 + 水印；失败可重试 */
 function pickRef(type) {
   var input = document.getElementById('refInput-' + type);
   if (!input) return;
@@ -601,6 +629,8 @@ function submitForm() {
     };
     if (ctx.procId) {
       var pr = Store.findProcess(t, ctx.procId);
+      // 已完成的工序不支持编辑：保存前再次拦截（弹层打开期间被完成的竞态兜底）
+      if (pr && pr.status === 'done') { Mix.hideSheet('editMask'); Mix.toast('工序已完成，不支持编辑'); render(); return; }
       // S6：确认中（confirming）的工序修改确认方式 / 确认人名单时，二次确认后再保存
       var cfChanged = pr && pr.status === 'confirming' &&
         (!!pr.noConfirm !== noCf || JSON.stringify(Store.procConfirmers(pr).slice().sort()) !== JSON.stringify(cfs.slice().sort()));

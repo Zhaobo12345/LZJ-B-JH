@@ -108,7 +108,9 @@
     // 王强 / 李四：身份证号填写时已单独同意（无补同意流程），管理员争议处理可展开完整号
     { id: 'u-wang',  name: '王强', craft: '水电施工主力，10 年经验', phone: '13912345678', idCard: '610101199003071234', idCardConsent: true, idCardConsentAt: '2026-12-01 10:00', idCardConsentVersion: 'v1', desc: '从事水电施工 10 年', avatar: '王', isAdmin: false },
     { id: 'u-li',    name: '李四', craft: '瓦工，贴砖手艺好',     phone: '13756781234', idCard: '610101199204153321', idCardConsent: true, idCardConsentAt: '2026-12-01 10:05', idCardConsentVersion: 'v1', desc: '瓦工 / 贴砖', avatar: '李', isAdmin: false },
-    { id: 'u-zhao',  name: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
+    { id: 'u-zhao',  name: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false },
+    // 孙磊：已加入小程序、未加入任何项目——演示「小程序内人员邀请」存在可邀请人的效果
+    { id: 'u-sun',   name: '孙磊', craft: '杂工 / 力工，随叫随到', phone: '13567890123', idCard: '', desc: '做杂工 3 年', avatar: '孙', isAdmin: false }
   ];
 
   /* ---------- 用户身份解析（id 优先、姓名回落）----------
@@ -1398,6 +1400,23 @@
       });
     }).filter(function (t) { return (t.items || []).length; });
   }
+  /* 工序查看权限：创建人 / 平台管理员 / 全部流程范围可见全部；仅参与范围只看本人执行、确认、验收的工序 */
+  function canViewProcess(task, itemId, procId, user) {
+    if (!task || !user) return false;
+    var project = find('projects', task.projectId);
+    if (!project) return false;
+    if (isProjectOwner(project, user) || isAdminFallback(project, user)) return true;
+    var uid = user.id;
+    var isMember = (project.memberIds || []).indexOf(uid) !== -1;
+    var scope = (project.perm && project.perm[uid]) || (isMember ? 'part' : 'all');
+    if (scope === 'all') return true;
+    var item = findItem(task, itemId);
+    var proc = item ? findProcess(task, procId) : null;
+    if (!proc) return false;
+    return procExecutorId(proc) === uid ||
+      procConfirmerIds(proc).indexOf(uid) !== -1 ||
+      evaluatorIdOf(item) === uid;
+  }
   function canViewProject(project, user) {
     if (!project || !user) return false;
     if ((project.memberIds || []).indexOf(user.id) !== -1) return true;
@@ -2042,7 +2061,8 @@
     hasIdCardConsent: hasIdCardConsent, logIdCardView: logIdCardView, idCardViewLogs: idCardViewLogs,
     isPlatformAdmin: isPlatformAdmin, isProjectOwner: isProjectOwner, isAdminFallback: isAdminFallback,
     canViewProject: canViewProject, hasPendingJoin: hasPendingJoin,
-    visibleProjectTasks: visibleProjectTasks, logAdminProjectAccess: logAdminProjectAccess,
+    visibleProjectTasks: visibleProjectTasks,
+    canViewProcess: canViewProcess, logAdminProjectAccess: logAdminProjectAccess,
     canMaintainMembers: canMaintainMembers, canMaintainRemarks: canMaintainRemarks, canManageProject: canManageProject, roleLabels: roleLabels,
     hasFlowPerm: hasFlowPerm, canMaintainFlow: canMaintainFlow, setFlowPerm: setFlowPerm,
     hasApprovePerm: hasApprovePerm, canApproveJoin: canApproveJoin, setApprovePerm: setApprovePerm,
