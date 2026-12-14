@@ -233,6 +233,8 @@
   .item-row .idot.doing { background: var(--primary); }
   .item-row .inm { font-size: var(--fs-13); font-weight: 600; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .item-row .imeta { font-size: var(--fs-11); color: var(--text-2); background: #fff; border: 1px solid #eccfa0; border-radius: var(--r-pill); padding: 1px 8px; flex-shrink: 0; }
+  .item-row .ev-go { font-size: var(--fs-11); color: #fff; background: var(--success); border-radius: var(--r-pill); padding: 2px 9px; flex-shrink: 0; cursor: pointer; font-weight: 600; }
+  .item-row .ev-go.view { background: #fff; color: var(--success); border: 1px solid var(--success); padding: 1px 8px; }
   .item-row .ar { font-size: 11px; color: #a98150; transition: transform .2s; flex-shrink: 0; }
   .item-block.collapsed { background: #f9e1bd; }
   .item-block.collapsed .ar { transform: rotate(-90deg); }
@@ -574,6 +576,24 @@ function renderTabBody(p, me) {
 }
 
 /* 阶段卡（状态点 + 名称 + 施工项/工序统计）→ 施工项头行（点击展开/收起）→ 工序行（只读：名称+状态） */
+/* ===== 施工项评价入口：施工项完成且当前用户为被指定评价人本人时，施工项卡头出现「去评价 / 查看评价」；点击不触发折叠 ===== */
+function isItemEvaluated(itemId) {
+  return Store.all('evals').some(function (e) { return e.itemId === itemId; });
+}
+function evalGoBtn(it, t, me) {
+  if (!me || Store.itemStatus(it) !== 'done') return '';
+  var evId = Store.evaluatorIdOf(it);
+  var myId = me.id || Store.userIdByName(me.name);
+  var mine = evId ? evId === myId : (!!it.evaluator && it.evaluator === me.name);
+  if (!mine) return '';
+  var rated = isItemEvaluated(it.id);
+  return '<span class="ev-go' + (rated ? ' view' : '') + '" onclick="event.stopPropagation();goEval(\'' + t.id + '\',\'' + it.id + '\')">' + (rated ? '查看评价' : '去评价') + '</span>';
+}
+function goEval(tid0, iid) {
+  Mix.go('evaluation.html?tid=' + encodeURIComponent(tid0) + '&iid=' + encodeURIComponent(iid) +
+    '&from=' + encodeURIComponent('project-detail.html?id=' + encodeURIComponent(currentId())));
+}
+
 function renderTaskTab(p, me) {
   var tasks = visibleTasks(p);
   // 维护施工流程：项目创建人 或 被授权成员（演示 owner 视角等价）
@@ -619,6 +639,7 @@ function renderTaskTab(p, me) {
           '<div class="idot ' + cls + '">' + mark + '</div>' +
           '<div class="inm">' + it.name + '</div>' +
           '<div class="imeta">' + itDone + '/' + it.processes.length + ' 工序</div>' +
+          evalGoBtn(it, t, me) +
           '<span class="ar">▾</span></div>' +
         '<div class="procs">' + procRows + '</div></div>';
     }).join('');
@@ -1363,6 +1384,14 @@ function loadMoreDyn() {
 function demoRole() { try { return localStorage.getItem('mix_member_demo_role') || 'member'; } catch (e) { return 'member'; } }
 function setDemoRole(r) {
   try { localStorage.setItem('mix_member_demo_role', r); } catch (e) {}
+  if (r === 'member' && !DEMO_EMPTY) {
+    // 普通成员视角：前往「项目详情 V2（仅参与施工流程工序项视角）」页面查看受限效果
+    // （与右侧原型导航「项目详情 V2（仅参与施工流程工序项视角）」为同一页面，?demo=part 强制按 part 成员过滤可见工序）
+    var url = 'project-detail-v2.html?id=' + encodeURIComponent(currentId()) + '&demo=part';
+    if (/(?:^|[?&])logged=1(?:&|$)/.test(location.search)) url += '&logged=1';
+    location.href = url;
+    return;
+  }
   syncDemoRole();
   render();
   Mix.toast(r === 'owner' ? '已切换：项目创建人视角' : '已切换：普通成员视角');
@@ -1535,7 +1564,6 @@ function bindStickyTabs() {
     <div class="mi-row" id="miCraftRow"><div class="mi-k">备注</div><div class="mi-v" id="miCraft"></div></div>
     <div class="mi-row"><div class="mi-k">个人介绍</div><div class="mi-v" id="miDesc"></div></div>
     <div class="mi-row"><div class="mi-k">身份证号</div><div class="mi-v" id="miIdCard"></div></div>
-    <div class="mi-row" style="padding-top:0"><div class="mi-k"></div><div class="mi-v" style="font-size:11px;color:#667085;font-weight:400;text-align:left">姓名由用户自填、仅项目内共享；平台不展示手机号。完整身份证号仅本人与平台管理员（争议处理）可见，查看会记录日志</div></div>
     <div id="miIdCardBtnWrap"></div>
     <div class="mi-row"><div class="mi-k">项目内权限</div><div class="mi-v" id="miPerm"></div></div>
     <div id="miRemoveWrap"></div>

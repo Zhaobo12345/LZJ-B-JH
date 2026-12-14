@@ -9,7 +9,6 @@
   .prof-head { text-align: center; padding: 22px 0 14px; }
   .prof-head .avatar { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: var(--grad-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 27px; box-shadow: 0 8px 18px rgba(22,119,255,.25); }
   .prof-head .n { font-size: 18px; font-weight: 700; }
-  .prof-head .c { font-size: var(--fs-12); color: var(--text-3); margin-top: 4px; }
   .info-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line-light); }
   .info-row:last-child { border-bottom: none; }
   .info-row .k { font-size: var(--fs-13); color: var(--text-2); flex-shrink: 0; }
@@ -69,7 +68,6 @@
     <div class="prof-head">
       <div class="avatar" id="avatar">陈</div>
       <div class="n" id="name">陈庄</div>
-      <div class="c" id="roleLine">平台成员 <span class="profile-status todo" id="completeBadge">资料待登记</span></div>
     </div>
     <div class="group-card">
       <div class="group-title">个人资料（实名与展示）</div>
@@ -225,13 +223,9 @@ function normalizeBind() {
 }
 function render() {
   var u = Mix.currentUser();
-  var done = Store.isProfileComplete(u);
   document.getElementById('avatar').textContent = u.avatar || (u.name || '用').slice(0, 1);
   document.getElementById('name').textContent = u.name || '未填写';
-  var owned = Store.all('projects').filter(function (p) { return Store.isProjectOwner(p, u); }).length;
   var role = Store.isPlatformAdmin(u) ? '平台管理员' : '平台成员';
-  document.getElementById('roleLine').innerHTML = role + (owned ? ' · 发起 ' + owned + ' 个项目' : '') +
-    ' <span class="profile-status ' + (done ? 'done' : 'todo') + '" id="completeBadge">' + (done ? '资料已登记' : '资料待登记') + '</span>';
   document.getElementById('vPlatformRole').textContent = role;
   document.getElementById('vName').textContent = u.name || '未填写';
   document.getElementById('vAvatar').textContent = u.avatar ? '已上传' : '未上传（默认用姓名首字）';

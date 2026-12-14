@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>个人信息 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  .prof-head { text-align: center; padding: 22px 0 14px; }
+  .prof-head .avatar { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: var(--grad-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 27px; box-shadow: 0 8px 18px rgba(22,119,255,.25); }
+  .prof-head .n { font-size: 18px; font-weight: 700; }
+  .prof-head .c { font-size: var(--fs-12); color: var(--text-3); margin-top: 4px; }
+  .info-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line-light); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { font-size: var(--fs-13); color: var(--text-2); flex-shrink: 0; }
+  .info-row .v { font-size: var(--fs-13); color: var(--text); font-weight: 500; text-align: right; margin-left: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .info-row .v.muted { color: var(--text-3); font-weight: 400; }
+  .info-row .edit-ic { color: var(--text-3); margin-left: 6px; font-size: 12px; flex-shrink: 0; }
+  /* 身份证号：敏感个人信息提示 / 单独同意（填写时采集，无补同意与删除操作） */
+  .id-note { font-size: var(--fs-11); color: var(--text-3); line-height: 1.75; padding: 6px 2px 0; }
+  .id-chk { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 2px; cursor: pointer; }
+  .id-chk input { width: 15px; height: 15px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--primary); }
+  .id-chk .id-txt { font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; }
+  .bind-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line-light); }
+  .bind-item .bi-main { min-width: 0; }
+  .bind-item .bi-t { font-size: var(--fs-14); font-weight: 600; }
+  .bind-item .bi-s { font-size: var(--fs-12); color: var(--text-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bind-item .bi-s.on { color: var(--primary); }
+  .bind-act { flex-shrink: 0; margin-left: 12px; border: 1px solid var(--primary); color: var(--primary); background: none; border-radius: var(--r-pill); font-size: var(--fs-12); padding: 5px 14px; }
+  .bind-act.off { border-color: var(--line-light); color: var(--text-3); }
+  .bind-note { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; padding: 10px 16px 0; }
+  .wx-auth { padding: 2px 0; }
+  .wx-auth .wa-tip { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; margin-top: 6px; padding: 0 4px; }
+  .wa-accs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .wa-acc { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line-light); border-radius: var(--r-block); font-size: var(--fs-13); color: var(--text); cursor: pointer; }
+  .wa-acc .wa-av2 { width: 30px; height: 30px; border-radius: 50%; background: var(--grad-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .wa-acc.active { border-color: var(--primary); background: var(--primary-bg); font-weight: 600; }
+  #wxUnbindMask .wa-tip { text-align: left; padding: 0 2px; }
+  /* 更换手机号：验证码校验流程 */
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  #phoneChangeMask .field-hint { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; padding: 4px 2px 0; }
+  #phoneChangeMask .field-input { text-align: left; }
+  /* 注销账号：后果清单 + 知晓勾选（未勾选不可提交） */
+  .ca-stat { font-size: var(--fs-11); color: var(--text-3); text-align: center; }
+  .ca-list { margin: 10px 0 0; padding: 0 0 0 16px; }
+  .ca-list li { font-size: var(--fs-12); color: var(--text-2); line-height: 1.75; }
+  .ca-chk { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 4px; cursor: pointer; }
+  .ca-box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; margin-top: 2px;
+            display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; line-height: 1; }
+  .ca-box.on { background: var(--danger); border-color: var(--danger); }
+  .ca-txt { font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; }
+  .ca-blocked { font-size: var(--fs-12); color: var(--danger); background: #fff1f0; border-radius: 8px; padding: 10px 12px; line-height: 1.75; margin-top: 10px; }
+  /* 微信绑定状态演示开关：手机框外，不影响页面演示与研发参照 */  .demo-bind { position: fixed; z-index: 90; width: 116px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  .demo-bind .db-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 6px; }
+  .demo-bind .db-opt { font-size: 11px; text-align: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; white-space: nowrap; }
+  .demo-bind .db-opt + .db-opt { margin-top: 5px; }
+  .demo-bind .db-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
+</style>
+<script src="js/app.js?v=20"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=39"></script>
+<script src="js/page-nav.js?v=17"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
+</head>
+<body data-title="个人信息" data-back="my.html">
+<div class="phone-frame">
+  <div class="page-body">
+    <div class="prof-head">
+      <div class="avatar" id="avatar">陈</div>
+      <div class="n" id="name">陈庄</div>
+      <div class="c" id="roleLine">平台成员 <span class="profile-status todo" id="completeBadge">资料待登记</span></div>
+    </div>
+    <div class="group-card">
+      <div class="group-title">个人资料（实名与展示）</div>
+      <div class="info-row" onclick="editField('name')"><span class="k">姓名 <span style="color:var(--danger)">*</span></span><span class="v" id="vName">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('avatar')"><span class="k">头像（选填）</span><span class="v muted" id="vAvatar">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('phone')"><span class="k">手机号 <span style="color:var(--danger)">*</span></span><span class="v" id="vPhone">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('idCard')"><span class="k">身份证号（选填）</span><span class="v" id="vIdCard">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('desc')"><span class="k">个人介绍（选填）</span><span class="v muted" id="vDesc">—</span><span class="edit-ic">›</span></div>
+    </div>
+    <div class="group-card">
+      <div class="group-title">角色与账号</div>
+      <div class="info-row"><span class="k">平台角色</span><span class="v muted" id="vPlatformRole">平台成员</span></div>
+      <div class="info-row" onclick="showBind()"><span class="k">账号绑定</span><span class="v muted" id="vBind">—</span></div>
+      <div class="info-row" onclick="showCloseAccount()"><span class="k" style="color:var(--danger)">注销账号</span><span class="v muted">注销后不可恢复</span><span class="edit-ic">›</span></div>
+    </div>
+  </div>
+  <div class="mask" id="editMask">
+    <div class="sheet">
+      <div class="sheet-title" id="editTitle">编辑</div>
+      <div class="field"><input class="field-input" id="editInput" data-fr="desc" placeholder="请输入"></div>
+      <div class="id-note" id="editIdNote" style="display:none">身份证号属于敏感个人信息，用于平台持有方身份核对与争议处理。完整号码仅你本人与平台管理员（争议处理）可见，其他角色仅见脱敏号；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。</div>
+      <label class="id-chk" id="editIdConsentRow" style="display:none">
+        <input type="checkbox" id="editIdConsent">
+        <span class="id-txt">我已阅读并同意上述处理。该同意仅针对身份证号，不与登录协议捆绑。</span>
+      </label>
+      <div class="field-hint" id="editHint"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="saveField()">保存</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('editMask')">取消</div>
+    </div>
+  </div>
+  <div class="mask" id="idConsentMask">
+    <div class="sheet">
+      <div class="sheet-title">身份证号单独同意</div>
+      <div class="id-note">身份证号属于敏感个人信息，将用于平台持有方身份核对与争议处理。完整号码仅你本人与平台管理员（争议处理）可见，其他角色仅见脱敏号；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。你也可以暂不保存完整号，由管理员线下核验。</div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="agreeAndSaveIdCard()">同意并保存</button>
+      <div class="sheet-close" onclick="skipIdCardSave()">暂不保存</div>
+    </div>
+  </div>
+  <div class="mask" id="bindMask">
+    <div class="sheet">
+      <div class="sheet-title">账号绑定</div>
+      <div class="bind-item">
+        <div class="bi-main"><div class="bi-t">微信</div><div class="bi-s" id="wxSub">—</div></div>
+        <button class="bind-act" id="wxActBtn" onclick="wxEntry()">绑定</button>
+      </div>
+      <div class="bind-item" style="border-bottom:none">
+        <div class="bi-main"><div class="bi-t">手机号</div><div class="bi-s on" id="phSub">—</div></div>
+        <button class="bind-act" id="phActBtn" onclick="phEntry()">解绑</button>
+      </div>
+      <div class="bind-note">绑定说明：微信绑定后可免验证码一键登录；手机号用于账号联系与项目邀请。两种渠道至少保留一种登录途径；更换 / 绑定手机号需短信验证码校验。</div>
+      <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="Mix.hideSheet('bindMask')">完成</button>
+    </div>
+  </div>
+  <div class="mask" id="wxAuthMask">
+    <div class="sheet">
+      <div class="sheet-title">微信授权</div>
+      <div class="wx-auth">
+        <div class="wa-accs" id="wxAccList"></div>
+        <div class="wa-tip">选择要绑定的微信账号，「家装服务平台」将获取所选账号的身份（openid），用于免验证码一键登录；绑定后可在个人信息页随时解绑。</div>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="wxAuthAllow()">允许</button>
+      <div class="sheet-close" onclick="wxAuthDeny()">拒绝</div>
+    </div>
+  </div>
+  <div class="mask" id="phoneChangeMask">
+    <div class="sheet">
+      <div class="sheet-title">更换手机号</div>
+      <div id="pcStep1">
+        <div class="field"><input class="field-input" id="pcPhone" type="tel" maxlength="11" placeholder="请输入新手机号"></div>
+        <div class="field-hint">更换后原手机号不再用于账号登录与联系，需短信验证码校验新号；输入后点击「获取验证码」。</div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="pcSendCode()">获取验证码</button>
+        <div class="sheet-close" onclick="pcCancel()">取消</div>
+      </div>
+      <div id="pcStep2" style="display:none">
+        <div class="field"><input class="field-input" id="pcCode" type="tel" maxlength="6" placeholder="请输入短信验证码"></div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="pcConfirm()">确认更换</button>
+        <button class="btn btn-block" id="pcResendBtn" style="margin-top:8px" onclick="pcSendCode()">重新获取</button>
+        <div class="sheet-close" onclick="pcCancel()">取消</div>
+      </div>
+    </div>
+  </div>
+  <div class="mask" id="wxUnbindMask">
+    <div class="sheet">
+      <div class="sheet-title">解绑微信？</div>
+      <div class="wa-tip">解绑后将无法使用微信免验证码一键登录，下次登录需使用手机号验证码；解绑前请确保手机号已绑定，以保证账号可登录。</div>
+      <button class="btn btn-danger btn-block" style="margin-top:12px" onclick="wxUnbindConfirm()">仍要解绑</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('wxUnbindMask')">取消</div>
+    </div>
+  </div>
+  <div class="mask" id="phUnbindMask">
+    <div class="sheet">
+      <div class="sheet-title">解绑手机号？</div>
+      <div class="wa-tip">解绑后将无法使用手机号验证码登录，也无法接收账号联系、项目邀请与短信通知；解绑前请确保微信已绑定，以保证账号可登录。</div>
+      <button class="btn btn-danger btn-block" style="margin-top:12px" onclick="phUnbindConfirm()">仍要解绑</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('phUnbindMask')">取消</div>
+    </div>
+  </div>
+  <div class="mask" id="closeAccMask">
+    <div class="sheet">
+      <div class="sheet-title" id="caTitle">注销账号？</div>
+      <div class="ca-stat" id="caStat">—</div>
+      <div class="ca-blocked" id="caBlocked" style="display:none">你是当前平台上<b>唯一的管理员</b>，暂不支持自助注销。请先由技术人员将管理员身份授予其他成员，再发起注销；也可<b>联系在线客服协助注销</b>：客服核验身份后由后台办理，<b>3 个工作日内告知结果</b>。</div>
+      <button class="btn btn-plain btn-block" id="caServiceBtn" style="display:none;margin-top:8px" onclick="contactServiceForClose()">联系在线客服协助注销</button>
+      <ul class="ca-list" id="caList">
+        <li>姓名、手机号、身份证号等个人资料将被<b>删除</b>，微信与手机号绑定一并解除；</li>
+        <li>你是<b>项目创建人</b>的项目，创建人权限自动移交给项目内权限最高的成员；项目无其他成员时项目保留、不再设创建人；</li>
+        <li>你参与的其他项目将退出，相关审批与流程权限一并移除；已发生的施工记录、确认与评价按法定义务<b>留存</b>；</li>
+        <li>消息、项目动态与评价中的<b>姓名快照同步替换为「已注销用户」</b>；</li>
+        <li>注销后<b>不可恢复</b>，再次登录将作为新账号重新注册。</li>
+      </ul>
+      <div class="ca-chk" id="caChk" onclick="toggleCaChk()">
+        <span class="ca-box" id="caBox"></span>
+        <span class="ca-txt">我已知晓上述后果，确认注销本账号</span>
+      </div>
+      <button class="btn btn-danger btn-block" id="caConfirmBtn" disabled onclick="doCloseAccount()">确认注销</button>
+      <div class="sheet-close" onclick="Mix.hideSheet('closeAccMask')">取消</div>
+    </div>
+  </div>
+</div>
+<!-- 账号绑定状态演示开关：手机框外（贴手机框右侧），与身份切换控件同款，不影响页面演示与研发参照 -->
+<div class="demo-bind" id="demoBind">
+  <div class="db-title">微信绑定演示</div>
+  <div class="db-opt" id="dbOn" onclick="setDemoWx(true)">微信已绑定</div>
+  <div class="db-opt" id="dbOff" onclick="setDemoWx(false)">微信未绑定</div>
+  <div class="db-title" style="margin-top:8px">手机号绑定演示</div>
+  <div class="db-opt" id="dbPhOn" onclick="setDemoPhone(true)">手机号已绑定</div>
+  <div class="db-opt" id="dbPhOff" onclick="setDemoPhone(false)">手机号未绑定</div>
+</div>
+<script>
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('profile.html'); return; }
+  // 演示入口 ?wx=1 / ?wx=0：强制设定微信绑定初始状态并持久化
+  // 渠道约束：双未绑定不可达（都未绑定无法登录进入本页），故 ?wx=0 在手机号未绑定时自动忽略
+  var wxParam = new URLSearchParams(location.search).get('wx');
+  if (wxParam === '1' || wxParam === '0') {
+    var cu = Mix.currentUser();
+    if (wxParam === '1' || cu.phone) {
+      Store.saveProfile({ wxBound: wxParam === '1', wxNick: wxParam === '1' ? (cu.name || '微信用户') : '' });
+    }
+  }
+  normalizeBind();
+  render();
+  renderDemoBind();
+  placeDemoBind();
+  renderDemoNote();
+})();
+/* 双未绑定不可达（登录前提至少绑定一个渠道）：对历史残留的非法数据自动归一修复 */
+function normalizeBind() {
+  var u = Mix.currentUser();
+  if (u.phone || wxBound() !== false) return;
+  if (u.phoneBak) Store.saveProfile({ phone: u.phoneBak });                              // 优先恢复解绑前手机号
+  else Store.saveProfile({ wxBound: true, wxNick: u.wxNick || u.name || '微信用户' });   // 否则恢复微信绑定
+}
+function render() {
+  var u = Mix.currentUser();
+  var done = Store.isProfileComplete(u);
+  document.getElementById('avatar').textContent = u.avatar || (u.name || '用').slice(0, 1);
+  document.getElementById('name').textContent = u.name || '未填写';
+  var owned = Store.all('projects').filter(function (p) { return Store.isProjectOwner(p, u); }).length;
+  var role = Store.isPlatformAdmin(u) ? '平台管理员' : '平台成员';
+  document.getElementById('roleLine').innerHTML = role + (owned ? ' · 发起 ' + owned + ' 个项目' : '') +
+    ' <span class="profile-status ' + (done ? 'done' : 'todo') + '" id="completeBadge">' + (done ? '资料已登记' : '资料待登记') + '</span>';
+  document.getElementById('vPlatformRole').textContent = role;
+  document.getElementById('vName').textContent = u.name || '未填写';
+  document.getElementById('vAvatar').textContent = u.avatar ? '已上传' : '未上传（默认用姓名首字）';
+  document.getElementById('vPhone').textContent = u.phone || '未填写';
+  document.getElementById('vIdCard').textContent = u.idCard || '未填写';
+  document.getElementById('vDesc').textContent = u.desc || '未填写';
+  renderBindRow();
+}
+/* ---------- 账号绑定：微信绑定/解绑 + 手机号更换 ---------- */
+function loginMethod() { return localStorage.getItem('mix_login_method') || ''; }
+function wxBound() {
+  var u = Mix.currentUser();
+  if (u.wxBound === true || u.wxBound === false) return u.wxBound;   // 显式设置过以设置值为准
+  return loginMethod() === 'wechat';                                  // 未设置过：微信登录默认已绑定微信
+}
+function renderBindRow() {
+  var el = document.getElementById('vBind');
+  if (el) el.textContent = '微信' + (wxBound() ? '已绑定' : '未绑定') + ' / 手机号' + (Mix.currentUser().phone ? '已绑定' : '未绑定');
+  renderDemoBind();   // 同步手机框外演示控件高亮
+}
+function showBind() { Mix.showSheet('bindMask'); renderBind(); }
+function renderBind() {
+  var u = Mix.currentUser();
+  var bound = wxBound();
+  document.getElementById('wxSub').textContent = bound
+    ? '已绑定 · ' + (u.wxNick || u.name || '微信用户')
+    : '未绑定 · 绑定后可免验证码一键登录';
+  document.getElementById('wxSub').classList.toggle('on', bound);
+  var btn = document.getElementById('wxActBtn');
+  btn.textContent = bound ? '解绑' : '绑定';
+  btn.classList.toggle('off', bound);
+  document.getElementById('phSub').textContent = u.phone ? '已绑定 · ' + u.phone : '未绑定';
+  document.getElementById('phSub').classList.toggle('on', !!u.phone);
+  var phBtn = document.getElementById('phActBtn');
+  phBtn.textContent = u.phone ? '解绑' : '绑定';
+  phBtn.classList.toggle('off', !u.phone);
+  renderBindRow();
+}
+/* 手机号绑定 / 解绑入口：绑定走验证码流程（同更换手机号），解绑走二次确认弹层 */
+function phEntry() {
+  var u = Mix.currentUser();
+  if (u.phone) { Mix.showSheet('phUnbindMask'); return; }
+  changePhone();   // 绑定 = 设置新手机号（验证码校验后生效）
+}
+function phUnbindConfirm() {
+  var u = Mix.currentUser();
+  if (!wxBound()) {   // 渠道保护：微信与手机号至少绑定一个
+    Mix.hideSheet('phUnbindMask');
+    Mix.toast('微信与手机号至少绑定一个，请先绑定微信');
+    return;
+  }
+  Store.saveProfile({ phone: '', phoneBak: u.phone || '' });   // 备份原号码便于再绑定恢复
+  Mix.hideSheet('phUnbindMask');
+  renderBind(); render();
+  Mix.toast('手机号已解绑，下次登录请使用微信一键登录');
+}
+/* 绑定 / 解绑入口：绑定走微信授权弹层（多账号可选），解绑走二次确认弹层 */
+function wxEntry() {
+  if (wxBound()) { Mix.showSheet('wxUnbindMask'); return; }
+  renderWxAuth();
+  Mix.showSheet('wxAuthMask');
+}
+var wxPickName = '';
+function renderWxAuth() {
+  var me = Mix.currentUser();
+  wxPickName = me.name || '微信用户';   // 默认预选当前用户
+  var box = document.getElementById('wxAccList');
+  box.innerHTML = Store.all('users').map(function (u) {
+    var n = u.name || '微信用户';
+    return '<div class="wa-acc' + (n === wxPickName ? ' active' : '') + '" data-n="' + n + '" onclick="wxPick(this)">' +
+      '<div class="wa-av2">' + n.slice(0, 1) + '</div><div>微信账号：' + n + '</div></div>';
+  }).join('');
+}
+function wxPick(el) {
+  wxPickName = el.getAttribute('data-n');
+  var list = document.getElementById('wxAccList').children;
+  for (var i = 0; i < list.length; i++) list[i].classList.toggle('active', list[i] === el);
+}
+function wxAuthAllow() {
+  Store.saveProfile({ wxBound: true, wxNick: wxPickName });
+  Mix.hideSheet('wxAuthMask');
+  renderBind(); render();
+  Mix.toast('已绑定微信「' + wxPickName + '」，可免验证码一键登录');
+}
+function wxAuthDeny() {
+  Mix.hideSheet('wxAuthMask');
+  Mix.toast('已取消绑定');
+}
+function wxUnbindConfirm() {
+  var u = Mix.currentUser();
+  if (!u.phone) {   // 渠道保护：至少保留一种登录途径
+    Mix.hideSheet('wxUnbindMask');
+    Mix.toast('请先绑定手机号，以保证账号可登录');
+    return;
+  }
+  Store.saveProfile({ wxBound: false, wxNick: '' });
+  Mix.hideSheet('wxUnbindMask');
+  renderBind(); render();
+  Mix.toast('微信已解绑，下次登录请使用手机号验证码');
+}
+/* 手机框外演示开关：直接切换绑定状态（不走授权/确认弹层，便于纯状态演示）；渠道保护与弹层同源 */
+function setDemoWx(bound) {
+  var u = Mix.currentUser();
+  if (wxBound() === bound) return;
+  if (!bound && !u.phone) {   // 渠道约束：双未绑定不可达，手机号未绑定时禁止解绑微信
+    Mix.toast('微信与手机号至少绑定一个，请先绑定手机号');
+    renderDemoBind();
+    return;
+  }
+  Store.saveProfile({ wxBound: bound, wxNick: bound ? (u.name || '微信用户') : '' });
+  render();   // render 内部已联动 renderBindRow / renderDemoBind，同步信息行、资料卡与徽章
+  if (document.getElementById('bindMask').classList.contains('show')) renderBind();
+  Mix.toast(bound ? '演示：微信已绑定' : '演示：微信已解绑');
+}
+function setDemoPhone(bound) {
+  var u = Mix.currentUser();
+  if (!!u.phone === bound) return;
+  if (!bound && !wxBound()) {   // 渠道保护：微信与手机号至少绑定一个
+    Mix.toast('微信与手机号至少绑定一个，请先绑定微信');
+    renderDemoBind();
+    return;
+  }
+  if (bound) Store.saveProfile({ phone: u.phoneBak || '13800138000' });   // 优先恢复解绑前号码
+  else Store.saveProfile({ phone: '', phoneBak: u.phone || '' });
+  render();   // 同步实名资料手机号行、资料登记状态徽章、信息行摘要与框外控件高亮
+  if (document.getElementById('bindMask').classList.contains('show')) renderBind();
+  Mix.toast(bound ? '演示：手机号已绑定' : '演示：手机号已解绑');
+}
+function renderDemoBind() {
+  var b = wxBound(), p = !!Mix.currentUser().phone;
+  var on = document.getElementById('dbOn'), off = document.getElementById('dbOff');
+  if (on) on.classList.toggle('active', b);
+  if (off) off.classList.toggle('active', !b);
+  var pon = document.getElementById('dbPhOn'), poff = document.getElementById('dbPhOff');
+  if (pon) pon.classList.toggle('active', p);
+  if (poff) poff.classList.toggle('active', !p);
+}
+function placeDemoBind() {
+  var el = document.getElementById('demoBind');
+  var frame = document.querySelector('.phone-frame');
+  if (!el || !frame) return;
+  var r = frame.getBoundingClientRect();
+  var nav = document.querySelector('.page-nav');
+  var navLeft = nav ? nav.getBoundingClientRect().left : window.innerWidth;
+  var w = el.offsetWidth;
+  var left = r.right + 8;                       // 默认贴手机框右侧（手机框外）
+  if (left + w > navLeft - 8) left = Math.max(r.right + 8, navLeft - w - 8);
+  el.style.right = 'auto';
+  el.style.left = left + 'px';
+  el.style.top = (r.top + 60) + 'px';
+  el.style.zIndex = '1001';
+}
+window.addEventListener('resize', placeDemoBind);
+/* ---------- 注销账号 ----------
+   合规依据：《个人信息保护法》第 47 条删除权 + 四部委《App 违法违规收集使用个人信息行为认定方法》
+   将「未提供删除个人信息功能 / 未提供注销渠道」列为违规情形，故需在小程序内提供自助注销入口。
+   数据处置：退出所有项目 → 个人资料删除（匿名化保留 id，避免历史记录引用失效）→ 清登录态回登录页。 */
+function showCloseAccount() {
+  var u = Mix.currentUser();
+  var owned = 0, joined = 0;
+  Store.all('projects').forEach(function (p) {
+    if ((p.memberIds || []).indexOf(u.id) === -1) return;
+    if (p.ownerId === u.id) owned++; else joined++;
+  });
+  document.getElementById('caStat').textContent = '当前账号：' + (u.name || '未填写') + ' · 发起 ' + owned + ' 个项目 / 参与 ' + joined + ' 个项目';
+  // 管理员顺位：平台只剩一个管理员时不可注销（不做管理员自动顺位），只给提示
+  var blocked = Store.isPlatformAdmin(u) && Store.adminCount() <= 1;
+  caBlocked = blocked;
+  document.getElementById('caTitle').textContent = blocked ? '暂不支持注销' : '注销账号？';
+  document.getElementById('caBlocked').style.display = blocked ? '' : 'none';
+  document.getElementById('caServiceBtn').style.display = blocked ? '' : 'none';
+  document.getElementById('caList').style.display = blocked ? 'none' : '';
+  document.getElementById('caChk').style.display = blocked ? 'none' : '';
+  document.getElementById('caConfirmBtn').style.display = blocked ? 'none' : '';
+  caChecked = false;
+  renderCaChk();
+  Mix.showSheet('closeAccMask');
+}
+var caChecked = false, caBlocked = false;
+/* 唯一管理员注销：转人工客服通道（客服核验身份 → 后台注销 → 3 个工作日内告知结果） */
+function contactServiceForClose() {
+  Mix.hideSheet('closeAccMask');
+  Mix.go('my.html?cs=1');
+}
+function toggleCaChk() { caChecked = !caChecked; renderCaChk(); }
+function renderCaChk() {
+  document.getElementById('caBox').classList.toggle('on', caChecked);
+  document.getElementById('caBox').textContent = caChecked ? '✓' : '';
+  document.getElementById('caConfirmBtn').disabled = !caChecked;
+}
+function doCloseAccount() {
+  if (caBlocked) { Mix.toast('平台唯一管理员暂不支持注销'); return; }
+  if (!caChecked) { Mix.toast('请先勾选「我已知晓上述后果」'); return; }
+  var res = Store.closeAccount(Mix.currentUser().id);   // 项目移交 / 成员退出 / 姓名快照脱敏 / 资料匿名化
+  if (res && res.ok === false) {
+    Mix.hideSheet('closeAccMask');
+    Mix.toast(res.reason === 'last-admin' ? '平台唯一管理员暂不支持注销' :
+      (res.reason === 'no-assignee' ? '所在冻结项目需先由管理员接管，再办理注销' :
+        (res.reason === 'pending-work' ? '仍有待办未改派，请刷新后重试' : '注销未完成，请稍后重试')));
+    return;
+  }
+  Mix.hideSheet('closeAccMask');
+  try { localStorage.removeItem('mix_login_method'); } catch (e) {}
+  Mix.doLogout();
+  var msg = '账号已注销';
+  if (res && res.transferred) msg += '，' + res.transferred + ' 个项目已移交';
+  else if (res && res.left) msg += '，已退出 ' + res.left + ' 个项目';
+  Mix.toast(msg);
+  setTimeout(function () { location.href = 'login.html'; }, 900);
+}
+/* 弹层遮罩点击等同取消：点遮罩空白区直接关闭当前浮窗（多弹层叠放时仅命中最上层） */
+function maskCancel(id, fn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('click', function (e) {
+    if (e.target !== el) return;   // 仅遮罩空白区触发，弹层内容不冒泡
+    if (fn) fn(); else Mix.hideSheet(id);
+  });
+}
+maskCancel('editMask');
+maskCancel('bindMask');
+maskCancel('wxUnbindMask');
+maskCancel('phUnbindMask');
+maskCancel('wxAuthMask', wxAuthDeny);        // 遮罩等同「拒绝」
+maskCancel('phoneChangeMask', pcCancel);     // 遮罩等同「取消」（清理倒计时）
+maskCancel('closeAccMask');
+/* 更换手机号：输入新号 → 获取验证码（60s 倒计时）→ 校验验证码 → 换绑成功 */
+var pcTimer = null, pcCode = '', pcSecs = 0;
+function changePhone() {
+  Mix.hideSheet('bindMask');
+  setTimeout(function () {
+    document.getElementById('pcPhone').value = '';
+    document.getElementById('pcCode').value = '';
+    document.getElementById('pcStep1').style.display = '';
+    document.getElementById('pcStep2').style.display = 'none';
+    clearInterval(pcTimer); pcSecs = 0;
+    Mix.showSheet('phoneChangeMask');
+  }, 250);
+}
+function pcSendCode() {
+  var v = (document.getElementById('pcPhone').value || '').trim();
+  if (!/^1\d{10}$/.test(v)) { Mix.toast('请输入 11 位手机号（以 1 开头）'); return; }
+  if (Mix.currentUser().phone === v) { Mix.toast('新手机号不能与当前手机号相同'); return; }
+  pcCode = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('pcStep1').style.display = 'none';
+  document.getElementById('pcStep2').style.display = '';
+  // 演示验证码不进入手机界面，改由手机框外注记条承载
+  Mix.demoNote([
+    '<b>演示验证码：' + pcCode + '</b>',
+    '真实端以短信下发，60 秒内有效',
+    '原型未接入短信服务，验证码由前端随机生成'
+  ]);
+  pcSecs = 60;
+  var btn = document.getElementById('pcResendBtn');
+  btn.disabled = true;
+  btn.textContent = '重新获取（60s）';
+  clearInterval(pcTimer);
+  pcTimer = setInterval(function () {
+    pcSecs--;
+    if (pcSecs <= 0) { clearInterval(pcTimer); btn.disabled = false; btn.textContent = '重新获取'; return; }
+    btn.textContent = '重新获取（' + pcSecs + 's）';
+  }, 1000);
+  Mix.toast('验证码已发送');
+}
+function pcConfirm() {
+  var v = (document.getElementById('pcCode').value || '').trim();
+  if (!v) { Mix.toast('请输入短信验证码'); return; }
+  if (v !== pcCode) { Mix.toast('验证码不正确，请重新输入'); return; }
+  var np = (document.getElementById('pcPhone').value || '').trim();
+  Store.saveProfile({ phone: np });
+  clearInterval(pcTimer);
+  Mix.hideSheet('phoneChangeMask');
+  render();
+  renderBind();   // 无条件同步绑定弹层内的手机号展示（弹层隐藏时仅刷新元素内容，无副作用）
+  Mix.toast('手机号已更换为 ' + np);
+}
+function pcCancel() {
+  clearInterval(pcTimer);
+  Mix.hideSheet('phoneChangeMask');
+  renderDemoNote();
+}
+/* 框外演示注记：默认说明短信验证码的模拟性质；发码后由 pcSendCode 覆盖为具体验证码 */
+function renderDemoNote() {
+  Mix.demoNote([
+    '短信验证码由前端随机生成',
+    '原型未接入真实短信服务，真实端以短信下发'
+  ]);
+}
+var editKey = '', pendingIdCardValue = '';
+function editField(key) {
+  editKey = key;
+  var labels = { name: '姓名', avatar: '头像（选填）', phone: '手机号', idCard: '身份证号（选填）', desc: '个人介绍' };
+  var ruleKeys = { name: 'realName', avatar: 'avatarText', phone: 'phone', idCard: 'idCardOptional', desc: 'desc' };
+  FormRules.setKey(document.getElementById('editInput'), ruleKeys[key] || 'desc');
+  var hints = {
+    name: '必填，真实姓名，用于实名资料登记；项目内成员可见',
+    avatar: '选填，可后续完善；留空则以姓名首字展示（原型演示用首字/emoji）',
+    phone: '必填，11 位手机号，用于账号与项目联系；不在成员列表展示',
+    idCard: '选填，18 位身份证号；完整号仅本人与平台管理员（争议处理）可见，其他角色脱敏',
+    desc: '选填，简单介绍自己，会展示给同项目成员'
+  };
+  var u = Mix.currentUser();
+  var isId = key === 'idCard';
+  document.getElementById('editTitle').textContent = '编辑' + labels[key];
+  document.getElementById('editInput').value = u[key] || '';
+  document.getElementById('editHint').textContent = hints[key];
+  document.getElementById('editIdNote').style.display = isId ? '' : 'none';
+  document.getElementById('editIdConsentRow').style.display = isId ? '' : 'none';
+  document.getElementById('editIdConsent').checked = isId ? Store.hasIdCardConsent(u) : false;
+  Mix.showSheet('editMask');
+}
+function saveField() {
+  var u = Mix.currentUser();
+  var input = document.getElementById('editInput');
+  if (!FormRules.validateEl(input)) return;
+  var v = input.value.trim();
+  if (editKey === 'idCard') {
+    if (!v) {
+      // 已填写后不支持在产品内删除（如需撤回可联系客服）；未填写时清空仅关闭弹层
+      if (u.idCard) { Mix.toast('身份证号填写后不支持删除；如需撤回同意可联系客服处理'); return; }
+      Mix.hideSheet('editMask');
+      return;
+    }
+    if (!/^\d{17}[\dXx]$/.test(v)) { Mix.toast('请输入 18 位身份证号'); return; }
+    if (!document.getElementById('editIdConsent').checked) {
+      pendingIdCardValue = v;
+      Mix.showSheet('idConsentMask');
+      return;
+    }
+    saveIdCardWithConsent(v);
+    return;
+  }
+  if (editKey !== 'desc' && editKey !== 'avatar' && !v) { Mix.toast('此项为必填'); return; }
+  if (editKey === 'phone' && !/^1\d{10}$/.test(v)) { Mix.toast('请输入 11 位手机号'); return; }
+  var patch = {};
+  patch[editKey] = v;
+  if (editKey === 'name' && !u.avatar) patch.avatar = v.slice(0, 1);
+  Store.saveProfile(patch);
+  Mix.hideSheet('editMask');
+  render();
+  Mix.toast('已保存');
+}
+function saveIdCardWithConsent(v) {
+  Store.saveProfile({
+    idCard: v,
+    idCardConsent: true,
+    idCardConsentAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    idCardConsentVersion: 'v1'
+  });
+  pendingIdCardValue = '';
+  Mix.hideSheet('idConsentMask');
+  Mix.hideSheet('editMask');
+  render();
+  Mix.toast('已保存，并记录单独同意');
+}
+function agreeAndSaveIdCard() {
+  if (!pendingIdCardValue) { Mix.showSheet('editMask'); return; }
+  saveIdCardWithConsent(pendingIdCardValue);
+}
+function skipIdCardSave() {
+  pendingIdCardValue = '';
+  Mix.hideSheet('idConsentMask');
+  Mix.hideSheet('editMask');
+  Mix.toast('已暂不保存完整身份证号，可由管理员线下核验');
+}
+</script>
+</body>
+</html>

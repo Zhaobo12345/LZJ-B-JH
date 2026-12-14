@@ -68,12 +68,6 @@
   #memberActMask .act-item .ai-s { font-size: var(--fs-11); color: var(--text-3); margin-top: 2px; }
   #memberActMask .act-item .ai-n { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-  /* ===== 角色切换（演示）控件：手机框外右侧，与 member-list 同款 ===== */
-  .demo-role { position: fixed; top: 50%; transform: translateY(-50%); z-index: 90; width: 112px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); right: 14px; }
-  .demo-role .dr-title { font-size: 11px; color: var(--text-3); text-align: center; margin-bottom: 2px; }
-  .demo-role .dr-opt { font-size: var(--fs-12); text-align: center; padding: 7px 6px; border-radius: 8px; cursor: pointer; color: var(--text-2); border: 1px solid var(--border); background: #fff; }
-  .demo-role .dr-opt + .dr-opt { margin-top: 6px; }
-  .demo-role .dr-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
 
   /* ===== 施工流程 / 动态 横向 Tab（Tab+搜索+筛选整体吸顶；sticky 依赖外层滚动容器，card-wrap 不能 overflow:hidden） ===== */
   .card-wrap { background: #fff; border-radius: var(--r-card); margin: 12px 16px; box-shadow: var(--shadow); }
@@ -204,6 +198,10 @@
   .fr-name .hl, .fr-bc .hl { color: var(--primary); background: var(--primary-bg); border-radius: 3px; padding: 0 2px; }
   .fr-name .fin { font-size: 10px; color: var(--warning); flex-shrink: 0; }
   .fr-bc { display: flex; align-items: center; gap: 4px; font-size: var(--fs-11); color: var(--text-3); margin-top: 3px; min-width: 0; }
+  .fr-eval { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; background: #f0faf2; border-top: 1px solid var(--line-light); cursor: pointer; }
+  .fr-eval span { font-size: var(--fs-12); color: var(--success); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fr-eval b { font-size: var(--fs-12); color: #fff; background: var(--success); border-radius: var(--r-pill); padding: 4px 12px; flex-shrink: 0; font-weight: 600; }
+  .fr-eval b.view { background: #fff; color: var(--success); border: 1px solid var(--success); }
   .bc-stage { color: var(--primary); background: var(--primary-bg); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; cursor: pointer; }
   .bc-sep { color: #c6d0e0; flex-shrink: 0; }
   .bc-item { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -718,6 +716,8 @@ function renderFlatProcList(tasks, q) {
     return ad !== bd ? ad - bd : a._ord - b._ord;
   });
   var doneN = rows.filter(function (r) { return r.pr.status === 'done'; }).length;
+  var lastIdxOfItem = {};   // 每个施工项在平铺清单中最后一行的下标（评价 CTA 挂其下）
+  rows.forEach(function (r, i) { lastIdxOfItem[r.it.id] = i; });
   var pct = rows.length ? Math.round(doneN / rows.length * 100) : 0;
   var hasFilter = q !== '' || flowStatuses.length > 0;
   var html = '<div class="cl-head"><span>共 <b>' + rows.length + '</b> 道工序</span>' +
@@ -731,9 +731,9 @@ function renderFlatProcList(tasks, q) {
   if (!rows.length) {
     return html + '<div class="tab-empty">' + (hasFilter ? '无匹配工序，换个关键词或筛选条件试试' : '暂无工序，可引用模板创建') + '</div>';
   }
-  html += rows.map(function (r) {
+  html += rows.map(function (r, i) {
     var pd = r.pr.status === 'done' ? 'done' : (r.pr.status === 'doing' ? 'doing' : (r.pr.status === 'confirming' ? 'confirming' : ''));
-    return '<div class="fr-row" onclick="openProcess(\'' + r.t.id + '\',\'' + r.it.id + '\',\'' + r.pr.id + '\')">' +
+    var row = '<div class="fr-row" onclick="openProcess(\'' + r.t.id + '\',\'' + r.it.id + '\',\'' + r.pr.id + '\')">' +
       '<span class="pdot ' + pd + '">' + (r.pr.status === 'done' ? '✓' : '') + '</span>' +
       '<div class="fr-main">' +
         '<div class="fr-name"><span class="cl-no">' + (r.idx + 1) + '</span>' +
@@ -742,8 +742,33 @@ function renderFlatProcList(tasks, q) {
         '<div class="fr-bc"><span class="bc-stage" title="进入阶段详情" onclick="event.stopPropagation();openTask(\'' + r.t.id + '\')">' + hlName(r.t.name, q) + '</span>' +
           '<span class="bc-sep">›</span><span class="bc-item">' + hlName(r.it.name, q) + '</span></div></div>' +
       '<span class="pst ' + r.meta.cls + '">' + r.meta.text + '</span></div>';
+    // 施工项评价入口：该施工项最后一道工序行下方（施工项完成且当前用户为被指定评价人本人时）
+    if (lastIdxOfItem[r.it.id] === i) {
+      var ev = evalGoInfo(r.it);
+      if (ev) row += '<div class="fr-eval" onclick="event.stopPropagation();goEval(\'' + r.t.id + '\',\'' + r.it.id + '\')">' +
+        '<span>✓ ' + esc(r.it.name) + ' · ' + (ev.rated ? '已评价' : '可评价') + '</span>' +
+        '<b class="' + (ev.rated ? 'view' : '') + '">' + (ev.rated ? '查看评价' : '去评价') + '</b></div>';
+    }
+    return row;
   }).join('');
   return html;
+}
+/* ===== 施工项评价入口：施工项完成且当前用户为被指定评价人本人时可见；已评价变「查看评价」 ===== */
+function isItemEvaluated(itemId) {
+  return Store.all('evals').some(function (e) { return e.itemId === itemId; });
+}
+function evalGoInfo(it) {
+  var me = Mix.currentUser();
+  if (!me || Store.itemStatus(it) !== 'done') return null;
+  var evId = Store.evaluatorIdOf(it);
+  var myId = me.id || Store.userIdByName(me.name);
+  var mine = evId ? evId === myId : (!!it.evaluator && it.evaluator === me.name);
+  return mine ? { rated: isItemEvaluated(it.id) } : null;
+}
+function goEval(tid0, iid) {
+  var back = 'project-detail-v2.html?id=' + encodeURIComponent(currentId()) + (DEMO_PART ? '&demo=part' : '');
+  Mix.go('evaluation.html?tid=' + encodeURIComponent(tid0) + '&iid=' + encodeURIComponent(iid) +
+    '&from=' + encodeURIComponent(back));
 }
 /* 搜索 / 筛选交互：仅重绘 Tab 内容区，保持输入框焦点；160ms 防抖 + 输入法组合期间跳过 */
 function flowSearch(v) {
@@ -1307,37 +1332,8 @@ function loadMoreDyn() {
   }
 }
 
-/* ---------- 角色切换（演示）：与 member-list 同款，共用开关状态 ---------- */
-function demoRole() { try { return localStorage.getItem('mix_member_demo_role') || 'member'; } catch (e) { return 'member'; } }
-function setDemoRole(r) {
-  try { localStorage.setItem('mix_member_demo_role', r); } catch (e) {}
-  syncDemoRole();
-  render();
-  Mix.toast(r === 'owner' ? '已切换：项目创建人视角' : '已切换：普通成员视角');
-}
-function syncDemoRole() {
-  var r = demoRole();
-  var dm = document.getElementById('drMember'), dow = document.getElementById('drOwner');
-  if (dm) dm.classList.toggle('active', r !== 'owner');
-  if (dow) dow.classList.toggle('active', r === 'owner');
-}
-function placeDemoRole() {
-  var el = document.getElementById('demoRole');
-  var frame = document.querySelector('.phone-frame');
-  if (!el || !frame) return;
-  var r = frame.getBoundingClientRect();
-  var nav = document.querySelector('.page-nav');
-  var navLeft = nav ? nav.getBoundingClientRect().left : window.innerWidth;
-  var w = el.offsetWidth;
-  var left = r.right + 8;                       // 默认贴手机框右侧（手机框外）
-  if (left + w > navLeft - 8) left = Math.max(r.right + 8, navLeft - w - 8);  // 空间不足时贴导航面板左侧，仍保证在手机框外
-  el.style.right = 'auto';
-  el.style.left = left + 'px';
-  el.style.top = (r.top + r.height / 2) + 'px';
-  el.style.transform = 'translateY(-50%)';
-  el.style.zIndex = '1001';                     // 窄屏兜底：不被右侧导航面板遮挡
-}
-window.addEventListener('resize', placeDemoRole);
+/* ---------- 视角判定：本页固定按「仅参与施工流程工序项视角」渲染，不再提供框外角色切换 ---------- */
+function demoRole() { return 'member'; }
 
 /* ---------- 吸顶状态：Tab+搜索区滚过卡头后加投影，与滚动内容分层 ---------- */
 function bindStickyTabs() {
@@ -1372,12 +1368,10 @@ function bindStickyTabs() {
   var lg = document.getElementById('brandLogoWrap');
   if (lg) lg.innerHTML = Mix.brandLogo(36);
   render();
-  // 文档尾部 DOM 解析完成后初始化：底部弹层移入手机框（遮罩与面板限制在 375px 框内展示），角色切换控件贴框定位并同步高亮
+  // 文档尾部 DOM 解析完成后初始化：底部弹层移入手机框（遮罩与面板限制在 375px 框内展示）
   function initOverlay() {
     var frame = document.querySelector('.phone-frame');
     if (frame) document.querySelectorAll('.mask').forEach(function (m) { if (!frame.contains(m)) frame.appendChild(m); });
-    placeDemoRole();
-    syncDemoRole();  // 初始同步角色切换开关高亮（控件 DOM 在启动脚本之后，需在解析完成后执行）
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOverlay);
   else initOverlay();
@@ -1390,11 +1384,6 @@ function bindStickyTabs() {
     closeFilterPanel();
   });
 })();</script>
-<div class="demo-role" id="demoRole">
-  <div class="dr-title">角色切换（演示）</div>
-  <div class="dr-opt" id="drMember" onclick="setDemoRole('member')">普通成员</div>
-  <div class="dr-opt" id="drOwner" onclick="setDemoRole('owner')">项目创建人</div>
-</div>
 <!-- 增加阶段（仅项目创建人） -->
 <div class="mask" id="stageMask">
   <div class="sheet">
@@ -1490,7 +1479,6 @@ function bindStickyTabs() {
     <div class="mi-row" id="miCraftRow"><div class="mi-k">备注</div><div class="mi-v" id="miCraft"></div></div>
     <div class="mi-row"><div class="mi-k">个人介绍</div><div class="mi-v" id="miDesc"></div></div>
     <div class="mi-row"><div class="mi-k">身份证号</div><div class="mi-v" id="miIdCard"></div></div>
-    <div class="mi-row" style="padding-top:0"><div class="mi-k"></div><div class="mi-v" style="font-size:11px;color:#667085;font-weight:400;text-align:left">姓名由用户自填、仅项目内共享；平台不展示手机号。完整身份证号仅本人与平台管理员（争议处理）可见，查看会记录日志</div></div>
     <div id="miIdCardBtnWrap"></div>
     <div class="mi-row"><div class="mi-k">项目内权限</div><div class="mi-v" id="miPerm"></div></div>
     <div id="miRemoveWrap"></div>
