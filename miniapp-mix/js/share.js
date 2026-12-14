@@ -9,7 +9,9 @@
       卡片上没有「描述」字段；好友看到的是 标题 + 封面 + 微信强制的「小程序」标识。
    ③ 单聊转发不返回 shareTicket（仅转发到群聊时才有），
       → 好友点开卡片之前，平台无法得知接收人是谁，分享记录先处于「等待对方打开」态。
-   ④ 落地链接永久有效，仅以「邀请是否已被处理」作为失效判定。
+   ④ 邀请卡片（path）与小程序码长期有效，仅以「邀请是否已被处理」作为失效判定；
+      分享弹层不提供「复制邀请链接」入口——可复制拉起小程序的 URL Link 最长 30 天
+      且单人可访问，与「长期有效」承诺冲突，跨端分发统一走小程序码 / 海报。
 
    共享两个入口（邀请动作就地完成，由 js/invite-way.js 的邀请方式弹层调度）：
      - my.html              小程序层级邀请（我的 → 邀请，加入小程序，无需审批）
@@ -75,7 +77,6 @@
       '<div class="sh-goal">' + esc(goal) + '</div>' +
       '<div class="sh-steps">' + esc(steps) + '</div>' +
       '<button class="btn btn-primary btn-block" style="margin-top:14px" onclick="Mix.share.forward()">转发给好友</button>' +
-      '<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="Mix.share.copyLink()">复制邀请链接</button>' +
       '<div class="sheet-close" onclick="Mix.hideSheet(\'shareMask\')">关闭</div>';
   }
 
@@ -118,7 +119,7 @@
       '真实端「转发给好友」唤起微信原生转发面板，面板一次仅可选 1 个会话（好友或群）',
       '好友收到的是微信会话内的小程序卡片，不在平台消息中心',
       '单聊转发不返回 shareTicket，好友点开前平台不知接收人是谁',
-      '落地链接永久有效，仅以「邀请是否已被处理」判定失效'
+      '邀请卡片 / 小程序码长期有效，仅以「邀请是否已被处理」判定失效'
     ]);
   }
 
@@ -130,19 +131,6 @@
     Mix.toast('已唤起微信转发面板，请选择 1 个会话');
   }
 
-  /* ---------- 复制邀请链接 ---------- */
-  function copyLink() {
-    var iv = w.__MIX_SHARE_IV__;
-    if (!iv) return;
-    var url = sharePath(iv);
-    try {
-      if (w.navigator && w.navigator.clipboard && w.navigator.clipboard.writeText) {
-        w.navigator.clipboard.writeText(url);
-      }
-    } catch (e) {}
-    Mix.toast('邀请链接已复制');
-  }
-
   w.Mix = w.Mix || {};
   w.Mix.share = {
     APP_NAME: APP_NAME,
@@ -151,7 +139,6 @@
     cardHtml: cardHtml,
     sheetHtml: sheetHtml,
     open: open,
-    forward: forward,
-    copyLink: copyLink
+    forward: forward
   };
 })(window);

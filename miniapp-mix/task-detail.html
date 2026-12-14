@@ -66,12 +66,12 @@
   .hd .maint { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: var(--r-pill); background: #fff; color: var(--primary); font-size: 11px; border: none; cursor: pointer; }
   .mode-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; color: var(--text-2); background: var(--bg); margin-left: 6px; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="阶段详情" data-back="project-detail.html">
 <div class="phone-frame">
@@ -164,8 +164,8 @@ function render() {
         } else if (p.status === 'doing') {
           btn = '<button class="op op-ok" onclick="act(\'' + it.id + '\',\'' + p.id + '\',\'submit\')">' + (needConfirm ? '提交确认' : '完成工序') + '</button>';
         } else if (p.status === 'confirming') {
-          // 确认环节仅可确认，不支持驳回
-          btn = '<button class="op op-ok" onclick="act(\'' + it.id + '\',\'' + p.id + '\',\'confirm\')">确认完成</button>';
+          // 点击进入工序详情完成确认 / 驳回（驳回原因必填、驳回后停留确认中可再次确认）
+          btn = '<button class="op op-ok" onclick="act(\'' + it.id + '\',\'' + p.id + '\',\'confirm\')">确认 / 驳回</button>';
         } else {
           btn = '<span class="tag tag-success">✓</span>';
         }

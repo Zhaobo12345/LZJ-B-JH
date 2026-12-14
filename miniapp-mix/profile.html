@@ -62,12 +62,12 @@
   .demo-bind .db-opt + .db-opt { margin-top: 5px; }
   .demo-bind .db-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="个人信息" data-back="my.html">
 <div class="phone-frame">
@@ -78,15 +78,17 @@
       <div class="c" id="roleLine">平台成员 <span class="profile-status todo" id="completeBadge">资料待登记</span></div>
     </div>
     <div class="group-card">
-      <div class="group-title">实名资料</div>
+      <div class="group-title">个人资料（实名与展示）</div>
       <div class="info-row" onclick="editField('name')"><span class="k">姓名 <span style="color:var(--danger)">*</span></span><span class="v" id="vName">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('nickname')"><span class="k">昵称 <span style="color:var(--danger)">主要操作时必填</span></span><span class="v" id="vNickname">—</span><span class="edit-ic">›</span></div>
+      <div class="info-row" onclick="editField('avatar')"><span class="k">头像（选填）</span><span class="v muted" id="vAvatar">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('phone')"><span class="k">手机号 <span style="color:var(--danger)">*</span></span><span class="v" id="vPhone">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('idCard')"><span class="k">身份证号（选填）</span><span class="v" id="vIdCard">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('desc')"><span class="k">个人介绍（选填）</span><span class="v muted" id="vDesc">—</span><span class="edit-ic">›</span></div>
     </div>
     <div class="id-banner" id="idConsentBanner" style="display:none">
       <div class="ib-t">身份证号需要补一次单独同意</div>
-      <div class="ib-d">你的身份证号是在单独同意规则上线前填写的。补同意前，平台管理员和项目审核人员只能看到脱敏号。你也可以删除身份证号，或暂不提供完整号。</div>
+      <div class="ib-d">你的身份证号是在单独同意规则上线前填写的。补同意前，所有角色仅见脱敏号；补同意后也仅你本人与平台管理员（争议处理）可展开。你也可以删除身份证号，或暂不提供完整号。</div>
       <div class="ib-acts">
         <button onclick="agreeHistoryIdConsent()">同意并保留</button>
         <button class="danger" onclick="deleteHistoryIdCard()">删除身份证号</button>
@@ -103,7 +105,7 @@
     <div class="sheet">
       <div class="sheet-title" id="editTitle">编辑</div>
       <div class="field"><input class="field-input" id="editInput" data-fr="desc" placeholder="请输入"></div>
-      <div class="id-note" id="editIdNote" style="display:none">身份证号属于敏感个人信息，用于平台持有方身份核对、项目内身份核对与争议处理。完整号码仅平台管理员和项目审核权限人员可见，其他成员脱敏；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。</div>
+      <div class="id-note" id="editIdNote" style="display:none">身份证号属于敏感个人信息，用于平台持有方身份核对与争议处理。完整号码仅你本人与平台管理员（争议处理）可见，其他角色仅见脱敏号；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。</div>
       <label class="id-chk" id="editIdConsentRow" style="display:none">
         <input type="checkbox" id="editIdConsent">
         <span class="id-txt">我已阅读并同意上述处理。该同意仅针对身份证号，不与登录协议捆绑。</span>
@@ -116,7 +118,7 @@
   <div class="mask" id="idConsentMask">
     <div class="sheet">
       <div class="sheet-title">身份证号单独同意</div>
-      <div class="id-note">身份证号属于敏感个人信息，将用于平台持有方身份核对、项目内身份核对与争议处理。完整号码仅平台管理员和项目审核权限人员可见，其他成员脱敏；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。你也可以暂不保存完整号，由管理员线下核验。</div>
+      <div class="id-note">身份证号属于敏感个人信息，将用于平台持有方身份核对与争议处理。完整号码仅你本人与平台管理员（争议处理）可见，其他角色仅见脱敏号；查看会记录日志。保存期限不设固定年限，按实现目的所必需的最短期限保存；可联系客服撤回同意或删除；拒绝提供不影响加入项目或执行工序。你也可以暂不保存完整号，由管理员线下核验。</div>
       <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="agreeAndSaveIdCard()">同意并保存</button>
       <div class="sheet-close" onclick="skipIdCardSave()">暂不保存</div>
     </div>
@@ -239,14 +241,16 @@ function normalizeBind() {
 function render() {
   var u = Mix.currentUser();
   var done = Store.isProfileComplete(u);
-  document.getElementById('avatar').textContent = u.avatar || (u.name || '用').slice(0, 1);
-  document.getElementById('name').textContent = u.name || '未填写';
+  document.getElementById('avatar').textContent = u.avatar || (u.nickname || u.name || '用').slice(0, 1);
+  document.getElementById('name').textContent = u.nickname || u.name || '未填写';
   var owned = Store.all('projects').filter(function (p) { return Store.isProjectOwner(p, u); }).length;
   var role = Store.isPlatformAdmin(u) ? '平台管理员' : '平台成员';
   document.getElementById('roleLine').innerHTML = role + (owned ? ' · 发起 ' + owned + ' 个项目' : '') +
     ' <span class="profile-status ' + (done ? 'done' : 'todo') + '" id="completeBadge">' + (done ? '资料已登记' : '资料待登记') + '</span>';
   document.getElementById('vPlatformRole').textContent = role;
   document.getElementById('vName').textContent = u.name || '未填写';
+  document.getElementById('vNickname').textContent = u.nickname || '待完善（主要操作前必填）';
+  document.getElementById('vAvatar').textContent = u.avatar ? '已上传' : '未上传（默认用昵称首字）';
   document.getElementById('vPhone').textContent = u.phone || '未填写';
   document.getElementById('vIdCard').textContent = u.idCard || '未填写';
   document.getElementById('vDesc').textContent = u.desc || '未填写';
@@ -558,13 +562,15 @@ function renderDemoNote() {
 var editKey = '', pendingIdCardValue = '';
 function editField(key) {
   editKey = key;
-  var labels = { name: '姓名', phone: '手机号', idCard: '身份证号（选填）', desc: '个人介绍' };
-  var ruleKeys = { name: 'realName', phone: 'phone', idCard: 'idCardOptional', desc: 'desc' };
+  var labels = { name: '姓名', nickname: '昵称', avatar: '头像（选填）', phone: '手机号', idCard: '身份证号（选填）', desc: '个人介绍' };
+  var ruleKeys = { name: 'realName', nickname: 'nickname', avatar: 'avatarText', phone: 'phone', idCard: 'idCardOptional', desc: 'desc' };
   FormRules.setKey(document.getElementById('editInput'), ruleKeys[key] || 'desc');
   var hints = {
-    name: '必填，真实姓名，用于实名资料登记',
-    phone: '必填，11 位手机号，用于账号与项目联系',
-    idCard: '选填，18 位身份证号；完整号仅平台管理员和项目审核权限人员可见，其他成员脱敏',
+    name: '必填，真实姓名，用于实名资料登记；项目内成员可见',
+    nickname: '主要操作前必填（创建项目 / 执行确认 / 评价 / 邀请），2–20 字',
+    avatar: '选填，可后续完善；留空则以昵称首字展示（原型演示用首字/emoji）',
+    phone: '必填，11 位手机号，用于账号与项目联系；不在成员列表展示',
+    idCard: '选填，18 位身份证号；完整号仅本人与平台管理员（争议处理）可见，其他角色脱敏',
     desc: '选填，简单介绍自己，会展示给同项目成员'
   };
   var u = Mix.currentUser();
@@ -578,6 +584,7 @@ function editField(key) {
   Mix.showSheet('editMask');
 }
 function saveField() {
+  var u = Mix.currentUser();
   var input = document.getElementById('editInput');
   if (!FormRules.validateEl(input)) return;
   var v = input.value.trim();
@@ -598,11 +605,12 @@ function saveField() {
     saveIdCardWithConsent(v);
     return;
   }
-  if (editKey !== 'desc' && !v) { Mix.toast('此项为必填'); return; }
+  if (editKey !== 'desc' && editKey !== 'avatar' && !v) { Mix.toast('此项为必填'); return; }
   if (editKey === 'phone' && !/^1\d{10}$/.test(v)) { Mix.toast('请输入 11 位手机号'); return; }
   var patch = {};
   patch[editKey] = v;
-  if (editKey === 'name') patch.avatar = v.slice(0, 1);
+  if (editKey === 'name' && !u.avatar) patch.avatar = v.slice(0, 1);
+  if (editKey === 'nickname' && !u.avatar) patch.avatar = v.slice(0, 1);
   Store.saveProfile(patch);
   Mix.hideSheet('editMask');
   render();

@@ -37,12 +37,12 @@
   .acc-result .t { font-size: var(--fs-17); font-weight: 600; color: var(--text); }
   .acc-result .d { font-size: var(--fs-12); color: var(--text-3); margin-top: 6px; line-height: 1.7; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="接受邀请">
 <div class="phone-frame">
@@ -107,7 +107,7 @@ var ORIGIN_USER_KEY = 'mix_demo_origin_user';
     Mix.demoNote([
       '演示态：未携带真实邀请 token，页面自动生成一条演示邀请以展示落地页形态',
       '真实端由微信卡片带入 iv / t 参数进入，无 token 时展示「邀请链接无效」',
-      '链接永久有效，仅以「邀请是否已被处理」判定失效'
+      '邀请卡片 / 小程序码长期有效，仅以「邀请是否已被处理」判定失效'
     ]);
     renderDemoSwitch();
   }

@@ -43,6 +43,8 @@
       label: '姓名', required: true, min: 2, max: 20, tip: '2–20 字',
       pattern: /^[\u4e00-\u9fa5A-Za-z·\s]+$/, patternTip: '姓名仅支持中文、英文、空格与间隔号'
     },
+    nickname: { label: '昵称', required: true, min: 2, max: 20, tip: '2–20 字' },
+    avatarText: { label: '头像', required: false, min: 0, max: 4, tip: '0–4 字（选填）' },
     phone: {
       label: '手机号', required: true, min: 11, max: 11, tip: '11 位手机号',
       pattern: /^1\d{10}$/, patternTip: '请输入 11 位手机号（以 1 开头）'

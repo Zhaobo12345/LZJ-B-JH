@@ -33,12 +33,12 @@
   .wx-level .wl-opt.active { background: var(--primary); color: #fff; font-weight: 600; border-color: var(--primary); }
   .wx-level .wl-tip { font-size: 10px; color: var(--text-3); line-height: 1.6; margin-top: 8px; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/share.js?v=3"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/share.js?v=4"></script>
 </head>
 <body data-title="微信会话 · 邀请消息" data-back="project-detail.html">
 <div class="phone-frame">
@@ -146,7 +146,7 @@ window.addEventListener('resize', placeWxLevel);
     '本页模拟微信会话窗：好友收到的是小程序卡片，不在平台消息中心',
     '卡片仅 title / imageUrl / path 三个开发者可控字段，无「描述」字段',
     '单聊转发不返回 shareTicket，好友点开前平台不知接收人是谁',
-    '落地链接永久有效，仅以「邀请是否已被处理」判定失效'
+    '邀请卡片 / 小程序码长期有效，仅以「邀请是否已被处理」判定失效'
   ]);
 })();
 </script>

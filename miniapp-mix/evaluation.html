@@ -22,13 +22,27 @@
   .rated .rstar { color: #f5a623; font-size: 14px; letter-spacing: 2px; }
   .sec-title { margin: 16px 16px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text); }
   .sec-title.done { color: var(--success); }
+  /* 评价配图：规格 9 图 / 单文件 ≤20MB，压缩 + 水印（A3 不去 EXIF），失败可重试 */
+  .ev-media { display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0; }
+  .ev-media .mi { width: 52px; height: 52px; border-radius: 8px; position: relative; overflow: hidden; background: #dfe6f2; display: flex; align-items: center; justify-content: center; }
+  .ev-media .mi img { width: 100%; height: 100%; object-fit: cover; }
+  .ev-media .mi.ld { background: #eef2f8; color: var(--text-3); font-size: 10px; }
+  .ev-media .mi.fail { background: var(--danger-bg); color: var(--danger); flex-direction: column; gap: 2px; font-size: 10px; }
+  .ev-media .mi.fail .rt { font-size: 10px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .ev-media .mi .del { position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; border-radius: 0 0 0 8px; cursor: pointer; }
+  .ev-media .add { width: 52px; height: 52px; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; background: #fafbfd; }
+  .ev-tip { font-size: var(--fs-11); color: var(--text-3); line-height: 1.6; margin: -4px 0 8px; }
+  .ev-count { font-size: var(--fs-11); color: var(--text-2); margin-top: 4px; }
+  .ev-thumbs { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .ev-thumbs img { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
+<script src="js/media-spec.js?v=2"></script>
 </head>
 <body data-title="施工项评价" data-back="task-detail.html">
 <div class="phone-frame">
@@ -40,6 +54,7 @@
 var TAGS = ['责任心棒', '服务态度好', '专业能力强'];   // 对齐 service-miniapp 任务评价标签
 var ratings = {};   // itemId -> 星级 1..5
 var tagSel = {};    // itemId -> [标签]
+var evMedia = {};   // itemId -> [{type,src,name,file,state}] 评价配图（规格见 MediaSpec）
 /* 评价归属：入口带 tid/iid 时只看本阶段本施工项；from 决定返回落点 */
 var EQ = new URLSearchParams(location.search);
 var E_TID = EQ.get('tid') || '', E_IID = EQ.get('iid') || '';
@@ -83,9 +98,13 @@ function render() {
     if (existing) {
       var stars = typeof existing.rating === 'number' ? '★'.repeat(existing.rating) + '☆'.repeat(5 - existing.rating) : '';
       return '<div class="ecard"><div class="n">' + esc(x.item.name) + '</div><div class="meta">' + esc(x.task.name) + ' · 评价人：' + esc(existing.evaluator || me.name) + '</div>' +
-        '<div class="rated">✓ 已评价：' + (stars ? '<span class="rstar">' + stars + '</span> ' : ratingText(existing.rating)) +
+        '<div class="rated">✓ 已评价：' +
+        (stars ? '<span class="rstar">' + stars + '</span> ' : ratingText(existing.rating)) +
         ((existing.tags || []).length ? '<br>标签：' + esc(existing.tags.join('、')) : '') +
         (existing.comment ? '<br>评语：' + esc(existing.comment) : '') +
+        ((existing.media && existing.media.length) ? '<div class="ev-thumbs">' + existing.media.map(function (m) {
+          return m.src ? '<img src="' + esc(m.src) + '" alt="评价配图">' : '';
+        }).join('') + '</div>' : '') +
         (existing.time ? '<br>时间：' + esc(existing.time) : '') + '</div></div>';
     }
     var sel = tagSel[eid] || [];
@@ -98,13 +117,65 @@ function render() {
         return '<span class="tag-item' + (sel.indexOf(tag) >= 0 ? ' on' : '') + '" onclick="toggleTag(\'' + eid + '\',\'' + tag + '\')">' + tag + '</span>';
       }).join('') + '</div>' +
       '<textarea id="cmt-' + eid + '" data-fr="comment" placeholder="请填写真实评语（选填，0–200 字）"></textarea>' +
+      '<div class="ev-media" id="evMedia-' + eid + '"></div>' +
+      '<div class="ev-count" id="evCount-' + eid + '">配图 0/9 · 单文件 ≤20MB</div>' +
+      '<div class="ev-tip">支持 JPG / PNG / GIF / WebP / HEIC，可上传现场配图并自动压缩、添加平台水印</div>' +
+      '<button class="btn btn-plain" style="width:100%;margin-top:2px" onclick="pickEvMedia(\'' + eid + '\')">＋ 添加配图</button>' +
+      '<input type="file" id="evInput-' + eid + '" accept=".jpg,.jpeg,.png,.gif,.webp,.heic" multiple hidden>' +
       '<button class="btn btn-primary btn-block" onclick="submit(\'' + eid + '\')">提交评价</button></div>';
   }
   var html = '';
   if (pending.length) html += '<div class="sec-title">待评价（' + pending.length + '）· 点击星星即可评分</div>' + pending.map(card).join('');
   if (finished.length) html += '<div class="sec-title done">已评价（' + finished.length + '）</div>' + finished.map(card).join('');
   document.getElementById('list').innerHTML = html || '<div class="empty"><div class="ic">⭐</div><div class="title">暂无可评价的施工项</div><div class="desc">施工项验收通过后，项目创建人指定你为评价人即可评价</div></div>';
+  pending.forEach(function (x) { renderEvMedia(x.item.id); });
 }
+/* ===== 评价配图：9 图 / 单文件 ≤20MB，压缩 + 水印（A3 不去 EXIF），失败重试 ===== */
+function renderEvMedia(id) {
+  var box = document.getElementById('evMedia-' + id); if (!box) return;
+  var list = evMedia[id] || [];
+  var h = list.map(function (m, i) {
+    if (m.state === 'loading') return '<div class="mi ld">处理中…<span class="del" onclick="delEvMedia(\'' + id + '\',' + i + ')">✕</span></div>';
+    if (m.state === 'fail') return '<div class="mi fail"><span>失败</span><span class="rt" onclick="retryEvMedia(\'' + id + '\',' + i + ')">重试</span><span class="del" onclick="delEvMedia(\'' + id + '\',' + i + ')">✕</span></div>';
+    return '<div class="mi">' + (m.src ? '<img src="' + esc(m.src) + '">' : '📷') +
+      '<span class="del" onclick="delEvMedia(\'' + id + '\',' + i + ')">✕</span></div>';
+  }).join('');
+  var n = list.filter(function (m) { return !m.state; }).length;
+  if (n < MediaSpec.IMG_MAX) h += '<div class="add" onclick="pickEvMedia(\'' + id + '\')">＋</div>';
+  box.innerHTML = h;
+  var cnt = document.getElementById('evCount-' + id);
+  if (cnt) cnt.textContent = '配图 ' + n + '/' + MediaSpec.IMG_MAX + ' · 单文件 ≤20MB';
+}
+function pickEvMedia(id) {
+  var input = document.getElementById('evInput-' + id); if (!input) return;
+  input.value = '';
+  input.onchange = function () {
+    var list = evMedia[id] || (evMedia[id] = []);
+    Array.prototype.slice.call(input.files || []).forEach(function (f) {
+      var n = list.filter(function (m) { return !m.state; }).length;
+      var chk = MediaSpec.check(f, { img: n, video: 0 }, true);
+      if (!chk.ok || chk.type !== 'image') { Mix.toast(chk.ok ? '评价仅支持上传图片' : chk.reason); return; }
+      var item = { type: 'image', name: f.name || '图片', file: f, state: 'loading' };
+      list.push(item); processEvMedia(id, item, f);
+    });
+    renderEvMedia(id);
+  };
+  input.click();
+}
+function processEvMedia(id, item, f) {
+  item.state = 'loading'; renderEvMedia(id);
+  MediaSpec.compress(f, function (err, dataUrl) {
+    if (err) { item.state = 'fail'; item.reason = err; }
+    else { item.state = ''; item.src = dataUrl; }
+    renderEvMedia(id);
+  });
+}
+function retryEvMedia(id, i) {
+  var m = (evMedia[id] || [])[i];
+  if (!m || !m.file) { Mix.toast('请重新选择图片'); return; }
+  processEvMedia(id, m, m.file);
+}
+function delEvMedia(id, i) { if (evMedia[id]) { evMedia[id].splice(i, 1); renderEvMedia(id); } }
 function pick(id, n) {
   ratings[id] = n;
   // 局部更新，避免整页 render 冲掉已输入的评语
@@ -143,9 +214,14 @@ function submit(id) {
     if (!allowed) { Mix.toast('仅被指定的评价人可评价'); render(); return; }
     if (!FormRules.validateEl(document.getElementById('cmt-' + id))) return;
     var cmt = document.getElementById('cmt-' + id).value.trim();
+    var media = evMedia[id] || [];
+    if (media.some(function (m) { return m.state === 'fail' || m.state === 'loading'; })) {
+      Mix.toast('有配图处理失败或仍在处理中，请重试或删除后再提交'); return;
+    }
+    var cleanMedia = MediaSpec.clean(media);
     Store.add('evals', {
       id: Store.uid('ev'), itemId: id, rating: r, tags: tagSel[id] || [], comment: cmt,
-      evaluator: me.name, evaluatorId: myId,
+      media: cleanMedia, evaluator: me.name, evaluatorId: myId,
       time: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16)
     });
     Mix.toast('评价已提交');
@@ -153,7 +229,11 @@ function submit(id) {
   });
 }
 /* 启动必须放在所有 var/function 声明之后：否则 IIFE 提前执行时 tagSel/ratings 尚未赋值，render 会抛错导致列表空白 */
-(function () { if (!Mix.isLoggedIn()) { Mix.requireLogin('evaluation.html'); return; } render(); })();
+(function () {
+  if (!Mix.isLoggedIn()) { Mix.requireLogin('evaluation.html'); return; }
+  Mix.demoNote(['内容安全：真机由后端敏感词过滤，命中即拦截；原型不演示该交互']);
+  render();
+})();
 </script>
 </body>
 </html>

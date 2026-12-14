@@ -19,12 +19,11 @@
     reports: 'mix_reports',
     idViewLogs: 'mix_id_view_logs',
     projectAccessLogs: 'mix_project_access_logs',
-    recycleBin: 'mix_recycle_bin',
     seeded: 'mix_seeded',
     seedVersion: 'mix_seed_version',
     seedFp: 'mix_seed_fingerprint'
   };
-  var SEED_VER = 'v14-p6-confirmrec';   // v14：已完成工序补确认记录（与已确认状态自洽）；v13：工序种子补执行记录（确认中/已完成/执行中演示态）；v12：iv-3 邀请链；v11：m-2 去确认记录
+  var SEED_VER = 'v16-compliance';      // v16：种子补 nickname；身份证完整号仅本人/平台管理员争议处理可见；v15：确认记录加 result(pass/reject) + pr-21 预置驳回演示；v14：已完成工序补确认记录
   // 演示访客身份：仅用于「接受邀请」落地页演示好友视角（非项目成员）。
   // 该身份由演示开关按需写入 users 表，但不参与种子指纹（见 fpData.users），
   // 否则一旦写入就会改变内容指纹、触发整体重建并清空用户已做的演示操作。
@@ -105,12 +104,12 @@
   };
   // 人员种子（模块级）：seed() 落盘用，all('users') 读取时做旧备注 → 新备注的语义迁移
   var SEED_USERS = [
-    { id: 'u-admin', name: '陈庄', craft: '平台管理员，负责项目整体协调', phone: '13800138000', idCard: '', desc: '', avatar: '陈', isAdmin: true },
-    { id: 'u-wang',  name: '王强', craft: '水电施工主力，10 年经验', phone: '13912345678', idCard: '610101199003071234', desc: '从事水电施工 10 年', avatar: '王', isAdmin: false,
+    { id: 'u-admin', name: '陈庄', nickname: '陈庄', craft: '平台管理员，负责项目整体协调', phone: '13800138000', idCard: '', desc: '', avatar: '陈', isAdmin: true },
+    { id: 'u-wang',  name: '王强', nickname: '王强', craft: '水电施工主力，10 年经验', phone: '13912345678', idCard: '610101199003071234', desc: '从事水电施工 10 年', avatar: '王', isAdmin: false,
       idCardConsent: true, idCardConsentAt: '2026-11-20 10:00', idCardConsentVersion: 'v1' },
-    // 李四保留「历史用户未补同意」演示态：管理员/审批人查看其完整身份证号前，需其本人在个人信息页补同意
-    { id: 'u-li',    name: '李四', craft: '瓦工，贴砖手艺好',     phone: '13756781234', idCard: '610101199204153321', desc: '瓦工 / 贴砖', avatar: '李', isAdmin: false },
-    { id: 'u-zhao',  name: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
+    // 李四保留「历史用户未补同意」演示态：平台管理员在争议处理中查看其完整身份证号前，需其本人在个人信息页补同意
+    { id: 'u-li',    name: '李四', nickname: '李四', craft: '瓦工，贴砖手艺好',     phone: '13756781234', idCard: '610101199204153321', desc: '瓦工 / 贴砖', avatar: '李', isAdmin: false },
+    { id: 'u-zhao',  name: '赵六', nickname: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
   ];
 
   /* ---------- 用户身份解析（id 优先、姓名回落）----------
@@ -152,6 +151,28 @@
   function recByUserId(r) {
     if (!r) return '';
     return r.byId || userIdByName(r.by) || '';
+  }
+  /* ---------- 工序确认结论（支持驳回 + 再次确认追加） ----------
+     confirmRecs 为「追加式轨迹」：同一确认人可先驳回、后再次确认通过，历史全部留痕。
+     某人的「当前结论」= 其最后一条记录的 result；无记录 = ''（待确认），缺省 result 视为 pass（兼容旧数据）。
+     全员当前结论均为 pass → 工序完成；任一人为 reject 或待确认 → 停留 confirming。 */
+  function confirmVerdict(pr, userId) {
+    if (!pr || !userId) return '';
+    var recs = pr.confirmRecs || [];
+    for (var i = recs.length - 1; i >= 0; i--) {
+      if (recByUserId(recs[i]) === userId) return recs[i].result === 'reject' ? 'reject' : 'pass';
+    }
+    return '';
+  }
+  /* 当前结论为 pass 的确认人 id 列表（按确认人名单顺序去重计数） */
+  function confirmPassIds(pr) {
+    var ids = procConfirmerIds(pr);
+    return ids.filter(function (id) { return confirmVerdict(pr, id) === 'pass'; });
+  }
+  /* 全员是否均已通过（确认人名单非空且全部当前结论 pass） */
+  function confirmAllPass(pr) {
+    var ids = procConfirmerIds(pr);
+    return ids.length > 0 && ids.every(function (id) { return confirmVerdict(pr, id) === 'pass'; });
   }
   /* 邀请状态机：统一 6 态文案与样式，消除三套硬编码分支 */
   var INVITE_STATUS = {
@@ -306,6 +327,8 @@
 
   /* ---------- 演示数据 ---------- */
   function seed() {
+    // 阶段 / 施工项 / 工序与模板覆盖均改为物理删除：无条件清除历史回收站残留。
+    try { w.localStorage.removeItem('mix_recycle_bin'); } catch (e) {}
     // 先定义种子数据，再按「内容指纹」判断是否需要重建（见本函数末尾）。
     // 不用手动版本号的原因：分多次编辑数据源时，版本号可能先落盘而数据尚未更新，
     // 一旦 mix_seeded='1' 写入，旧数据会被永久焊死，Ctrl+F5 也无法恢复。
@@ -564,11 +587,20 @@
           if (pr.status === 'done' && !pr.noConfirm && (pr.confirmers || []).length && !(pr.confirmRecs || []).length) {
             pr.confirmRecs = pr.confirmers.map(function (cn, ci) {
               return {
-                by: cn, byId: sidByName(cn), time: '2026-12-05 14:' + (20 + ci),
+                by: cn, byId: sidByName(cn), time: '2026-12-05 14:' + (20 + ci), result: 'pass',
                 desc: '「' + (pr.name || '工序') + '」现场核验完成，施工结果符合执行标准与确认标准，同意确认。',
                 media: [{ type: 'image', src: THUMB_TEAL, name: '核验影像.jpg' }]
               };
             });
+          }
+          // v15 驳回演示：pr-21「闭水试验」预置一条陈庄的驳回记录，供确认人视角演示「驳回 → 再次确认（追加）」链路。
+          // 工序仍停留 confirming；该确认人当前结论为 reject，再次确认通过后可推进 done。
+          if (pr.id === 'pr-21' && pr.status === 'confirming' && !(pr.confirmRecs || []).length) {
+            pr.confirmRecs = [{
+              by: '陈庄', byId: sidByName('陈庄'), time: '2026-12-06 09:12', result: 'reject',
+              desc: '闭水试验蓄水时间不足 24 小时，且靠厨房侧墙面有轻微渗水痕迹，请补做闭水并重新提交核验。',
+              media: [{ type: 'image', src: THUMB_BLUE, name: '渗水点.jpg' }]
+            }];
           }
         });
       });
@@ -613,7 +645,19 @@
           { id: 'pr-6', name: '穿线', status: 'done', statusText: '已完成' },
           { id: 'pr-7', name: '出水口位置调整', status: 'todo', statusText: '待执行' },
           { id: 'pr-8', name: '验收', status: 'todo', statusText: '待执行' }
-        ] }
+        ] },
+      // S5 施工完成提醒示例：it-2「给水」全部工序完成 → 相关成员可见（itemDone + 三级定位）；
+      // 字段/文案与运行时 notifyItemDone 产物一致，时间先于 m-3 评价提醒（完成通知先于评价提醒）
+      { id: 'm-4', type: 'verify', title: '施工完成提醒', text: '施工项「给水」全部工序已完成，可指定评价人', read: false, time: '2026-12-03 10:04',
+        itemDone: true,
+        projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
+        itemId: 'it-2', itemName: '给水' },
+      // S6 评价提醒示例：it-2「给水」全部工序已完成、已指定陈庄为评价人、尚未评价 → 定向提醒
+      // 字段与运行时 notifyItemEval 产物一致（evalRemind + toUser 定向 + 三级定位）；toUser 由下方回填 toUserId
+      { id: 'm-3', type: 'verify', title: '评价提醒', text: '您是施工项「给水」的评价人，该施工项全部工序已完成，点击前往评价', read: false, time: '2026-12-03 10:05',
+        evalRemind: true, toUser: '陈庄',
+        projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
+        itemId: 'it-2', itemName: '给水' }
     ];
     // 消息侧 ID 回填：toUser → toUserId；confirmRecs[].by → byId（展示姓名保留）
     messages.forEach(function (m) {
@@ -860,17 +904,37 @@
   }
   /* ---------- S5 施工项完成事件：末道工序完成即触发，同一施工项只发一次 ----------
      与工序级「施工验证提醒」区分：这是施工项级提醒（itemDone 标记），按 taskId+itemId 去重，
-     重复确认 / 重复进入不重发。携带三级定位供消息卡片跳转阶段详情。 */
+     重复确认 / 重复进入不重发。携带三级定位供消息卡片跳转阶段详情。
+     完成同时给指定评价人发一条「评价提醒」（evalRemind 标记，定向 toUser，已评价 / 已提醒不重发）。 */
   function notifyItemDone(task, item) {
     if (!task || !item || !item.processes) return;
     if (itemStatus(item) !== 'done') return;
     var dup = all('messages').some(function (m) {
       return m.itemDone === true && m.taskId === task.id && m.itemId === item.id;
     });
+    if (!dup) {
+      addMessage('verify', '施工完成提醒',
+        '施工项「' + item.name + '」全部工序已完成，可指定评价人',
+        { itemDone: true, projectId: task.projectId || '', taskId: task.id, itemId: item.id,
+          taskName: task.name, itemName: item.name });
+    }
+    notifyItemEval(task, item);
+  }
+  /* ---------- S6 评价提醒：施工项全部工序完成 → 定向发给指定评价人 ----------
+     展示在「消息-施工确认」内；点击跳转该施工项评价页（evaluation.html?tid&iid&from）。
+     去重：同一施工项只提醒一次；评价人已提交评价后不再提醒；未指定评价人不发。 */
+  function notifyItemEval(task, item) {
+    if (!task || !item || !item.evaluator) return;
+    var evaluated = all('evals').some(function (e) { return e.itemId === item.id; });
+    if (evaluated) return;
+    var dup = all('messages').some(function (m) {
+      return m.evalRemind === true && m.taskId === task.id && m.itemId === item.id;
+    });
     if (dup) return;
-    addMessage('verify', '施工完成提醒',
-      '施工项「' + item.name + '」全部工序已完成，可指定评价人',
-      { itemDone: true, projectId: task.projectId || '', taskId: task.id, itemId: item.id,
+    addMessage('verify', '评价提醒',
+      '您是施工项「' + item.name + '」的评价人，该施工项全部工序已完成，点击前往评价',
+      { evalRemind: true, toUser: item.evaluator,
+        projectId: task.projectId || '', taskId: task.id, itemId: item.id,
         taskName: task.name, itemName: item.name });
   }
   // extra：工序完成动态的结构化字段（procDone / projectId / taskId / itemId / procId /
@@ -914,13 +978,13 @@
   }
 
   /* ---------- 项目动态写入（统一入口） ----------
-     生成口径（白名单）：仅「工序提交确认 / 单条确认人确认通过 / 工序完成」三类操作生成动态；
+     生成口径（白名单）：仅「工序提交确认 / 单条确认通过 / 确认人驳回 / 工序完成」四类操作生成动态；
      审批与权限类、阶段新增、模板引用、邀请与加入审批结果等事件<b>不生成动态</b>（仍进消息中心）。
      标记：dyn=true → 进入项目动态流；dynOnly=true → 仅进动态流、不进消息中心（单条确认）。 */
   function addDyn(kind, title, text, extra) {
     var e = Object.assign({}, extra || {});
     e.dyn = true;
-    e.dynKind = kind;                     // submit 工序提交 / confirm 单条确认 / done 工序完成
+    e.dynKind = kind;                     // submit 工序提交 / confirm 单条确认 / reject 驳回 / done 工序完成
     if (kind === 'confirm') e.dynOnly = true;
     return addMessage('verify', title, text, e);
   }
@@ -1004,9 +1068,9 @@
     refreshFinalFlags(it);   // 新增工序自动成为本施工项验收工序
     saveTask(task); return p;
   }
-  /* ---------- 模板整版替换与版本快照 ----------
+  /* ---------- 模板整版替换（物理替换，不生成快照） ----------
      已执行包括状态推进或任何执行 / 确认留痕；存在任一项即禁止覆盖。
-     替换与恢复均保留 taskVersion 快照，不物理删除项目施工流程。 */
+     覆盖替换直接物理替换原施工流程，不生成快照、不进入回收站。 */
   function hasExecutedWork(projectId) {
     return all('tasks').some(function (t) {
       return t.projectId === projectId && (t.items || []).some(function (it) {
@@ -1017,69 +1081,52 @@
       });
     });
   }
-  function snapshotTaskVersion(projectId, tasks, action, templateName) {
-    return putRecycle({
-      kind: 'taskVersion', projectId: projectId,
-      name: action === 'restore-current' ? '恢复前整版流程' : '模板替换前整版流程',
-      index: 0, data: tasks, versionAction: action, templateName: templateName || ''
-    });
-  }
-  function replaceTasksFromTemplate(projectId, template, operatorId, confirmationName) {
+  function replaceTasksFromTemplate(projectId, template, operatorId) {
     var p = find('projects', projectId);
     if (!p || !template) return { ok: false, reason: 'not-found' };
     if (p.ownerClosed || !p.ownerId || p.ownerId !== operatorId) return { ok: false, reason: 'forbidden' };
     var existing = all('tasks').filter(function (t) { return t.projectId === projectId; });
     if (hasExecutedWork(projectId)) return { ok: false, reason: 'started' };
-    if (existing.length && String(confirmationName || '').trim() !== p.name) {
-      return { ok: false, reason: 'name-mismatch' };
-    }
-    var snapshot = existing.length ? snapshotTaskVersion(projectId, existing, 'template-replace', template.name) : null;
     var tasks = buildTasksFromTemplateSet(template, projectId, 1);
     var others = all('tasks').filter(function (t) { return t.projectId !== projectId; });
     save('tasks', others.concat(tasks));
-    return { ok: true, tasks: tasks, replaced: existing.length, snapshotId: snapshot ? snapshot.id : '' };
+    return { ok: true, tasks: tasks, replaced: existing.length };
   }
 
-  /* ---------- 回收站：阶段 / 施工项 / 工序独立留存 30 天 ----------
-     原 tasks 数据中不写 deleted 标记；删除时连同原层级与位置快照移入回收站。 */
-  var RECYCLE_DAYS = 30;
-  function recycleList(projectId) {
-    var list = read(K.recycleBin, []), now = Date.now();
-    var kept = list.filter(function (e) { return new Date(e.expiresAt).getTime() > now; });
-    if (kept.length !== list.length) write(K.recycleBin, kept);
-    return kept.filter(function (e) { return !projectId || e.projectId === projectId; })
-      .sort(function (a, b) { return String(b.deletedAt).localeCompare(String(a.deletedAt)); });
+  /* ---------- 阶段 / 施工项 / 工序物理删除（无回收站、不可恢复） ----------
+     保护规则：删除对象自身或其子级存在「执行中 / 确认中 / 已完成」工序时禁止删除，
+     防止已推进的施工记录被物理清除。数据层强制校验，UI 层前置拦截并提示具体工序。 */
+  function procStarted(pr) {
+    return !!pr && ['doing', 'confirming', 'done'].indexOf(pr.status) >= 0;
   }
-  function putRecycle(entry) {
-    var list = recycleList();
-    entry.id = uid('rc');
-    entry.deletedAt = new Date().toISOString();
-    entry.expiresAt = new Date(Date.now() + RECYCLE_DAYS * 86400000).toISOString();
-    try {
-      var cur = JSON.parse(w.localStorage.getItem('mix_current_user') || 'null');
-      entry.deletedBy = cur && cur.id || '';
-    } catch (e) { entry.deletedBy = ''; }
-    list.push(entry);
-    write(K.recycleBin, list);
-    return entry;
+  // 在给定工序集合中查找首个已开始工序，返回「施工项 · 工序」描述，无则 ''
+  function firstStartedProc(items) {
+    for (var i = 0; i < (items || []).length; i++) {
+      var ps = items[i].processes || [];
+      for (var j = 0; j < ps.length; j++) {
+        if (procStarted(ps[j])) return items[i].name + ' · ' + ps[j].name;
+      }
+    }
+    return '';
   }
   function removeTask(taskId) {
     var list = all('tasks'), idx = -1;
     for (var i = 0; i < list.length; i++) { if (list[i].id === taskId) { idx = i; break; } }
-    if (idx < 0) return null;
+    if (idx < 0) return { ok: false, reason: 'not-found' };
     var task = list[idx];
+    var hit = firstStartedProc(task.items || []);
+    if (hit) return { ok: false, reason: 'started', hit: hit };
     list.splice(idx, 1); save('tasks', list);
-    return putRecycle({ kind: 'task', projectId: task.projectId, taskId: task.id,
-      name: task.name, index: idx, data: task });
+    return { ok: true };
   }
   function removeItem(task, itemId) {
     var items = (task && task.items) || [], idx = -1;
     for (var i = 0; i < items.length; i++) { if (items[i].id === itemId) { idx = i; break; } }
-    if (idx < 0) return null;
-    var item = items[idx];
+    if (idx < 0) return { ok: false, reason: 'not-found' };
+    var hit = firstStartedProc([items[idx]]);
+    if (hit) return { ok: false, reason: 'started', hit: hit };
     items.splice(idx, 1); saveTask(task);
-    return putRecycle({ kind: 'item', projectId: task.projectId, taskId: task.id, taskName: task.name,
-      itemId: item.id, name: item.name, index: idx, data: item });
+    return { ok: true };
   }
   function removeProcess(task, procId) {
     var items = (task && task.items) || [];
@@ -1087,49 +1134,11 @@
       var ps = items[i].processes || [], idx = -1;
       for (var j = 0; j < ps.length; j++) { if (ps[j].id === procId) { idx = j; break; } }
       if (idx < 0) continue;
-      var proc = ps[idx];
+      if (procStarted(ps[idx])) return { ok: false, reason: 'started', hit: items[i].name + ' · ' + ps[idx].name };
       ps.splice(idx, 1); refreshFinalFlags(items[i]); saveTask(task);
-      return putRecycle({ kind: 'process', projectId: task.projectId, taskId: task.id, taskName: task.name,
-        itemId: items[i].id, itemName: items[i].name, procId: proc.id, name: proc.name, index: idx, data: proc });
+      return { ok: true };
     }
-    return null;
-  }
-  function restoreRecycle(id) {
-    var list = recycleList(), entry = null;
-    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { entry = list[i]; break; } }
-    if (!entry) return { ok: false, reason: 'not-found' };
-    if (entry.kind === 'taskVersion') {
-      if (!Array.isArray(entry.data)) return { ok: false, reason: 'not-found' };
-      var currentVersion = all('tasks').filter(function (t) { return t.projectId === entry.projectId; });
-      var currentSnapshot = snapshotTaskVersion(entry.projectId, currentVersion, 'restore-current', '');
-      var withoutCurrent = all('tasks').filter(function (t) { return t.projectId !== entry.projectId; });
-      save('tasks', withoutCurrent.concat(entry.data));
-      write(K.recycleBin, recycleList().filter(function (e) { return e.id !== id; }));
-      return { ok: true, kind: entry.kind, snapshotId: currentSnapshot.id };
-    }
-    if (entry.kind === 'task') {
-      if (find('tasks', entry.data.id)) return { ok: false, reason: 'exists' };
-      var tasks = all('tasks');
-      tasks.splice(Math.min(entry.index, tasks.length), 0, entry.data);
-      save('tasks', tasks);
-    } else if (entry.kind === 'item') {
-      var task = find('tasks', entry.taskId);
-      if (!task) return { ok: false, reason: 'parent-missing' };
-      if (findItem(task, entry.data.id)) return { ok: false, reason: 'exists' };
-      task.items = task.items || [];
-      task.items.splice(Math.min(entry.index, task.items.length), 0, entry.data);
-      saveTask(task);
-    } else if (entry.kind === 'process') {
-      var parentTask = find('tasks', entry.taskId);
-      var parentItem = parentTask && findItem(parentTask, entry.itemId);
-      if (!parentItem) return { ok: false, reason: 'parent-missing' };
-      if (findProcess(parentTask, entry.data.id)) return { ok: false, reason: 'exists' };
-      parentItem.processes = parentItem.processes || [];
-      parentItem.processes.splice(Math.min(entry.index, parentItem.processes.length), 0, entry.data);
-      refreshFinalFlags(parentItem); saveTask(parentTask);
-    }
-    write(K.recycleBin, list.filter(function (e) { return e.id !== id; }));
-    return { ok: true, kind: entry.kind };
+    return { ok: false, reason: 'not-found' };
   }
   // 同级排序：dir = -1 上移 / 1 下移
   function moveIn(list, id, dir) {
@@ -1185,8 +1194,8 @@
     if (found) return found;
     var name = profile.name || '微信用户';
     var u = {
-      id: uid('u'), name: name, craft: '', phone: profile.phone || '',
-      avatar: name.slice(0, 1), isAdmin: false, joinedAt: new Date().toISOString().slice(0, 10)
+      id: uid('u'), name: name, nickname: '', craft: '', phone: profile.phone || '',
+      avatar: '', isAdmin: false, joinedAt: new Date().toISOString().slice(0, 10)
     };
     users.push(u);
     save('users', users);
@@ -1202,7 +1211,8 @@
      分享出去的邀请在好友点开前接收人未知，故 userId / targetName 为空，
      以 shareToken 作为落地页校验凭据，好友打开后回填身份（openedBy / openedAt）。
      via 区分来源渠道：share 微信分享 / inapp 小程序内人员邀请 / qr 扫码。
-     链接永久有效，仅以「是否已被处理」作为失效判定。 */
+     邀请卡片 / 小程序码长期有效，仅以「是否已被处理」作为失效判定；
+     分享侧不提供复制链接入口（URL Link 最长 30 天且单人可访问）。 */
   function shareToken() {
     return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8);
   }
@@ -1448,26 +1458,17 @@
     return false;
   }
   /* ---------- 实名信息完整查看（身份证号） ----------
-     展示态默认脱敏；以下场景展示完整号码（不脱敏）：
+     展示态默认脱敏；仅两类场景可展开完整号码：
      ① 查看本人信息（任何角色看自己均不脱敏）；
-     ② 项目内拥有「用户加入项目审批」权限的成员（项目创建人天然拥有，含演示创建人视角），且目标已单独同意；
-     ③ 平台管理员——仅本人参与的项目可按原规则展开；兜底查看非本人参与的项目时成员身份证一律脱敏。
-     其余角色查看他人一律只看到脱敏号码。 */
+     ② 平台管理员在争议处理中核验（目标须已单独同意，展开写查看日志）。
+     项目创建人、被授权审批人、仅查看成员均无完整号入口；项目成员列表与人员信息卡不展示手机号。 */
   function canViewFullRealName(project, user, demoOwner, targetUid) {
     if (!user) return false;
     if (targetUid && targetUid === user.id) return true;   // 查看自己：本人可见完整号
     var target = targetUid ? find('users', targetUid) : null;
-    // 目标用户未填写完整号，或尚未单独同意展示：任何人（含管理员/审批人）都只能看脱敏号
+    // 目标用户未填写完整号，或尚未单独同意展示：任何人只能看脱敏号
     if (!target || !String(target.idCard || '').trim() || !hasIdCardConsent(target)) return false;
-    // B01：平台管理员仅在「本人参与的项目」（成员/创建人/审批授权）可按原规则展开全号；
-    // 兜底查看非本人参与的项目时，成员身份证号一律脱敏、不可展开。
-    if (isPlatformAdmin(user)) {
-      var related = !!project && ((project.memberIds || []).indexOf(user.id) !== -1 ||
-        isProjectOwner(project, user) || hasApprovePerm(project, user.id));
-      if (related) return true;
-      return false;
-    }
-    return canApproveJoin(project, user, demoOwner);
+    return isPlatformAdmin(user);                         // 仅平台管理员（争议处理）可展开
   }
   /* 完整身份证号查看日志：原型写入 localStorage；真实端必须落服务端审计表，
      记录查看人、被查看人、项目、动作、时间，不能只在前端隐藏按钮。 */
@@ -1863,13 +1864,15 @@
 
   /* ---------- 实名资料（姓名、手机号必填；身份证号选填；描述选填） ---------- */
   function isProfileComplete(u) {
-    // 实名资料登记：姓名、手机号必填；身份证号选填（完整号不作为入项/工序执行的硬门槛）
-    return !!(u && String(u.name || '').trim() && String(u.phone || '').trim());
+    // 实名资料登记：姓名、手机号、昵称必填；头像与身份证号选填（头像未上传时以昵称首字展示）
+    // 昵称校验点在「创建项目 / 加入项目 / 执行确认 / 评价 / 邀请」等主要操作前，不在登录时强制
+    return !!(u && String(u.name || '').trim() && String(u.phone || '').trim() && String(u.nickname || '').trim());
   }
   function missingProfileFields(u) {
     var m = [];
     if (!u || !String(u.name || '').trim()) m.push('姓名');
     if (!u || !String(u.phone || '').trim()) m.push('手机号');
+    if (!u || !String(u.nickname || '').trim()) m.push('昵称');
     return m;
   }
   function maskPhone(v) {
@@ -1910,12 +1913,13 @@
     mask.className = 'mask';
     mask.id = 'profileGateMask';
     mask.innerHTML = '<div class="sheet pg-sheet">' +
-      '<div class="sheet-title">完善实名资料</div>' +
+      '<div class="sheet-title">完善个人资料</div>' +
       '<div class="pg-tip" id="pgTip"></div>' +
       '<div class="field"><div class="field-label">姓名 <span class="req">*</span></div><input class="field-input" id="pgName" data-fr="realName" placeholder="请输入姓名（2–20 字）"></div>' +
+      '<div class="field"><div class="field-label">昵称 <span class="req">*</span></div><input class="field-input" id="pgNickname" data-fr="nickname" placeholder="请输入昵称（2–20 字）"></div>' +
       '<div class="field"><div class="field-label">手机号 <span class="req">*</span></div><input class="field-input" id="pgPhone" data-fr="phone" placeholder="11 位手机号"></div>' +
       '<div class="field"><div class="field-label">身份证号（选填）</div><input class="field-input" id="pgIdCard" data-fr="idCardOptional" placeholder="18 位身份证号（可暂不提供）" oninput="ProfileGate.syncIdConsent()"></div>' +
-      '<div class="field-hint" style="font-size:11px;color:#667085;line-height:1.7;padding:2px 2px 0">用于平台持有方身份核对与项目内身份核对；完整号仅平台管理员和项目审核权限人员可见，其他成员脱敏。暂不提供可由管理员线下核验。</div>' +
+      '<div class="field-hint" style="font-size:11px;color:#667085;line-height:1.7;padding:2px 2px 0">用于平台持有方身份核对与争议处理；完整号仅你本人与平台管理员（争议处理）可见，其他成员仅见脱敏号。暂不提供可由管理员线下核验。</div>' +
       '<div id="pgIdConsentWrap" style="display:none;margin-top:10px">' +
         '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#344054;line-height:1.6;cursor:pointer">' +
           '<input type="checkbox" id="pgIdConsent" style="margin-top:3px">' +
@@ -1937,8 +1941,9 @@
     if (isProfileComplete(u)) { onPass(); return; }
     var miss = missingProfileFields(u);
     ensureGateSheet();
-    w.document.getElementById('pgTip').textContent = '进行「' + actionName + '」前需完善实名资料：' + miss.join('、') + '。身份证号可选，暂不提供可由管理员线下核验。';
+    w.document.getElementById('pgTip').textContent = '进行「' + actionName + '」前需完善资料：' + miss.join('、') + '。头像、身份证号可选，暂不提供身份证号可由管理员线下核验。';
     w.document.getElementById('pgName').value = u && u.name || '';
+    w.document.getElementById('pgNickname').value = u && u.nickname || '';
     w.document.getElementById('pgPhone').value = u && u.phone || '';
     w.document.getElementById('pgIdCard').value = u && u.idCard || '';
     w.document.getElementById('pgDesc').value = u && u.desc || '';
@@ -1955,19 +1960,22 @@
   }
   function gateClose() { pendingAction = null; w.Mix.hideSheet('profileGateMask'); }
   function gateSave(ignoreTypedId) {
-    if (w.FormRules && !w.FormRules.validate(['pgName', 'pgPhone', 'pgDesc'])) return;
+    if (w.FormRules && !w.FormRules.validate(['pgName', 'pgNickname', 'pgPhone', 'pgDesc'])) return;
     var name = w.document.getElementById('pgName').value.trim();
+    var nickname = w.document.getElementById('pgNickname').value.trim();
     var phone = w.document.getElementById('pgPhone').value.trim();
     var typedId = w.document.getElementById('pgIdCard').value.trim();
     var idCard = ignoreTypedId ? '' : typedId;
     var desc = w.document.getElementById('pgDesc').value.trim();
     var consent = !!w.document.getElementById('pgIdConsent').checked;
     if (!name) { w.Mix.toast('请输入姓名'); return; }
+    if (!nickname) { w.Mix.toast('请输入昵称'); return; }
     if (!phone) { w.Mix.toast('请输入手机号'); return; }
     if (!/^1\d{10}$/.test(phone)) { w.Mix.toast('请输入 11 位手机号'); return; }
     if (idCard && !/^\d{17}[\dXx]$/.test(idCard)) { w.Mix.toast('请输入 18 位身份证号'); return; }
     if (idCard && !consent) { w.Mix.toast('请勾选身份证号单独同意，或点击下方“暂不提供身份证号，继续”'); return; }
-    var patch = { name: name, phone: phone, desc: desc };
+    var curUser = w.Mix && w.Mix.currentUser ? w.Mix.currentUser() : null;
+    var patch = { name: name, nickname: nickname, phone: phone, desc: desc, avatar: (curUser && curUser.avatar) || nickname.slice(0, 1) };
     if (idCard) {
       patch.idCard = idCard;
       patch.idCardConsent = true;
@@ -2006,7 +2014,7 @@
 
   w.Store = {
     K: K, all: all, save: save, find: find, update: update, add: add, remove: remove, reset: reset,
-    canStartProcess: canStartProcess, itemStatus: itemStatus, notifyItemDone: notifyItemDone, addMessage: addMessage, addDyn: addDyn, procDoneExtra: procDoneExtra, uid: uid,
+    canStartProcess: canStartProcess, itemStatus: itemStatus, notifyItemDone: notifyItemDone, notifyItemEval: notifyItemEval, addMessage: addMessage, addDyn: addDyn, procDoneExtra: procDoneExtra, uid: uid,
     procConfirmers: procConfirmers, procNeedConfirm: procNeedConfirm, CONFIRMERS_MAX: CONFIRMERS_MAX,
     isSequential: isSequential, processBlockReason: processBlockReason,
     saveTask: saveTask, findItem: findItem, findProcess: findProcess, stdPreset: stdPreset,
@@ -2016,7 +2024,6 @@
     addTask: addTask, moveTask: moveTask, removeTask: removeTask,
     addItem: addItem, addProcess: addProcess,
     removeItem: removeItem, removeProcess: removeProcess,
-    recycleList: recycleList, restoreRecycle: restoreRecycle, RECYCLE_DAYS: RECYCLE_DAYS,
     moveItem: moveItem, moveProcess: moveProcess,
     setSequential: setSequential, taskStat: taskStat,
     ensureRegistered: ensureRegistered, isAppInvite: isAppInvite,
@@ -2040,6 +2047,7 @@
     userIdByName: userIdByName, resolveUser: resolveUser,
     procExecutorId: procExecutorId, procConfirmerIds: procConfirmerIds, evaluatorIdOf: evaluatorIdOf,
     inviteUserId: inviteUserId, msgToUserId: msgToUserId, recByUserId: recByUserId,
+    confirmVerdict: confirmVerdict, confirmPassIds: confirmPassIds, confirmAllPass: confirmAllPass,
     INVITE_STATUS: INVITE_STATUS, inviteStatusMeta: inviteStatusMeta,
     avatarColor: avatarColor, byOrder: byOrder, userBrief: userBrief
   };

@@ -17,11 +17,11 @@
   .rule-card .warn { color: var(--danger); }
   .rule-foot { padding: 14px 16px 24px; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
+<script src="js/store.js?v=38"></script>
 </head>
 <body data-title="内容规范" data-back="report.html">
 <div class="phone-frame">
@@ -47,8 +47,10 @@
     <div class="rule-card">
       <h3>二、平台如何处理</h3>
       <ul>
-        <li>对违规内容采取<b>隐藏、删除、下架</b>等处理；</li>
-        <li>视情节对发布者采取<b>提醒、警告、限制发布、移出项目、暂停或封禁账号</b>等措施；</li>
+        <li>发布前由后端进行<b>文本与图片 / 视频内容安全校验</b>：命中违规即拦截提交、不予发布；不涉及人工审核；</li>
+        <li>上传图片 / 视频统一规格：<b>照片 ≤9 张 / 视频 ≤2 个、单文件 ≤20MB、视频 ≤60s</b>；支持 JPG / PNG / GIF / WebP / HEIC 图片与 MP4 / MOV 视频；平台会压缩图片并添加水印（不做去位置信息处理，上传前请自行检查），超限或处理失败的内容不会公开；</li>
+        <li>对违规内容采取<b>隐藏、删除、下架</b>等处理；视情节对发布者采取<b>提醒、警告、限制发布、移出项目、暂停或封禁账号</b>等措施；</li>
+        <li>平台管理员定期开展<b>内容安全巡查与自查自清</b>，发现风险先下架再核验，并保留处理记录；</li>
         <li>涉嫌违法犯罪的，保留证据并依法向有关部门报告；</li>
         <li>因举报被处理的用户可联系客服提出申诉，平台会复核。</li>
       </ul>

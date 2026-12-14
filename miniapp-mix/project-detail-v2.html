@@ -106,6 +106,7 @@
   .mrow .main { flex: 1; min-width: 0; }
   .mrow .n { font-size: var(--fs-13); font-weight: 600; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .mrow .c { font-size: var(--fs-11); color: var(--text-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mem-tip { padding: 9px 14px; font-size: 11px; color: var(--text-3); line-height: 1.6; background: #f8faff; border-top: 1px solid var(--line-light); }
   /* B 成员行右侧入口紧凑化：2 列小胶囊网格，不再纵向多行撑高人员信息区 */
   /* 成员行右侧操作区：统一右对齐。
      旧实现为 grid 两列（repeat(2,auto)），按钮少于 2 个时会落在第一列靠左、右侧空出一整列；
@@ -305,13 +306,13 @@
   .act-scope .pr-desc { font-size: var(--fs-11); color: var(--text-2); line-height: 1.55; margin-top: 6px; word-break: break-all; }
   .act-scope .pr-empty { font-size: 10px; color: var(--text-3); margin-top: 5px; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
-<script src="js/share.js?v=3"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
+<script src="js/share.js?v=4"></script>
 <script src="js/invite-way.js?v=4"></script>
 </head>
 <body data-title="项目详情" data-tab="project">
@@ -943,6 +944,7 @@ function renderMemberTab(p, me) {
         '<line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>' +
       (canApproveView && pend.length ? '<span class="bdg">' + pend.length + '</span>' : '') +
     '</div></div>';
+  html += '<div class="mem-tip">姓名由用户自行填写、仅在项目内共享；平台不在成员列表展示手机号（含脱敏号）。</div>';
   var kw = memberKw.trim();
   var shown = kw ? members.filter(function (u) { return (u.name + (u.craft || '') + (u.desc || '')).indexOf(kw) !== -1; }) : members;
   html += '<div id="memList">' + renderMemberRows(p, me, shown, isOwnerView, canEditMember) + '</div>';
@@ -993,15 +995,14 @@ function renderMemberRows(p, me, members, isOwnerView, canEditMember) {
     var isMe = u.id === me.id;
     var ownerTag = p.ownerId === u.id ? '<span class="tag tag-primary">项目创建人</span>' : '';
     // 右侧操作区：DOM 顺序 = 视觉从左到右（容器 flex-end 统一贴右）
-    // 行内仅保留「权限」+ 主入口「查看信息 ›」，避免三按钮换行压住第二行手机号信息；
+    // 行内仅保留「权限」+ 主入口「查看信息 ›」，避免三按钮换行；手机号不在成员列表展示（含脱敏号）；
     // 低频破坏性「移除」收进「查看信息」弹层底部（memRemoveFromInfo，复用二次确认流程）
     // 查看信息入口：头像 / 姓名 / 右侧入口三处均可打开；权限按钮独立 stopPropagation
     var right = '';
     if (isOwnerView && !isMe) right += '<div class="mem-perm" title="权限：' + esc(memPermSummary(p, u.id)) + '" onclick="event.stopPropagation();memOpenPerm(\'' + u.id + '\')">权限</div>';
     right += '<div class="mem-info" onclick="event.stopPropagation();openMemberInfo(event,\'' + u.id + '\')">查看信息 ›</div>';
     return '<div class="mrow"><div class="av" onclick="openMemberInfo(event,\'' + u.id + '\')">' + (u.avatar || u.name.slice(0, 1)) + '</div>' +
-      '<div class="main" onclick="openMemberInfo(event,\'' + u.id + '\')"><div class="n">' + esc(u.name) + (isMe ? '（我）' : '') + ownerTag + '</div>' +
-      '<div class="c">' + (u.phone ? (isMe ? u.phone : Store.maskPhone(u.phone)) : '未填手机号') + '</div></div>' +
+      '<div class="main" onclick="openMemberInfo(event,\'' + u.id + '\')"><div class="n">' + esc(u.name) + (isMe ? '（我）' : '') + ownerTag + '</div></div>' +
       '<div class="right">' + right + '</div></div>';
   }).join('');
 }
@@ -1015,10 +1016,10 @@ function memPermSummary(p, uid) {
   return s;
 }
 
-/* ===== 人员信息查看：手机号完整号仅本人可见；身份证号默认脱敏 =====
-   手机号：查看本人展示完整号码，查看他人（含平台管理员 / 项目审批人）一律脱敏。
-   身份证号：所有人默认脱敏；仅平台管理员、项目创建人或被授权审批成员可点「查看完整身份证号」展开，
-   且目标用户已单独同意；展开时写入查看日志。其余角色无入口。 */
+/* ===== 人员信息查看：不展示手机号（含脱敏）；身份证号默认脱敏 =====
+   手机号：项目内成员列表与人员信息卡均不展示，完整手机号仅本人在「我的 · 个人信息」查看。
+   身份证号：所有人默认脱敏；仅本人可查看完整号，平台管理员在争议处理时可查看完整号，
+   且目标用户已单独同意、展开时写入查看日志。项目创建人/审批人无完整号入口。 */
 var memInfoId = '', memInfoFull = false;
 function openMemberInfo(e, uid) {
   if (e && e.stopPropagation) e.stopPropagation();
@@ -1038,7 +1039,6 @@ function openMemberInfo(e, uid) {
     : esc(u.craft || '无备注');
   // 个人介绍：用户本人在「我的 · 个人信息」自填，管理员只读展示
   document.getElementById('miDesc').textContent = u.desc || '未填写';
-  document.getElementById('miPhone').textContent = u.phone ? (uid === Mix.currentUser().id ? u.phone : Store.maskPhone(u.phone)) : '未填写';
   document.getElementById('miPerm').textContent = memPermSummary(p, uid);
   renderMemberIdCard();
   // 无权限 / 未采集 / 目标未单独同意：按钮 DOM 根本不生成；有权限者初始为脱敏
@@ -1482,16 +1482,15 @@ function bindStickyTabs() {
     <div class="sheet-close" onclick="Mix.hideSheet('memPermMask')">取消</div>
   </div>
 </div>
-<!-- 人员信息：手机号默认脱敏（完整号码仅本人可见） / 身份证默认脱敏，完整查看按项目内审批权限控制 -->
+<!-- 人员信息：不展示手机号（含脱敏） / 身份证默认脱敏，完整查看仅限本人与平台管理员争议处理 -->
 <div class="mask" id="memberInfoMask">
   <div class="sheet">
     <div class="sheet-title">人员信息</div>
     <div class="mi-row"><div class="mi-k">姓名</div><div class="mi-v" id="miName"></div></div>
     <div class="mi-row" id="miCraftRow"><div class="mi-k">备注</div><div class="mi-v" id="miCraft"></div></div>
     <div class="mi-row"><div class="mi-k">个人介绍</div><div class="mi-v" id="miDesc"></div></div>
-    <div class="mi-row"><div class="mi-k">手机号</div><div class="mi-v" id="miPhone"></div></div>
     <div class="mi-row"><div class="mi-k">身份证号</div><div class="mi-v" id="miIdCard"></div></div>
-    <div class="mi-row" style="padding-top:0"><div class="mi-k"></div><div class="mi-v" style="font-size:11px;color:#667085;font-weight:400;text-align:left">完整号仅平台管理员和项目审核权限人员可查看，查看会记录日志</div></div>
+    <div class="mi-row" style="padding-top:0"><div class="mi-k"></div><div class="mi-v" style="font-size:11px;color:#667085;font-weight:400;text-align:left">姓名由用户自填、仅项目内共享；平台不展示手机号。完整身份证号仅本人与平台管理员（争议处理）可见，查看会记录日志</div></div>
     <div id="miIdCardBtnWrap"></div>
     <div class="mi-row"><div class="mi-k">项目内权限</div><div class="mi-v" id="miPerm"></div></div>
     <div id="miRemoveWrap"></div>

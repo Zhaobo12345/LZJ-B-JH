@@ -90,7 +90,7 @@
   // 动态加载「需求描述」抽屉（prd.js）：与原型导航同属原型演示辅助，页面无需单独引入
   (function () {
     var s = document.createElement('script');
-    s.src = 'js/prd.js?v=65';
+    s.src = 'js/prd.js?v=79';
     document.head.appendChild(s);
   })();
 })();

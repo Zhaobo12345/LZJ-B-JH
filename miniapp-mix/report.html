@@ -46,12 +46,12 @@
   .rpt-desc { margin-top: 6px; font-size: var(--fs-12); color: var(--text-2); line-height: 1.65; word-break: break-all; }
   .rpt-sla { margin-top: 7px; font-size: var(--fs-11); color: var(--text-3); }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="投诉举报" data-back="my.html">
 <div class="phone-frame">
@@ -110,6 +110,7 @@ var shots = [];
 
 (function () {
   if (!Mix.isLoggedIn()) { Mix.requireLogin('report.html'); return; }
+  Mix.demoNote(['内容安全：真机由后端敏感词过滤，命中即拦截；原型不演示该交互']);
   renderTypes();
   renderReports();
 })();

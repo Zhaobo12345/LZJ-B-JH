@@ -80,6 +80,10 @@
   .cf-item .cf-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,77,79,.92); color: #fff; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; }
   .cf-empty { grid-column: 1 / -1; padding: 10px 12px; font-size: var(--fs-11); color: var(--text-3); background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; text-align: center; }
   .cf-add { width: 100%; padding: 8px; border: 1px dashed var(--primary); border-radius: 8px; background: transparent; color: var(--primary); font-size: var(--fs-13); font-weight: 500; font-family: inherit; cursor: pointer; }
+  .cf-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cf-item .cf-fail { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--danger-bg); color: var(--danger); font-size: 10px; }
+  .cf-item .cf-fail .rt { font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .cf-tip { font-size: var(--fs-11); color: var(--text-3); line-height: 1.6; margin: 2px 0 8px; }
 
   /* ===== 增行 ===== */
   .add-line { padding: 10px 14px; font-size: var(--fs-12); color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 6px; }
@@ -114,12 +118,13 @@
   .demo-role .dr-hint.ok { color: #0b7a6b; font-weight: 600; }
   .demo-role .dr-hint.no { color: var(--danger); font-weight: 600; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
+<script src="js/media-spec.js?v=2"></script>
 </head>
 <body data-title="阶段维护" data-back="project-detail.html">
 <div class="phone-frame">
@@ -136,15 +141,6 @@
       <div class="sheet-title">确认删除</div>
       <div class="warn-box" id="cfTip"></div>
       <div class="sheet-ops"><button class="btn btn-plain" onclick="Mix.hideSheet('confirmMask')">取消</button><button class="btn btn-danger" id="cfBtn" onclick="doConfirm()">确认删除</button></div>
-    </div>
-  </div>
-  <!-- 回收站：独立存放删除内容，原施工流程不显示删除标记 -->
-  <div class="mask" id="recycleMask" onclick="if(event.target===this)Mix.hideSheet('recycleMask')">
-    <div class="sheet">
-      <div class="sheet-title">回收站</div>
-      <div class="field-hint" style="margin-bottom:10px">删除的阶段、施工项、工序与模板整版快照保留 30 天；单项恢复回到原层级，整版恢复会先快照当前流程。</div>
-      <div id="recycleList" style="max-height:360px;overflow-y:auto"></div>
-      <div class="sheet-close" onclick="Mix.hideSheet('recycleMask')">关闭</div>
     </div>
   </div>
 </div>
@@ -257,7 +253,6 @@ function render() {
   var stat = Store.taskStat(t);
   var html = '<div class="tk-head"><div class="r1">' +
     '<div class="nm">' + esc(t.name) + '</div>' +
-    '<span class="mini" onclick="openRecycle()">回收站</span>' +
     '<span class="mini primary" onclick="openForm(\'task\',{})">编辑</span>' +
     '<span class="mini danger" onclick="askRemove(\'task\',{})">删除</span></div>' +
     '<div class="mt">' + stat.items + ' 施工项 · ' + stat.processes + ' 工序' +
@@ -356,21 +351,25 @@ function openForm(kind, ctx) {
       '<input class="pick-search" id="fExecSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍"' + (execLocked ? ' disabled' : '') + ' oninput="renderExecPick()">' +
       '<div class="pick-list" id="fExecutorList"></div></div></div>' +
       '<div class="field"><div class="field-label"><span>确认人（可多选，最多 ' + Store.CONFIRMERS_MAX + ' 人）</span>' +
-      '<span class="q-ic" onclick="showHint(event,\'确认方式由是否选择确认人直接决定：<b>未选择确认人 = 无需确认</b>（执行完成即工序完成），选择后需全部确认人确认才算完成。<br><br>确认人负责结果核验与验收确认，仅可确认、不支持驳回。<br><br><b>施工项内最后一个工序自动作为验收工序</b>：需其余工序全部完成才可执行，验收通过后方可评价。\')">?</span>' +
+      '<span class="q-ic" onclick="showHint(event,\'确认方式由是否选择确认人直接决定：<b>未选择确认人 = 无需确认</b>（执行完成即工序完成），选择后需全部确认人确认才算完成。<br><br>确认人负责结果核验与验收确认，可确认通过或驳回（驳回原因必填，状态仍为确认中，可再次确认）；全部确认人当前结论均为通过后工序完成。<br><br><b>施工项内最后一个工序自动作为验收工序</b>：需其余工序全部完成才可执行，验收通过后方可评价。\')">?</span>' +
       (cfLocked ? '<span class="field-lock">🔒 ' + (pr.status === 'done' ? '工序已完成' : '确认中') + '，确认人不可修改</span>' : '') + '</div>' +
       '<div class="cf-pick">' +
       '<input class="pick-search" id="fCfSearch" data-fr="search" placeholder="搜索姓名 / 个人介绍"' + (cfLocked ? ' disabled' : '') + ' oninput="renderCfPick()">' +
       '<div class="pick-list" id="fConfirmers"></div></div></div>' +
       '<div class="field"><div class="field-label">执行标准 <span class="req">*</span><span class="q-ic" onclick="showHint(event,\'说明本工序的施工动作、工艺要求与过程控制要点。\')">?</span></div>' +
       '<textarea class="field-textarea" id="fExecStandard" data-fr="execStandard" placeholder="请输入执行标准（10–500 字）">' + esc(execStd) + '</textarea></div>' +
-      '<div class="field"><div class="field-label">工艺参考示例（执行标准）<span class="q-ic" onclick="showHint(event,\'最多 9 张，一排三张，用于向施工方提供施工做法图示。\')">?</span></div>' +
+      '<div class="field"><div class="field-label">工艺参考示例（执行标准）<span class="q-ic" onclick="showHint(event,\'最多 9 张，一排三张；单文件 ≤20MB；支持 JPG / PNG / GIF / WebP / HEIC，上传后自动压缩并加水印。\')">?</span></div>' +
+      '<div class="cf-tip">支持 JPG / PNG / GIF / WebP / HEIC（≤9 张 / 单文件 ≤20MB），系统自动压缩并添加水印</div>' +
       '<div class="cf-grid" id="cfGrid-exec"></div>' +
-      '<button type="button" class="cf-add" onclick="addRef(\'exec\')">＋ 添加工艺参考</button></div>' +
+      '<button type="button" class="cf-add" onclick="pickRef(\'exec\')">＋ 上传工艺参考</button>' +
+      '<input type="file" id="refInput-exec" accept=".jpg,.jpeg,.png,.gif,.webp,.heic" multiple hidden></div>' +
       '<div class="field"><div class="field-label">确认标准 <span class="req">*</span><span class="q-ic" onclick="showHint(event,\'说明验收判据，通过后才可确认该工序完成。\')">?</span></div>' +
       '<textarea class="field-textarea" id="fConfirmStandard" data-fr="confirmStandard" placeholder="请输入确认标准（10–500 字）">' + esc(confirmStd) + '</textarea></div>' +
-      '<div class="field"><div class="field-label">工艺参考示例（确认标准）<span class="q-ic" onclick="showHint(event,\'最多 9 张，一排三张，用于向确认人提供验收参照。\')">?</span></div>' +
+      '<div class="field"><div class="field-label">工艺参考示例（确认标准）<span class="q-ic" onclick="showHint(event,\'最多 9 张，一排三张；单文件 ≤20MB；支持 JPG / PNG / GIF / WebP / HEIC，上传后自动压缩并加水印。\')">?</span></div>' +
+      '<div class="cf-tip">支持 JPG / PNG / GIF / WebP / HEIC（≤9 张 / 单文件 ≤20MB），系统自动压缩并添加水印</div>' +
       '<div class="cf-grid" id="cfGrid-confirm"></div>' +
-      '<button type="button" class="cf-add" onclick="addRef(\'confirm\')">＋ 添加工艺参考</button></div>' +
+      '<button type="button" class="cf-add" onclick="pickRef(\'confirm\')">＋ 上传工艺参考</button>' +
+      '<input type="file" id="refInput-confirm" accept=".jpg,.jpeg,.png,.gif,.webp,.heic" multiple hidden></div>' +
       '<div class="field"><div class="field-label">担责标准 <span class="req">*</span><span class="q-ic" onclick="showHint(event,\'说明未达标时的返工责任与费用承担方。\')">?</span></div>' +
       '<textarea class="field-textarea" id="fLiableStandard" data-fr="liableStandard" placeholder="请输入担责标准（10–500 字）">' + esc(liableStd) + '</textarea></div>';
     if (pr) {
@@ -483,6 +482,16 @@ function pickMember(mode, name) {
 var REF_MAX = 9;
 var REF_COLORS = ['#6fa8ff', '#82d4c8', '#f6c177', '#b0a4f5', '#f08fa0', '#7fc4e0'];
 function refList(type) { return type === 'confirm' ? formState.confirmRefs : formState.execRefs; }
+/* 提交前清洗工艺参考：剔除失败/处理中项与临时字段（_file 不可序列化），保留可入库字段 */
+function cleanRefs(list) {
+  return (list || []).filter(function (r) { return r && !r.state; }).map(function (r) {
+    var o = { title: r.title, color: r.color };
+    if (r.video) o.video = true;
+    if (r.src) o.src = r.src;
+    if (r.img) o.img = r.img;
+    return o;
+  });
+}
 function renderRefs(type) {
   var box = document.getElementById('cfGrid-' + type);
   if (!box) return;
@@ -492,9 +501,15 @@ function renderRefs(type) {
     return;
   }
   box.innerHTML = list.map(function (r, i) {
-    return '<div class="cf-item" style="background:' + esc(r.color || '#cdd5dc') + '">' +
-      '<span class="cf-ic">' + (r.video ? '▶' : '📷') + '</span>' +
-      '<span class="cf-title" contenteditable="true" data-fr="refTitle" onblur="renameRef(\'' + type + '\',' + i + ',this.textContent)">' + esc(r.title || '工艺参考') + '</span>' +
+    var inner = r.state === 'loading'
+      ? '<div class="cf-fail" style="background:rgba(238,242,248,.92);color:var(--text-3)">处理中…</div>'
+      : r.state === 'fail'
+        ? '<div class="cf-fail"><span>上传失败</span><span class="rt" onclick="retryRef(\'' + type + '\',' + i + ')">重试</span></div>'
+        : (r.src
+            ? '<img src="' + esc(r.src) + '" alt="' + esc(r.title || '工艺参考') + '">'
+            : '<span class="cf-ic">' + (r.video ? '▶' : '📷') + '</span>');
+    return '<div class="cf-item" style="background:' + esc(r.color || '#cdd5dc') + '">' + inner +
+      (r.state ? '' : '<span class="cf-title" contenteditable="true" data-fr="refTitle" onblur="renameRef(\'' + type + '\',' + i + ',this.textContent)">' + esc(r.title || '工艺参考') + '</span>') +
       '<span class="cf-del" onclick="delRef(\'' + type + '\',' + i + ')">×</span></div>';
   }).join('');
 }
@@ -504,11 +519,43 @@ function renameRef(type, idx, text) {
   var v = String(text || '').trim();
   list[idx].title = v || ('工艺参考 ' + (idx + 1));
 }
-function addRef(type) {
+/* 工艺参考上传：图片 ≤9 张 / 单文件 ≤20MB，压缩 + 水印（A3 不去 EXIF）；失败可重试 */
+function pickRef(type) {
+  var input = document.getElementById('refInput-' + type);
+  if (!input) return;
+  input.value = '';
+  input.onchange = function () { addRefFiles(type, input.files); };
+  input.click();
+}
+function processRef(item, f) {
+  var type = item._rtype || 'exec';
+  item.state = 'loading'; renderRefs(type);
+  MediaSpec.compress(f, function (err, dataUrl) {
+    if (err) { item.state = 'fail'; item.reason = err; }
+    else { item.state = ''; item.src = dataUrl; }
+    renderRefs(type);
+  });
+}
+function addRefFiles(type, files) {
   var list = refList(type);
-  if (list.length >= REF_MAX) { Mix.toast('最多添加 ' + REF_MAX + ' 张工艺参考示例'); return; }
-  list.push({ title: '工艺参考 ' + (list.length + 1), color: REF_COLORS[list.length % REF_COLORS.length] });
+  var pending = [];
+  for (var i = 0; i < files.length; i++) pending.push(files[i]);
+  if (!pending.length) return;
+  pending.forEach(function (f) {
+    var cur = { img: list.filter(function (r) { return r.src && !r.state; }).length, video: 0 };
+    var chk = MediaSpec.check(f, cur, true);
+    if (!chk.ok || chk.type !== 'image') { Mix.toast(chk.ok ? '工艺参考仅支持图片' : chk.reason); return; }
+    var item = { title: '工艺参考 ' + (list.length + 1), color: REF_COLORS[list.length % REF_COLORS.length], _type: type, _rtype: type, _file: f, state: 'loading' };
+    list.push(item);
+    processRef(item, f);
+  });
   renderRefs(type);
+}
+function retryRef(type, idx) {
+  var item = refList(type)[idx];
+  if (!item || !item._file) { Mix.toast('请重新选择文件'); return; }
+  item._type = type; item._rtype = type;
+  processRef(item, item._file);
 }
 function delRef(type, idx) {
   var list = refList(type);
@@ -550,7 +597,7 @@ function submitForm() {
     var patch = {
       name: name, executor: ex, confirmers: cfs, noConfirm: noCf,
       execStandard: execStd, confirmStandard: confirmStd, liableStandard: liableStd,
-      execRefs: formState.execRefs.slice(), confirmRefs: formState.confirmRefs.slice()
+      execRefs: cleanRefs(formState.execRefs), confirmRefs: cleanRefs(formState.confirmRefs)
     };
     if (ctx.procId) {
       var pr = Store.findProcess(t, ctx.procId);
@@ -559,7 +606,7 @@ function submitForm() {
         (!!pr.noConfirm !== noCf || JSON.stringify(Store.procConfirmers(pr).slice().sort()) !== JSON.stringify(cfs.slice().sort()));
       if (cfChanged) {
         var cfDone = (pr.confirmRecs || []).length;
-        askConfirm('工序「' + (pr.name || name) + '」正在确认中（已有 ' + cfDone + '/' + (Store.procConfirmers(pr).length || cfs.length) + ' 人确认）。修改确认方式或确认人名单将影响完成判定（新增确认人需重新确认），确定保存？',
+        askConfirm('工序「' + (pr.name || name) + '」正在确认中（已有 ' + cfDone + '/' + (Store.procConfirmers(pr).length || cfs.length) + ' 人确认）。修改确认方式或确认人名单将影响完成判定（新增确认人需再次确认），确定保存？',
           '确认保存', function () { applyProcessPatch(t, ctx, patch); });
         return;
       }
@@ -621,17 +668,17 @@ function askRemove(kind, ids) {
   }
   var tip = '';
   if (kind === 'task') {
-    tip = '删除阶段「' + t.name + '」及其下全部施工项与工序？删除后移入回收站，30 天内可恢复。';
+    tip = '删除阶段「' + t.name + '」及其下全部施工项与工序？删除后将被物理删除且不可恢复，请确认后再操作。';
   } else if (kind === 'item') {
     var it = Store.findItem(t, ids.itemId);
-    tip = '删除施工项「' + (it ? it.name : '') + '」及其下全部工序？删除后移入回收站，30 天内可恢复。';
+    tip = '删除施工项「' + (it ? it.name : '') + '」及其下全部工序？删除后将被物理删除且不可恢复，请确认后再操作。';
   } else if (kind === 'process') {
     var pr = Store.findProcess(t, ids.procId);
-    tip = '删除工序「' + (pr ? pr.name : '') + '」？删除后移入回收站，30 天内可恢复。';
-    // S6 死链警示：仅对有执行/确认记录、或被历史消息引用的工序追加，无记录工序维持原样
+    tip = '删除工序「' + (pr ? pr.name : '') + '」？删除后将被物理删除且不可恢复，请确认后再操作。';
+    // 死链警示：有执行/确认记录或被历史消息引用的工序，提示物理删除的不可恢复后果
     var referenced = pr && Store.all('messages').some(function (m) { return m.procId === pr.id; });
     if (pr && (pr.execRec || (pr.confirmRecs && pr.confirmRecs.length) || referenced)) {
-      tip += '该工序已有历史记录（执行/确认记录或相关消息），删除后记录保留，但点击消息将不再跳转至该工序。';
+      tip += '该工序已有历史记录（执行/确认记录或相关消息），删除后相关记录一并物理删除、不可恢复，点击消息将不再跳转至该工序。';
     }
   }
   confirmState = { kind: kind, ids: ids };
@@ -647,60 +694,20 @@ function doConfirm() {
   if (st.fn) { st.fn(); return; }
   var t = Store.find('tasks', taskId);
   if (!t) return;
-  if (st.kind === 'task') {
-    Store.removeTask(t.id);
-    Mix.toast('阶段已移入回收站，30 天内可恢复');
-    setTimeout(function () { Mix.go(backUrl); }, 500);
+  var res = null;
+  if (st.kind === 'task') res = Store.removeTask(t.id);
+  else if (st.kind === 'item') res = Store.removeItem(t, st.ids.itemId);
+  else if (st.kind === 'process') res = Store.removeProcess(t, st.ids.procId);
+  if (res && res.ok === false) {
+    Mix.toast(res.reason === 'started'
+      ? '存在执行中或已完成的工序（' + (res.hit || '') + '），不支持删除'
+      : '删除失败，请刷新后重试');
+    render();
     return;
   }
-  if (st.kind === 'item') Store.removeItem(t, st.ids.itemId);
-  else if (st.kind === 'process') Store.removeProcess(t, st.ids.procId);
+  if (st.kind === 'task') { setTimeout(function () { Mix.go(backUrl); }, 500); return; }
   render();
-  Mix.toast('已移入回收站，30 天内可恢复');
-}
-
-/* ---------- 回收站：按当前项目展示，恢复失败时保留记录并提示先恢复父级 ---------- */
-function openRecycle() {
-  renderRecycle();
-  Mix.showSheet('recycleMask');
-}
-function renderRecycle() {
-  var t = Store.find('tasks', taskId);
-  var box = document.getElementById('recycleList');
-  if (!t || !box) return;
-  var list = Store.recycleList(t.projectId);
-  var kindName = { task: '阶段', item: '施工项', process: '工序', taskVersion: '整版流程' };
-  box.innerHTML = list.length ? list.map(function (e) {
-    var path = e.kind === 'taskVersion'
-      ? (e.versionAction === 'restore-current' ? '恢复前自动快照' : '模板替换前快照') + ' · ' + (e.data || []).length + ' 个阶段'
-      : (e.kind === 'task' ? e.name :
-        (e.kind === 'item' ? e.taskName + ' / ' + e.name : e.taskName + ' / ' + e.itemName + ' / ' + e.name));
-    var time = String(e.deletedAt || '').replace('T', ' ').slice(0, 16);
-    return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line-light)">' +
-      '<div style="flex:1;min-width:0"><div style="font-size:var(--fs-13);color:var(--text)"><span class="tag">' + kindName[e.kind] + '</span> ' + esc(e.name) + '</div>' +
-      '<div style="font-size:var(--fs-11);color:var(--text-3);margin-top:4px;line-height:1.5">' + esc(path) + '<br>删除于 ' + esc(time) + '</div></div>' +
-      '<button class="mini primary" onclick="restoreRecycle(\'' + e.id + '\')">恢复</button></div>';
-  }).join('') : '<div class="tab-empty" style="padding:28px 0;text-align:center;color:var(--text-3);font-size:var(--fs-12)">回收站为空</div>';
-}
-function restoreRecycle(id) {
-  var current = Store.find('tasks', taskId);
-  var projectId = current ? current.projectId : '';
-  var res = Store.restoreRecycle(id);
-  if (!res.ok) {
-    Mix.toast(res.reason === 'parent-missing' ? '请先恢复所属阶段或施工项' :
-      (res.reason === 'exists' ? '该内容已存在于施工流程中' : '记录不存在或已过保留期'));
-    renderRecycle();
-    return;
-  }
-  if (res.kind === 'taskVersion') {
-    Mix.hideSheet('recycleMask');
-    Mix.toast('整版流程已恢复，恢复前版本已自动快照');
-    setTimeout(function () { Mix.go('project-detail.html?id=' + projectId); }, 500);
-    return;
-  }
-  renderRecycle();
-  render();
-  Mix.toast('已恢复到原所属层级');
+  Mix.toast('已物理删除，不可恢复');
 }
 
 /* ---------- 排序与顺序执行开关 ---------- */

@@ -67,12 +67,12 @@
   .ai-hint { font-size: 11px; color: var(--text-3); line-height: 1.7; margin: 4px 0 8px; }
   .ai-toggle { display: inline-block; margin-top: 6px; color: var(--primary); font-size: var(--fs-12); cursor: pointer; }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="消息" data-back="my.html">
 <div class="phone-frame">
@@ -103,9 +103,8 @@
   <div class="sheet">
     <div class="sheet-title">申请人资料</div>
     <div class="ai-row"><div class="ai-k">姓名</div><div class="ai-v" id="aiName">—</div></div>
-    <div class="ai-row"><div class="ai-k">手机号</div><div class="ai-v" id="aiPhone">—</div></div>
     <div class="ai-row"><div class="ai-k">身份证号</div><div class="ai-v" id="aiIdCard">—</div></div>
-    <div class="ai-hint">用于平台持有方身份核对与项目内身份核对。完整号仅平台管理员和项目审核权限人员可查看，查看会记录日志；其他成员仅见脱敏号。</div>
+    <div class="ai-hint">用于平台持有方身份核对与争议处理。完整号仅本人与平台管理员（争议处理）可查看，查看会记录日志；其他角色仅见脱敏号。平台不展示手机号。</div>
     <div id="aiIdBtnWrap"></div>
     <div class="sheet-close" onclick="closeApplyInfo()">关闭</div>
   </div>
@@ -161,9 +160,11 @@ function canSeeMessage(m, me) {
 }
 function messageCard(m) {
   // 施工验证提醒携带三级定位 → 点击直达工序详情确认，同时标记已读；
-  // S5 施工项完成提醒（itemDone）→ 点击进入所属阶段详情
+  // S5 施工项完成提醒（itemDone）→ 点击进入所属阶段详情；
+  // S6 评价提醒（evalRemind，定向评价人）→ 点击进入该施工项评价页
   var isItemDone = msgGroup(m) === 'verify' && m.itemDone === true && !!(m.taskId && m.itemId);
-  var canJump = (msgGroup(m) === 'verify' && m.projectId && m.taskId && m.itemId && m.procId) || isItemDone;
+  var isEval = msgGroup(m) === 'verify' && m.evalRemind === true && !!(m.taskId && m.itemId);
+  var canJump = (msgGroup(m) === 'verify' && m.projectId && m.taskId && m.itemId && m.procId) || isItemDone || isEval;
   var click = canJump ? 'readVerify(\'' + m.id + '\')' : 'read(\'' + m.id + '\')';
   var cls = 'mcard' + (canJump && !m.read ? ' pending' : '');
   var tail = canJump ? '<span class="jump">›</span>' : '';
@@ -175,10 +176,11 @@ function messageCard(m) {
       m.targetConfirmers.indexOf(meNow.name) !== -1) {
     var t0 = Store.find('tasks', m.taskId);
     var pr0 = t0 ? Store.findProcess(t0, m.procId) : null;
-    amConfirmer = !!(pr0 && !(pr0.confirmRecs || []).some(function (r) { return Store.recByUserId(r) === myIdNow; }));
+    // 待我确认：当前结论非 pass（含尚无记录、或已驳回待再次确认）才提示；已通过者不再提示
+    amConfirmer = !!(pr0 && Store.confirmVerdict(pr0, myIdNow) !== 'pass');
   }
-  var tip = !canJump || m.read ? '' : (amConfirmer ? ' · 待我确认，点击进入' : ' · 点击查看');
-  var ic = m.type === 'invite' ? '👥' : (m.type === 'audit' ? '🛡️' : '✅');
+  var tip = !canJump || m.read ? '' : (isEval ? ' · 去评价' : (amConfirmer ? ' · 待我确认，点击进入' : ' · 点击查看'));
+  var ic = m.type === 'invite' ? '👥' : (m.type === 'audit' ? '🛡️' : (isEval ? '⭐' : '✅'));
   return '<div class="' + cls + '" onclick="' + click + '">' +
     '<div class="ic ' + (m.type || '') + '">' + ic + '</div>' +
     '<div class="main"><div class="t">' + m.title + (m.read ? '' : '<span class="dot"></span>') + '</div>' +
@@ -196,6 +198,16 @@ function readVerify(id) {
   var m = Store.find('messages', id);
   if (!m) return;
   Store.update('messages', id, { read: true });
+  // S6 评价提醒：跳转该施工项评价页（评价页按 tid/iid 只看本阶段本施工项）；死链兜底同 S9
+  if (m.evalRemind && m.taskId && m.itemId) {
+    var te = Store.find('tasks', m.taskId);
+    var it = te ? Store.findItem(te, m.itemId) : null;
+    if (!it) { render(); Mix.toast('该施工项已被删除或调整，消息已标为已读'); return; }
+    Mix.go('evaluation.html?tid=' + encodeURIComponent(m.taskId) +
+      '&iid=' + encodeURIComponent(m.itemId) +
+      '&from=' + encodeURIComponent('message-list.html'));
+    return;
+  }
   // S5 施工项完成提醒：跳转所属阶段详情
   if (m.itemDone && m.taskId) {
     Mix.go('task-detail.html?tid=' + encodeURIComponent(m.taskId) +
@@ -376,7 +388,7 @@ function approveJoin(id, yes) {
   Mix.toast(yes ? (joined ? '已同意加入' : '已通过，但用户未找到') : '已驳回');
   render();
 }
-/* ===== 加入审批：查看申请人资料（身份证默认脱敏；有权限者点开查看并记日志） ===== */
+/* ===== 加入审批：查看申请人资料（不展示手机号；身份证默认脱敏，仅本人/平台管理员争议处理可展开并记日志） ===== */
 var applyInfoUid = '', applyInfoFull = false, applyInfoProject = null;
 function openApplyInfo(id) {
   var iv = Store.find('invites', id);
@@ -388,7 +400,6 @@ function openApplyInfo(id) {
   applyInfoUid = uid || '';
   applyInfoFull = false;
   document.getElementById('aiName').textContent = (u && u.name) || iv.targetName || iv.target || '—';
-  document.getElementById('aiPhone').textContent = (u && u.phone) ? Store.maskPhone(u.phone) : '未填写';
   renderApplyInfoId();
   var canViewFull = !!(u && String(u.idCard || '').trim() && p &&
     Store.canViewFullRealName(p, Mix.currentUser(), demoOwnerView(), uid));

@@ -87,12 +87,12 @@
     }
   }
 </style>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/layout.js?v=14"></script>
-<script src="js/nav.js?v=38"></script>
+<script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=33"></script>
-<script src="js/form-rules.js?v=2"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="登录 / 注册">
 <div class="phone-frame">
@@ -110,7 +110,7 @@
       <div class="privacy-banner" id="privacyBanner">你此前未同意微信隐私保护指引，登录前需要同意。<span class="retry" onclick="showPrivacyModal()">重新授权</span></div>
       <button class="login-btn btn-wx" onclick="wxLogin()">
         <span class="ic">💬</span>
-        <span class="main"><span class="t">微信一键登录</span><span class="s">首选 · 未认证期间使用微信授权登录</span></span>
+        <span class="main"><span class="t">微信一键登录</span><span class="s">静默获取 openid 即注册 · 不索取昵称头像</span></span>
         <span class="arrow">›</span>
       </button>
       <button class="login-btn btn-phone" onclick="phoneLogin()" style="opacity:.62">
@@ -119,7 +119,7 @@
         <span class="arrow">›</span>
       </button>
       <div class="guide" id="guideBox" role="alert" aria-live="polite"></div>
-      <div class="login-tip">本小程序需登录后使用，未登录无法查看项目与创建项目。<br>当前企业主体尚未完成微信认证，请使用「微信一键登录」；认证通过后将恢复手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码</div>
+      <div class="login-tip">本小程序需登录后使用，未登录无法查看项目与创建项目。<br>微信登录仅静默获取 openid 完成注册，不索取头像昵称；头像可在「我的 · 个人信息」后续完善，昵称在主要操作前补全。手机号仅用于账号与项目联系，不在成员列表展示</div>
     </div>
   </div>
 
@@ -135,22 +135,6 @@
       <div class="auth-actions">
         <button class="btn btn-primary" style="flex:1" onclick="allowPhoneAuth()">允许</button>
         <button class="btn btn-plain" style="flex:1" onclick="denyPhoneAuth()">拒绝</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 微信身份授权（第二优先级） -->
-  <div class="auth-mask" id="wxAuthMask">
-    <div class="auth-sheet">
-      <div class="auth-head">
-        <div class="app">💬</div>
-        <div><div class="t">微信一键登录</div><div class="s">申请获取你的微信昵称、头像</div></div>
-      </div>
-      <div class="auth-profile"><div class="av">😀</div><div><div class="n">微信用户</div><div class="d">仅用于展示与项目协作</div></div></div>
-      <div class="auth-desc">不获取手机号。用于账号登录与项目内身份展示；登录成功即完成注册并加入小程序，无需审批。</div>
-      <div class="auth-actions">
-        <button class="btn btn-primary" style="flex:1" onclick="allowWxAuth()">允许</button>
-        <button class="btn btn-plain" style="flex:1" onclick="denyWxAuth()">拒绝</button>
       </div>
     </div>
   </div>
@@ -270,8 +254,8 @@ initPrivacyState();
 // 框外演示注记：说明本页模拟点（界面内不出现演示字样）
 Mix.demoNote([
   '《用户协议》《隐私政策》为原型文本，运营主体、邮箱、电话待补，上线前按备案主体替换',
-  '企业主体默认未认证：以微信授权登录为主，手机号一键登录默认不可用；可用下方开关切「已认证」演示',
-  '手机号 / 微信授权为模拟弹层；多微信号冲突为演示场景',
+  '微信登录按 openid 静默注册，不索取头像昵称；头像后续在个人信息页完善，昵称在创建项目/执行确认等主要操作前校验',
+  '企业主体默认未认证：手机号一键登录默认不可用；多微信号冲突为演示场景',
   '隐私指引：进入不打断，点登录时才确认，同意后自动续接，拒绝不重复弹；真实端按 wx.getPrivacySetting → open-type="agreePrivacyAuthorization" / onNeedPrivacyAuthorization 接入',
   '必须登录才能访问小程序，不提供游客浏览'
 ]);
@@ -362,12 +346,12 @@ function applyPhoneVerifyUI() {
     if (ok) ph.parentNode.insertBefore(ph, wx);
     else ph.parentNode.insertBefore(wx, ph);
     var ws = wx.querySelector('.s');
-    if (ws) ws.textContent = ok ? '备用 · 也可使用微信授权登录' : '首选 · 未认证期间使用微信授权登录';
+    if (ws) ws.textContent = '静默获取 openid 即注册 · 不索取昵称头像';
   }
   var tip = document.querySelector('.login-tip');
   if (tip) tip.innerHTML = ok
-    ? '本小程序需登录后使用，未登录无法查看项目与创建项目。<br>企业主体已完成微信认证，可使用手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码'
-    : '本小程序需登录后使用，未登录无法查看项目与创建项目。<br>当前企业主体尚未完成微信认证，请使用「微信一键登录」；认证通过后将恢复手机号一键登录。手机号仅用于账号与项目联系，完整号码仅本人可见，不会向其他成员展示完整号码';
+    ? '本小程序需登录后使用。<br>微信登录仅静默获取 openid，不索取头像昵称；手机号一键登录需企业认证，认证后可用。手机号不在成员列表展示'
+    : '本小程序需登录后使用。<br>微信登录仅静默获取 openid 即注册，不索取头像昵称；当前主体未认证，手机号登录暂不可用。头像可后续完善，昵称在主要操作前补全';
 }
 applyPhoneVerifyUI();
 renderLoginDemoSwitch();   // 必须在演示开关的 key 与读取函数初始化后渲染，否则选中态会退回默认值
@@ -388,17 +372,11 @@ function allowPhoneAuth() { Mix.hideSheet('authMask'); doAuthLoading('phone'); }
 function wxLogin() {
   if (!checkAgree()) return;
   hideGuide();
-  requirePrivacy(function () { Mix.showSheet('wxAuthMask'); });
-}
-function denyWxAuth() {
-  Mix.hideSheet('wxAuthMask');
-  showGuide('已拒绝微信授权。可重新选择登录方式，完成登录后方可进入小程序。');
-}
-function allowWxAuth() {
-  Mix.hideSheet('wxAuthMask');
-  // 演示：同一手机号已绑定其他微信账号时，先给冲突提示与选择
-  if (demoGet(DEMO_BIND_CONFLICT_KEY)) { Mix.showSheet('bindMask'); return; }
-  doAuthLoading('wechat');
+  // openid 静默登录：不弹昵称/头像授权，不把头像昵称作为登录门槛
+  requirePrivacy(function () {
+    if (demoGet(DEMO_BIND_CONFLICT_KEY)) { Mix.showSheet('bindMask'); return; }
+    doAuthLoading('wechat');
+  });
 }
 /* 多微信号冲突：账号以微信身份（openid）区分，手机号只作绑定与联系信息 */
 function bindContinueOnly() {
