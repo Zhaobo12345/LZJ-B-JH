@@ -962,12 +962,14 @@ function doSubmitRec() {
     if (rejecting) {
       var xrej = Store.procDoneExtra(c.task, c.item, pr);
       xrej.userId = me.id; xrej.rejected = true;
+      xrej.toUser = pr.executor; xrej.toUserId = Store.userIdByName(pr.executor);   // 定向工序执行人
       Store.addDyn('reject', '施工验收驳回', me.name + ' 驳回了工序「' + pr.name + '」：' + desc + '，请整改后再次确认', xrej);
       Mix.toast('已驳回，等待整改后再次确认');
     } else if (Store.confirmAllPass(pr)) {
       pr.status = 'done';
       var cdone = Store.procDoneExtra(c.task, c.item, pr);
       cdone.userId = me.id;
+      cdone.dynOnly = true;                    // 新口径：工序完成不进消息中心，仅进项目动态流
       Store.addDyn('done', '施工验证提醒', me.name + ' 确认了工序「' + pr.name + '」（第 ' + passN + '/' + cfAll + ' 位确认人），全部确认完成，工序已完成', cdone);
       Store.notifyItemDone(c.task, c.item);
       Mix.toast('全部确认完成，工序已完成');
@@ -1001,6 +1003,7 @@ function doSubmitRec() {
       pr.status = 'done';
       var sexec = Store.procDoneExtra(c.task, c.item, pr);
       sexec.userId = me.id;                      // 动态操作人
+      sexec.dynOnly = true;                      // 新口径：工序完成不进消息中心，仅进项目动态流
       Store.addDyn('done', '施工验证提醒', me.name + ' 已完成工序「' + pr.name + '」', sexec);
       Store.notifyItemDone(c.task, c.item);   // S5：noConfirm 工序完成也可能收尾施工项（去重）
       Mix.toast('工序已完成');

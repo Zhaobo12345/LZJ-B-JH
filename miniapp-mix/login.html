@@ -119,7 +119,7 @@
         <span class="arrow">›</span>
       </button>
       <div class="guide" id="guideBox" role="alert" aria-live="polite"></div>
-      <div class="login-tip">本小程序需登录后使用，未登录无法查看项目与创建项目。<br>微信登录仅静默获取 openid 完成注册，不索取头像昵称；头像可在「我的 · 个人信息」后续完善，昵称在主要操作前补全。手机号仅用于账号与项目联系，不在成员列表展示</div>
+      <div class="login-tip">本小程序需登录后使用，未登录无法查看项目与创建项目。<br>微信登录仅静默获取 openid 完成注册，不索取头像昵称；头像可在「我的 · 个人信息」后续完善。手机号仅用于账号与项目联系，不在成员列表展示</div>
     </div>
   </div>
 
@@ -254,7 +254,7 @@ initPrivacyState();
 // 框外演示注记：说明本页模拟点（界面内不出现演示字样）
 Mix.demoNote([
   '《用户协议》《隐私政策》为原型文本，运营主体、邮箱、电话待补，上线前按备案主体替换',
-  '微信登录按 openid 静默注册，不索取头像昵称；头像后续在个人信息页完善，昵称在创建项目/执行确认等主要操作前校验',
+  '微信登录按 openid 静默注册，不索取头像昵称；头像后续在个人信息页完善；资料登记仅姓名+手机号必填（与人员字段统一，无昵称）',
   '企业主体默认未认证：手机号一键登录默认不可用；多微信号冲突为演示场景',
   '隐私指引：进入不打断，点登录时才确认，同意后自动续接，拒绝不重复弹；真实端按 wx.getPrivacySetting → open-type="agreePrivacyAuthorization" / onNeedPrivacyAuthorization 接入',
   '必须登录才能访问小程序，不提供游客浏览'
@@ -351,7 +351,7 @@ function applyPhoneVerifyUI() {
   var tip = document.querySelector('.login-tip');
   if (tip) tip.innerHTML = ok
     ? '本小程序需登录后使用。<br>微信登录仅静默获取 openid，不索取头像昵称；手机号一键登录需企业认证，认证后可用。手机号不在成员列表展示'
-    : '本小程序需登录后使用。<br>微信登录仅静默获取 openid 即注册，不索取头像昵称；当前主体未认证，手机号登录暂不可用。头像可后续完善，昵称在主要操作前补全';
+    : '本小程序需登录后使用。<br>微信登录仅静默获取 openid 即注册，不索取头像昵称；当前主体未认证，手机号登录暂不可用。头像可后续完善';
 }
 applyPhoneVerifyUI();
 renderLoginDemoSwitch();   // 必须在演示开关的 key 与读取函数初始化后渲染，否则选中态会退回默认值

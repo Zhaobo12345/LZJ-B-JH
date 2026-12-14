@@ -298,12 +298,7 @@ function approve(id, ok) {
     }
     joined = true;
   }
-  // S2：结果定向给被邀请人，toUserId + toUser 双写
-  var resultText = ok
-    ? '你申请加入项目「' + proj.name + '」的结果：' + (joined ? '已通过，正式加入项目' : '已通过（未在人员库中找到该用户，未加入成员）')
-    : '你申请加入项目「' + proj.name + '」的结果：已驳回';
-  Store.addMessage('audit', '加入审批结果', resultText,
-    { projectId: proj.id, result: ok, toUserId: uid, toUser: iv.targetName });
+  // 新口径：审批出结果不再生成「加入审批结果」消息——结果在审批 Tab 原卡留痕（种子 m-1 为历史示例保留）
   Mix.toast(ok ? (joined ? '已同意加入' : '已通过，但用户未找到') : '已拒绝');
   render();
 }

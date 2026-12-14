@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>接受邀请 - 家装服务平台</title>
+<link rel="stylesheet" href="common.css?v=20">
+<style>
+  .acc-wrap { padding: 16px; }
+  .acc-hero { text-align: center; padding: 8px 0 18px; }
+  .acc-hero .acc-logo { display: flex; justify-content: center; margin-bottom: 12px; }
+  .acc-hero .acc-t { font-size: var(--fs-17); font-weight: 600; color: var(--text); }
+  .acc-hero .acc-s { font-size: var(--fs-12); color: var(--text-3); margin-top: 5px; line-height: 1.6; }
+
+  .acc-card { background: #fff; border-radius: var(--r-card); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .acc-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-light); }
+  .acc-row:last-child { border-bottom: none; }
+  .acc-row .k { font-size: var(--fs-12); color: var(--text-3); width: 68px; flex-shrink: 0; }
+  .acc-row .v { font-size: var(--fs-13); color: var(--text); flex: 1; min-width: 0; line-height: 1.55; word-break: break-all; }
+  .acc-row .v.muted { color: var(--text-3); }
+
+  .acc-from { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line-light); }
+  .acc-from .av { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+  .acc-from .nm { font-size: var(--fs-15); font-weight: 600; color: var(--text); }
+  .acc-from .rl { font-size: var(--fs-11); color: var(--text-3); margin-top: 2px; }
+
+  .acc-acts { display: flex; gap: 10px; margin-top: 16px; }
+  .acc-acts .btn { flex: 1; min-height: 46px; }
+
+  /* 被邀请人身份状态条：区分「未加入小程序」与「已加入小程序 · 未加入该项目」 */
+  .acc-idbar { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 10px 12px; border-radius: 10px; font-size: var(--fs-12); line-height: 1.6; }
+  .acc-idbar .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .acc-idbar.info { background: var(--primary-bg); color: var(--primary-deep); }
+  .acc-idbar.info .dot { background: var(--primary); }
+  .acc-idbar.warn { background: var(--warning-bg); color: #a65a00; }
+  .acc-idbar.warn .dot { background: #fa8c16; }
+
+  .acc-note { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; padding: 0 4px; }
+
+  .acc-result { text-align: center; padding: 26px 20px; }
+  .acc-result .ic { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; }
+  .acc-result .ic.ok { background: #52c41a; }
+  .acc-result .ic.wait { background: #fa8c16; }
+  .acc-result .ic.no { background: #bfbfbf; }
+  .acc-result .t { font-size: var(--fs-17); font-weight: 600; color: var(--text); }
+  .acc-result .d { font-size: var(--fs-12); color: var(--text-3); margin-top: 6px; line-height: 1.7; }
+</style>
+<script src="js/app.js?v=20"></script>
+<script src="js/layout.js?v=14"></script>
+<script src="js/nav.js?v=39"></script>
+<script src="js/page-nav.js?v=17"></script>
+<script src="js/store.js?v=38"></script>
+<script src="js/form-rules.js?v=3"></script>
+</head>
+<body data-title="接受邀请">
+<div class="phone-frame">
+  <div class="page-body" id="accBody"></div>
+</div>
+<script>
+/* 当前页面正在处理的邀请记录。
+   决策动作必须基于「页面已加载时定位到的这条记录」，不能每次从 URL 反查——
+   演示态（?demo=1）URL 不带 iv / t 参数，反查必然取不到，会被误判成「该邀请已处理」。 */
+var CUR_IV = null;
+var ORIGIN_USER_KEY = 'mix_demo_origin_user';
+(function () {
+  var q = new URLSearchParams(location.search);
+  var ivId = q.get('iv') || '';
+  var token = q.get('t') || '';
+  var scene = q.get('scene') || q.get('qt') || '';
+
+  /* 二维码扫码入口：scene → 二维码实例 → 按当前登录用户幂等建邀请。
+     与微信卡片的一对一分享不同，海报可转发给多人，每个扫码人各自一条邀请。 */
+  if (scene) {
+    if (q.get('demoScan') === '1') {
+      autoVisitorForQrScan();
+      Mix.demoNote([
+        '模拟扫码：框外自动切到访客身份，可手动切回原身份',
+        '真实端小程序码 scene 仅携带短 token，扫码后按当前登录用户建立邀请'
+      ]);
+      renderDemoSwitch();
+    }
+    var qr = Store.findQrByToken(scene);
+    if (!qr) { renderInvalid('二维码无效', '该二维码不存在或已被清理，请向邀请人重新获取。'); return; }
+    if (!Mix.isLoggedIn()) { Mix.requireLogin('invite-accept.html' + location.search); return; }
+    var qrMe = Mix.currentUser();
+    var qrIv = Store.findOrCreateQrInvite(scene, qrMe);
+    if (!qrIv) { renderInvalid('二维码无效', '该二维码暂不可用，请向邀请人重新获取。'); return; }
+    CUR_IV = qrIv;
+    if (qrIv.status !== 'invited') renderHandled(qrIv);
+    else renderInvite(qrIv, qrMe);
+    return;
+  }
+
+  // 演示态（?demo=1）：无有效 token 时自动生成一条演示分享邀请，便于评审直接查看落地页形态
+  // （演示差异点与身份切换开关由手机框外注记条承载，界面内不出现演示字样）
+  if (!token && q.get('demo') === '1') {
+    // 复用最近一条未处理的演示邀请，避免反复刷新堆积分享记录
+    var demoIv = null;
+    var allInv = Store.all('invites');
+    for (var i = allInv.length - 1; i >= 0; i--) {
+      if (allInv[i].via === 'share' && allInv[i].status === 'invited' && allInv[i].projectId === 'p-1') {
+        demoIv = allInv[i]; break;
+      }
+    }
+    if (!demoIv) {
+      demoIv = Store.createShareInvite({
+        fromUser: { name: '陈庄', id: 'u-admin' },
+        fromName: '陈庄',
+        projectId: 'p-1',
+        projectName: '西安全屋整装'
+      });
+    }
+    token = demoIv.shareToken;
+    ivId = demoIv.id;
+    Mix.demoNote([
+      '演示态：未携带真实邀请 token，页面自动生成一条演示邀请以展示落地页形态',
+      '真实端由微信卡片带入 iv / t 参数进入，无 token 时展示「邀请链接无效」',
+      '邀请卡片 / 小程序码长期有效，仅以「邀请是否已被处理」判定失效'
+    ]);
+    renderDemoSwitch();
+  }
+
+  // 落地页校验：token 必须能匹配到邀请记录；记录不存在 → 链接无效
+  var iv = token ? Store.findInviteByToken(token) : null;
+  if (!iv && ivId) iv = Store.find('invites', ivId);
+
+  // 未登录：先登录，登录后回到本页（Mix.requireLogin 记录 return）
+  if (!iv) {
+    renderInvalid('邀请链接无效', '该邀请不存在或已被清理，请向邀请人重新获取。');
+    return;
+  }
+  if (!Mix.isLoggedIn()) {
+    Mix.requireLogin('invite-accept.html' + location.search);
+    return;
+  }
+  // 邀请已被处理（对方已同意 / 已拒绝 / 已加入）→ 不重复进入决策
+  if (iv.status !== 'invited') {
+    renderHandled(iv);
+    return;
+  }
+
+  var me = Mix.currentUser();
+  // 好友打开落地页 → 回填身份（记录打开人与打开时间，供发起方看到反馈）
+  if (iv.via === 'share' && !iv.openedBy) {
+    iv = Store.bindShareInvite(iv.id, me) || iv;
+  }
+  CUR_IV = iv;
+
+  renderInvite(iv, me);
+})();
+
+/* 当前邀请记录：优先取页面已定位的那条（演示态 URL 无 iv/t 参数），
+   二维码场景按 scene + 当前用户幂等取回；每步都回 store 取最新状态，保证多次点击不串记录。 */
+function curInvite() {
+  if (CUR_IV) {
+    var fresh = Store.find('invites', CUR_IV.id);
+    if (fresh) return fresh;
+  }
+  var q = new URLSearchParams(location.search);
+  var scene = q.get('scene') || q.get('qt') || '';
+  if (scene && Mix.isLoggedIn()) return Store.findOrCreateQrInvite(scene, Mix.currentUser());
+  return Store.findInviteByToken(q.get('t') || '') || Store.find('invites', q.get('iv') || '') || null;
+}
+
+/* ---------- 演示开关：切换「好友视角」身份 ----------
+   访客身份不在项目内，用于完整演示「扫码 / 点开卡片 → 同意 / 拒绝」决策区。
+   扫码演示自动进入访客一次，之后由框外注记条手动切回，避免反复自动切换。 */
+function isVisitorMode() {
+  var me = Mix.currentUser();
+  return !!me && me.id === Store.DEMO_VISITOR.id;
+}
+function autoVisitorForQrScan() {
+  if (isVisitorMode()) return;
+  try {
+    if (!localStorage.getItem(ORIGIN_USER_KEY)) {
+      localStorage.setItem(ORIGIN_USER_KEY, JSON.stringify(Mix.currentUser()));
+    }
+  } catch (e) {}
+  Store.ensureDemoVisitor();
+  Mix.doLogin(Store.DEMO_VISITOR.id);
+  // 去掉 demoScan：切回原身份后不再被自动切走
+  try {
+    var u = new URL(location.href);
+    u.searchParams.delete('demoScan');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+}
+function demoSwitchUser(to) {
+  if (to === 'visitor') {
+    if (!isVisitorMode()) {
+      try { localStorage.setItem(ORIGIN_USER_KEY, JSON.stringify(Mix.currentUser())); } catch (e) {}
+      Store.ensureDemoVisitor();
+      Mix.doLogin(Store.DEMO_VISITOR.id);
+    }
+  } else {
+    var origin = null;
+    try { origin = JSON.parse(localStorage.getItem(ORIGIN_USER_KEY) || 'null'); } catch (e) {}
+    if (origin) {
+      try { localStorage.setItem('mix_current_user', JSON.stringify(origin)); } catch (e) {}
+      try { localStorage.removeItem(ORIGIN_USER_KEY); } catch (e) {}
+    }
+  }
+  location.reload();
+}
+function renderDemoSwitch() {
+  var box = document.getElementById('demoNote');
+  if (!box) return;
+  var vis = isVisitorMode();
+  box.insertAdjacentHTML('beforeend',
+    '<div class="dn-switch">' +
+      '<div class="dn-sw-title">演示身份</div>' +
+      '<div class="dn-sw-btns">' +
+        '<button class="dn-sw-btn' + (vis ? '' : ' active') + '" onclick="demoSwitchUser(\'current\')">当前身份</button>' +
+        '<button class="dn-sw-btn' + (vis ? ' active' : '') + '" onclick="demoSwitchUser(\'visitor\')">访客：周师傅</button>' +
+      '</div>' +
+      '<div class="dn-sw-tip">访客身份模拟「未加入小程序」的被邀请人：决策区显示橙色身份状态条（先注册再审批）；已注册的非项目成员显示蓝色状态条（已加入小程序 · 未加入该项目）。扫码演示自动进入一次，之后可手动切回。</div>' +
+    '</div>');
+}
+
+/* ---------- 渲染 ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function accBody() { return document.getElementById('accBody'); }
+function renderInvalid(title, desc) {
+  accBody().innerHTML =
+    '<div class="acc-result"><div class="ic no">✕</div>' +
+    '<div class="t">' + esc(title) + '</div><div class="d">' + esc(desc) + '</div>' +
+    '<button class="btn btn-primary btn-block" style="margin-top:20px" onclick="Mix.go(\'my.html\')">返回首页</button></div>';
+}
+function renderHandled(iv) {
+  var isApp = Store.isAppInvite(iv);
+  var t = '', d = '', ok = false, canViewProject = false;
+  if (iv.status === 'accepted') {
+    // 项目层级：已同意但审批未通过 —— 尚未加入成员，此时不能查看项目
+    t = '等待审核';
+    d = isApp ? '你已加入小程序。'
+      : '你已提交加入申请，等待项目审批人（创建人或被授权成员）审核。审核通过后你将正式加入项目，并可查看项目内容。';
+  } else if (iv.status === 'approved' || iv.status === 'joined') {
+    t = '已加入';
+    d = isApp ? '你已加入小程序。' : '你已正式加入「' + (iv.projectName || '') + '」，现在可以查看项目内容。';
+    ok = true;
+    canViewProject = !isApp && !!iv.projectId;
+  } else if (iv.status === 'declined') {
+    t = '已拒绝邀请'; d = '你已拒绝该邀请，无需重复操作。';
+  } else if (iv.status === 'rejected') {
+    t = '申请未通过'; d = '项目审批人未通过你的加入申请。';
+  } else {
+    t = '该邀请已处理'; d = '这份邀请已被处理，无需重复操作。';
+  }
+  // 主出口：审核通过（已加入）→ 查看项目；其余（等待审核 / 已拒绝 / 已驳回）→ 返回首页
+  // （等待审核阶段尚未加入成员，按需求不可查看项目）
+  accBody().innerHTML =
+    '<div class="acc-result"><div class="ic ' + (ok ? 'ok' : (iv.status === 'declined' || iv.status === 'rejected' ? 'no' : 'wait')) + '">' +
+    (ok ? '✓' : (iv.status === 'declined' || iv.status === 'rejected' ? '✕' : '!')) + '</div>' +
+    '<div class="t">' + esc(t) + '</div><div class="d">' + esc(d) + '</div>' +
+    (iv.status === 'accepted' && !isApp
+      ? '<div class="acc-note" style="margin-top:12px;text-align:center">审核结果会通过「消息」通知你</div>'
+      : '') +
+    '<button class="btn btn-primary btn-block" style="margin-top:20px" onclick="Mix.go(\'' +
+    (canViewProject ? 'project-detail.html?id=' + iv.projectId : 'my.html') + '\')">' +
+    (canViewProject ? '查看项目' : '返回首页') + '</button></div>';
+}
+function renderInvite(iv, me) {
+  var isApp = Store.isAppInvite(iv);
+  var p = iv.projectId ? Store.find('projects', iv.projectId) : null;
+  // 已是项目成员 → 不再提供同意入口，改为引导查看项目（不视为拒绝，邀请可由邀请人撤回）
+  var alreadyMember = !!(p && (p.memberIds || []).indexOf(me.id) !== -1);
+  // 邀请人身份：以邀请人ID判定，兼容旧记录仅用姓名匹配；不能用 openedBy（那是接收人）
+  var fromUid = iv.fromUserId || Store.userIdByName(iv.from);
+  var fromRole = '';
+  if (p && fromUid && p.ownerId === fromUid) fromRole = '项目创建人';
+  if (p && !fromUid && p.ownerId === iv.openedBy) fromRole = '项目创建人';
+  if (isApp) fromRole = '邀请人';
+
+  var rows = '';
+  if (p) {
+    rows += row('项目', p.name);
+    rows += row('项目地址', p.address || '未填写');
+    rows += row('加入方式', isVisitorMode()
+      ? '同意后先完成注册（登录即注册），再由项目审批人审批'
+      : '需项目审批人审批后正式加入');
+  } else {
+    rows += row('加入方式', '登录即完成注册，无需审批');
+  }
+  if (iv.via === 'qr') rows += row('邀请方式', '扫描二维码');
+  else if (iv.via === 'share') rows += row('邀请方式', '微信好友分享');
+  // 邀请人姓名已在上方邀请人卡片呈现，此处不再重复；仅补充邀请人身份
+  if (fromRole) rows += row('邀请人身份', fromRole);
+
+  /* 被邀请人身份状态条：
+     - 未加入小程序（演示访客周师傅，模拟未注册用户）：先注册再加入；
+     - 已加入小程序 · 未加入该项目（其他非成员注册用户）：直接进入项目审批流程；
+     - 小程序层级邀请对已注册用户无状态差异，不展示状态条。 */
+  var notJoinedApp = !isApp && isVisitorMode();
+  var idBar = alreadyMember ? '' : (notJoinedApp
+    ? '<div class="acc-idbar warn"><span class="dot"></span>你尚未加入小程序 · 同意后先完成注册（登录即注册），再等待项目审批人审核</div>'
+    : (!isApp
+      ? '<div class="acc-idbar info"><span class="dot"></span>你已加入小程序 · 尚未加入该项目 · 同意后需项目审批人审核，审核通过才可查看项目</div>'
+      : ''));
+
+  var acts = alreadyMember
+    ? '<div class="acc-acts"><button class="btn btn-primary" onclick="Mix.go(\'project-detail.html?id=' +
+        esc(iv.projectId) + '\')">查看项目</button></div>' +
+      '<div class="acc-note" style="margin-top:12px">你已是「' + esc(p ? p.name : '') + '」的成员，无需重复加入。</div>'
+    : '<div class="acc-acts">' +
+        '<button class="btn btn-plain" onclick="accReject()">拒绝</button>' +
+        '<button class="btn btn-primary" onclick="accAccept()">同意加入</button>' +
+      '</div>' +
+      '<div class="acc-note" style="margin-top:12px">同意前需完成实名资料登记（姓名、手机号必填）；身份证号选填，暂不提供可由管理员线下核验；拒绝无需填写。</div>';
+
+  accBody().innerHTML =
+    '<div class="acc-wrap">' +
+      '<div class="acc-hero">' +
+        '<div class="acc-logo">' + Mix.brandLogo(56) + '</div>' +
+        '<div class="acc-t">' + (isApp ? '邀请你加入家装服务平台' : '邀请你加入项目') + '</div>' +
+        '<div class="acc-s">' + (isApp ? '登录即完成注册，共享装修进展' : esc(p ? p.name : '') + ' · 一起盯紧装修每一步') + '</div>' +
+      '</div>' +
+      '<div class="acc-card">' +
+        '<div class="acc-from"><div class="av">' + esc((iv.from || '友').slice(0, 1)) + '</div>' +
+          '<div><div class="nm">' + esc(iv.from) + '</div><div class="rl">' +
+          (iv.via === 'qr' ? '通过二维码邀请你' : '邀请你加入') + '</div></div></div>' +
+        rows +
+      '</div>' +
+      idBar +
+      acts +
+    '</div>';
+}
+function row(k, v) {
+  return '<div class="acc-row"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+}
+
+/* ---------- 决策 ---------- */
+function accReject() {
+  var iv = curInvite();
+  // 邀请已被处理（已同意 / 已拒绝 / 已加入）→ 直接展示处理结果，不再展示可操作入口
+  if (!iv) { renderInvalid('邀请链接无效', '该邀请不存在或已被清理，请向邀请人重新获取。'); return; }
+  if (iv.status !== 'invited') { renderHandled(iv); return; }
+  Store.update('invites', iv.id, { status: 'declined' });
+  renderHandled(Store.find('invites', iv.id) || iv);
+  Mix.toast('已拒绝邀请');
+}
+function accAccept() {
+  var iv = curInvite();
+  if (!iv) { renderInvalid('邀请链接无效', '该邀请不存在或已被清理，请向邀请人重新获取。'); return; }
+  if (iv.status !== 'invited') { renderHandled(iv); return; }
+  var isApp = Store.isAppInvite(iv);
+  // 同意前过实名资料登记门（拒绝无需实名）
+  ProfileGate.require(isApp ? '加入小程序' : '加入项目', function () {
+    var cur = Store.find('invites', iv.id) || iv;
+    var me = Mix.currentUser();
+    if (!cur.userId) Store.bindShareInvite(cur.id, me);
+    Store.update('invites', cur.id, { status: isApp ? 'joined' : 'accepted' });
+    var latest = Store.find('invites', cur.id);
+    if (isApp) {
+      // 新口径：加入提醒定向平台管理员（接收人 = 管理员）
+      var adm = Store.all('users').filter(function (u) { return u.isAdmin; })[0];
+      Store.addMessage('audit', '加入提醒', (latest.targetName || me.name) + ' 已同意加入小程序，已完成登记',
+        adm ? { toUser: adm.name, toUserId: adm.id } : null);
+    }
+    renderHandled(latest);
+    Mix.toast(isApp ? '已加入小程序' : '已同意加入，等待项目审批人确认');
+  });
+}
+</script>
+</body>
+</html>

@@ -155,7 +155,7 @@ function doCreate(name, addr) {
     });
   }
   if (created.length) {
-    Store.addMessage('verify', '施工准备提醒', '项目「' + name + '」已创建，引用模板「' + set.name + '」生成 ' + created.length + ' 个阶段：' + created.join('、'));
+    // 新口径：创建项目 / 模板生成阶段不再生成「施工准备提醒」消息（结果以创建成功页与项目详情为准）
   }
   // 创建成功效果页：摘要 + 进入项目 / 再创建一个
   document.getElementById('okDesc').textContent = name;

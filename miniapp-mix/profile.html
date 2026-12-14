@@ -16,17 +16,11 @@
   .info-row .v { font-size: var(--fs-13); color: var(--text); font-weight: 500; text-align: right; margin-left: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .info-row .v.muted { color: var(--text-3); font-weight: 400; }
   .info-row .edit-ic { color: var(--text-3); margin-left: 6px; font-size: 12px; flex-shrink: 0; }
-  /* 身份证号：敏感个人信息提示 / 单独同意 / 历史用户补同意 */
+  /* 身份证号：敏感个人信息提示 / 单独同意（填写时采集，无补同意与删除操作） */
   .id-note { font-size: var(--fs-11); color: var(--text-3); line-height: 1.75; padding: 6px 2px 0; }
   .id-chk { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 2px; cursor: pointer; }
   .id-chk input { width: 15px; height: 15px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--primary); }
   .id-chk .id-txt { font-size: var(--fs-12); color: var(--text-2); line-height: 1.6; }
-  .id-banner { margin: 0 16px 14px; padding: 12px 14px; border: 1px solid #fedf89; background: #fffcf5; border-radius: var(--r-block); }
-  .id-banner .ib-t { font-size: var(--fs-13); font-weight: 600; color: #7a4b00; }
-  .id-banner .ib-d { font-size: var(--fs-11); color: #7a4b00; line-height: 1.7; margin-top: 4px; }
-  .id-banner .ib-acts { display: flex; gap: 10px; margin-top: 10px; }
-  .id-banner .ib-acts button { flex: 1; border: 1px solid var(--primary); color: var(--primary); background: #fff; border-radius: var(--r-pill); font-size: var(--fs-12); padding: 6px 8px; }
-  .id-banner .ib-acts button.danger { border-color: var(--danger); color: var(--danger); }
   .bind-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line-light); }
   .bind-item .bi-main { min-width: 0; }
   .bind-item .bi-t { font-size: var(--fs-14); font-weight: 600; }
@@ -80,19 +74,10 @@
     <div class="group-card">
       <div class="group-title">个人资料（实名与展示）</div>
       <div class="info-row" onclick="editField('name')"><span class="k">姓名 <span style="color:var(--danger)">*</span></span><span class="v" id="vName">—</span><span class="edit-ic">›</span></div>
-      <div class="info-row" onclick="editField('nickname')"><span class="k">昵称 <span style="color:var(--danger)">主要操作时必填</span></span><span class="v" id="vNickname">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('avatar')"><span class="k">头像（选填）</span><span class="v muted" id="vAvatar">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('phone')"><span class="k">手机号 <span style="color:var(--danger)">*</span></span><span class="v" id="vPhone">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('idCard')"><span class="k">身份证号（选填）</span><span class="v" id="vIdCard">—</span><span class="edit-ic">›</span></div>
       <div class="info-row" onclick="editField('desc')"><span class="k">个人介绍（选填）</span><span class="v muted" id="vDesc">—</span><span class="edit-ic">›</span></div>
-    </div>
-    <div class="id-banner" id="idConsentBanner" style="display:none">
-      <div class="ib-t">身份证号需要补一次单独同意</div>
-      <div class="ib-d">你的身份证号是在单独同意规则上线前填写的。补同意前，所有角色仅见脱敏号；补同意后也仅你本人与平台管理员（争议处理）可展开。你也可以删除身份证号，或暂不提供完整号。</div>
-      <div class="ib-acts">
-        <button onclick="agreeHistoryIdConsent()">同意并保留</button>
-        <button class="danger" onclick="deleteHistoryIdCard()">删除身份证号</button>
-      </div>
     </div>
     <div class="group-card">
       <div class="group-title">角色与账号</div>
@@ -241,43 +226,19 @@ function normalizeBind() {
 function render() {
   var u = Mix.currentUser();
   var done = Store.isProfileComplete(u);
-  document.getElementById('avatar').textContent = u.avatar || (u.nickname || u.name || '用').slice(0, 1);
-  document.getElementById('name').textContent = u.nickname || u.name || '未填写';
+  document.getElementById('avatar').textContent = u.avatar || (u.name || '用').slice(0, 1);
+  document.getElementById('name').textContent = u.name || '未填写';
   var owned = Store.all('projects').filter(function (p) { return Store.isProjectOwner(p, u); }).length;
   var role = Store.isPlatformAdmin(u) ? '平台管理员' : '平台成员';
   document.getElementById('roleLine').innerHTML = role + (owned ? ' · 发起 ' + owned + ' 个项目' : '') +
     ' <span class="profile-status ' + (done ? 'done' : 'todo') + '" id="completeBadge">' + (done ? '资料已登记' : '资料待登记') + '</span>';
   document.getElementById('vPlatformRole').textContent = role;
   document.getElementById('vName').textContent = u.name || '未填写';
-  document.getElementById('vNickname').textContent = u.nickname || '待完善（主要操作前必填）';
-  document.getElementById('vAvatar').textContent = u.avatar ? '已上传' : '未上传（默认用昵称首字）';
+  document.getElementById('vAvatar').textContent = u.avatar ? '已上传' : '未上传（默认用姓名首字）';
   document.getElementById('vPhone').textContent = u.phone || '未填写';
   document.getElementById('vIdCard').textContent = u.idCard || '未填写';
   document.getElementById('vDesc').textContent = u.desc || '未填写';
-  renderIdConsentBanner();
   renderBindRow();
-}
-/* 历史用户：身份证号已填写但未做过单独同意——进入本页时一次性补同意 */
-function renderIdConsentBanner() {
-  var u = Mix.currentUser();
-  var box = document.getElementById('idConsentBanner');
-  if (!box) return;
-  box.style.display = (u && String(u.idCard || '').trim() && !Store.hasIdCardConsent(u)) ? '' : 'none';
-}
-function agreeHistoryIdConsent() {
-  Store.saveProfile({
-    idCardConsent: true,
-    idCardConsentAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    idCardConsentVersion: 'v1'
-  });
-  render();
-  Mix.toast('已补同意；管理员和项目审核人员可查看完整身份证号');
-}
-function deleteHistoryIdCard() {
-  if (!confirm('删除后，平台管理员和项目审核人员将无法查看你的完整身份证号；需要时可由管理员线下核验。确定删除？')) return;
-  Store.saveProfile({ idCard: '', idCardConsent: false, idCardConsentAt: '' });
-  render();
-  Mix.toast('已删除身份证号');
 }
 /* ---------- 账号绑定：微信绑定/解绑 + 手机号更换 ---------- */
 function loginMethod() { return localStorage.getItem('mix_login_method') || ''; }
@@ -341,7 +302,7 @@ function renderWxAuth() {
   box.innerHTML = Store.all('users').map(function (u) {
     var n = u.name || '微信用户';
     return '<div class="wa-acc' + (n === wxPickName ? ' active' : '') + '" data-n="' + n + '" onclick="wxPick(this)">' +
-      '<div class="wa-av2">' + n.slice(0, 1) + '</div><div>微信昵称：' + n + '</div></div>';
+      '<div class="wa-av2">' + n.slice(0, 1) + '</div><div>微信账号：' + n + '</div></div>';
   }).join('');
 }
 function wxPick(el) {
@@ -562,13 +523,12 @@ function renderDemoNote() {
 var editKey = '', pendingIdCardValue = '';
 function editField(key) {
   editKey = key;
-  var labels = { name: '姓名', nickname: '昵称', avatar: '头像（选填）', phone: '手机号', idCard: '身份证号（选填）', desc: '个人介绍' };
-  var ruleKeys = { name: 'realName', nickname: 'nickname', avatar: 'avatarText', phone: 'phone', idCard: 'idCardOptional', desc: 'desc' };
+  var labels = { name: '姓名', avatar: '头像（选填）', phone: '手机号', idCard: '身份证号（选填）', desc: '个人介绍' };
+  var ruleKeys = { name: 'realName', avatar: 'avatarText', phone: 'phone', idCard: 'idCardOptional', desc: 'desc' };
   FormRules.setKey(document.getElementById('editInput'), ruleKeys[key] || 'desc');
   var hints = {
     name: '必填，真实姓名，用于实名资料登记；项目内成员可见',
-    nickname: '主要操作前必填（创建项目 / 执行确认 / 评价 / 邀请），2–20 字',
-    avatar: '选填，可后续完善；留空则以昵称首字展示（原型演示用首字/emoji）',
+    avatar: '选填，可后续完善；留空则以姓名首字展示（原型演示用首字/emoji）',
     phone: '必填，11 位手机号，用于账号与项目联系；不在成员列表展示',
     idCard: '选填，18 位身份证号；完整号仅本人与平台管理员（争议处理）可见，其他角色脱敏',
     desc: '选填，简单介绍自己，会展示给同项目成员'
@@ -590,10 +550,9 @@ function saveField() {
   var v = input.value.trim();
   if (editKey === 'idCard') {
     if (!v) {
-      Store.saveProfile({ idCard: '', idCardConsent: false, idCardConsentAt: '' });
+      // 已填写后不支持在产品内删除（如需撤回可联系客服）；未填写时清空仅关闭弹层
+      if (u.idCard) { Mix.toast('身份证号填写后不支持删除；如需撤回同意可联系客服处理'); return; }
       Mix.hideSheet('editMask');
-      render();
-      Mix.toast('已删除身份证号');
       return;
     }
     if (!/^\d{17}[\dXx]$/.test(v)) { Mix.toast('请输入 18 位身份证号'); return; }
@@ -610,7 +569,6 @@ function saveField() {
   var patch = {};
   patch[editKey] = v;
   if (editKey === 'name' && !u.avatar) patch.avatar = v.slice(0, 1);
-  if (editKey === 'nickname' && !u.avatar) patch.avatar = v.slice(0, 1);
   Store.saveProfile(patch);
   Mix.hideSheet('editMask');
   render();

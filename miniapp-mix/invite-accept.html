@@ -27,6 +27,14 @@
   .acc-acts { display: flex; gap: 10px; margin-top: 16px; }
   .acc-acts .btn { flex: 1; min-height: 46px; }
 
+  /* 被邀请人身份状态条：区分「未加入小程序」与「已加入小程序 · 未加入该项目」 */
+  .acc-idbar { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 10px 12px; border-radius: 10px; font-size: var(--fs-12); line-height: 1.6; }
+  .acc-idbar .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .acc-idbar.info { background: var(--primary-bg); color: var(--primary-deep); }
+  .acc-idbar.info .dot { background: var(--primary); }
+  .acc-idbar.warn { background: var(--warning-bg); color: #a65a00; }
+  .acc-idbar.warn .dot { background: #fa8c16; }
+
   .acc-note { font-size: var(--fs-11); color: var(--text-3); line-height: 1.7; padding: 0 4px; }
 
   .acc-result { text-align: center; padding: 26px 20px; }
@@ -41,7 +49,7 @@
 <script src="js/layout.js?v=14"></script>
 <script src="js/nav.js?v=39"></script>
 <script src="js/page-nav.js?v=17"></script>
-<script src="js/store.js?v=38"></script>
+<script src="js/store.js?v=39"></script>
 <script src="js/form-rules.js?v=3"></script>
 </head>
 <body data-title="接受邀请">
@@ -205,7 +213,7 @@ function renderDemoSwitch() {
         '<button class="dn-sw-btn' + (vis ? '' : ' active') + '" onclick="demoSwitchUser(\'current\')">当前身份</button>' +
         '<button class="dn-sw-btn' + (vis ? ' active' : '') + '" onclick="demoSwitchUser(\'visitor\')">访客：周师傅</button>' +
       '</div>' +
-      '<div class="dn-sw-tip">访客身份不在项目内，用于演示扫码 / 卡片打开后的加入决策；扫码演示自动进入一次，之后可手动切回。</div>' +
+      '<div class="dn-sw-tip">访客身份模拟「未加入小程序」的被邀请人：决策区显示橙色身份状态条（先注册再审批）；已注册的非项目成员显示蓝色状态条（已加入小程序 · 未加入该项目）。扫码演示自动进入一次，之后可手动切回。</div>' +
     '</div>');
 }
 
@@ -269,7 +277,9 @@ function renderInvite(iv, me) {
   if (p) {
     rows += row('项目', p.name);
     rows += row('项目地址', p.address || '未填写');
-    rows += row('加入方式', '需项目审批人审批后正式加入');
+    rows += row('加入方式', isVisitorMode()
+      ? '同意后先完成注册（登录即注册），再由项目审批人审批'
+      : '需项目审批人审批后正式加入');
   } else {
     rows += row('加入方式', '登录即完成注册，无需审批');
   }
@@ -277,6 +287,17 @@ function renderInvite(iv, me) {
   else if (iv.via === 'share') rows += row('邀请方式', '微信好友分享');
   // 邀请人姓名已在上方邀请人卡片呈现，此处不再重复；仅补充邀请人身份
   if (fromRole) rows += row('邀请人身份', fromRole);
+
+  /* 被邀请人身份状态条：
+     - 未加入小程序（演示访客周师傅，模拟未注册用户）：先注册再加入；
+     - 已加入小程序 · 未加入该项目（其他非成员注册用户）：直接进入项目审批流程；
+     - 小程序层级邀请对已注册用户无状态差异，不展示状态条。 */
+  var notJoinedApp = !isApp && isVisitorMode();
+  var idBar = alreadyMember ? '' : (notJoinedApp
+    ? '<div class="acc-idbar warn"><span class="dot"></span>你尚未加入小程序 · 同意后先完成注册（登录即注册），再等待项目审批人审核</div>'
+    : (!isApp
+      ? '<div class="acc-idbar info"><span class="dot"></span>你已加入小程序 · 尚未加入该项目 · 同意后需项目审批人审核，审核通过才可查看项目</div>'
+      : ''));
 
   var acts = alreadyMember
     ? '<div class="acc-acts"><button class="btn btn-primary" onclick="Mix.go(\'project-detail.html?id=' +
@@ -301,6 +322,7 @@ function renderInvite(iv, me) {
           (iv.via === 'qr' ? '通过二维码邀请你' : '邀请你加入') + '</div></div></div>' +
         rows +
       '</div>' +
+      idBar +
       acts +
     '</div>';
 }
@@ -323,7 +345,9 @@ function accAccept() {
   if (!iv) { renderInvalid('邀请链接无效', '该邀请不存在或已被清理，请向邀请人重新获取。'); return; }
   if (iv.status !== 'invited') { renderHandled(iv); return; }
   var isApp = Store.isAppInvite(iv);
-  // 同意前过实名资料登记门（拒绝无需实名）
+  // 同意前进入「完善个人资料」填写步骤（拒绝无需填写）：
+  // 未加入小程序的被邀请人（访客演示）无论记录里是否已有资料，一律强制进入首次注册填写；
+  // 已注册用户按常规资料门放行（资料已齐不重复弹出，缺项弹出补全）。
   ProfileGate.require(isApp ? '加入小程序' : '加入项目', function () {
     var cur = Store.find('invites', iv.id) || iv;
     var me = Mix.currentUser();
@@ -331,11 +355,14 @@ function accAccept() {
     Store.update('invites', cur.id, { status: isApp ? 'joined' : 'accepted' });
     var latest = Store.find('invites', cur.id);
     if (isApp) {
-      Store.addMessage('audit', '加入提醒', (latest.targetName || me.name) + ' 已同意加入小程序，已完成登记', null);
+      // 新口径：加入提醒定向平台管理员（接收人 = 管理员）
+      var adm = Store.all('users').filter(function (u) { return u.isAdmin; })[0];
+      Store.addMessage('audit', '加入提醒', (latest.targetName || me.name) + ' 已同意加入小程序，已完成登记',
+        adm ? { toUser: adm.name, toUserId: adm.id } : null);
     }
     renderHandled(latest);
     Mix.toast(isApp ? '已加入小程序' : '已同意加入，等待项目审批人确认');
-  });
+  }, { force: isVisitorMode() });
 }
 </script>
 </body>

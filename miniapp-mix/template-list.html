@@ -194,11 +194,7 @@ function doReference() {
   var tasks = result.tasks;
   var replaced = result.replaced;
   var names = tasks.map(function (x) { return x.name; }).join('、');
-  if (replaced) {
-    Store.addMessage('verify', '施工准备提醒', '项目「' + p.name + '」引用模板「' + t.name + '」覆盖替换原 ' + replaced + ' 个阶段（原流程已物理删除不可恢复）；重新生成 ' + tasks.length + ' 个阶段：' + names);
-  } else {
-    Store.addMessage('verify', '施工准备提醒', '项目「' + p.name + '」引用模板「' + t.name + '」生成 ' + tasks.length + ' 个阶段：' + names);
-  }
+  // 新口径：模板引用 / 覆盖替换不再生成「施工准备提醒」消息（结果以 toast 与项目详情为准）
   Mix.hideSheet('pvMask');
   Mix.toast(replaced ? '已覆盖替换原施工流程' : '已生成 ' + tasks.length + ' 个阶段');
   setTimeout(function () { location.href = 'project-detail.html?id=' + pid + '&logged=1'; }, 600);

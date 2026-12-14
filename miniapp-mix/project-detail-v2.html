@@ -598,7 +598,7 @@ function submitAddStage() {
   if (!name) { Mix.toast('请输入阶段名称'); return; }
   var p = Store.find('projects', currentId());
   Store.addTask(p.id, name);
-  Store.addMessage('verify', '任务提醒', '新阶段「' + name + '」已创建，待补充施工项');
+  // 新口径：新建施工阶段不再生成「任务提醒」消息（结果以 toast 与阶段列表为准）
   Mix.hideSheet('stageMask');
   Mix.toast('阶段「' + name + '」已创建');
   render();

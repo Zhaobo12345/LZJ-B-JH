@@ -98,17 +98,6 @@
   <div class="du-title">身份切换（演示）</div>
   <div id="duList"></div>
 </div>
-<!-- 加入审批：申请人资料（完整身份证号仅平台管理员/项目审核人员可点开查看，其他情况脱敏） -->
-<div class="mask" id="applyInfoMask">
-  <div class="sheet">
-    <div class="sheet-title">申请人资料</div>
-    <div class="ai-row"><div class="ai-k">姓名</div><div class="ai-v" id="aiName">—</div></div>
-    <div class="ai-row"><div class="ai-k">身份证号</div><div class="ai-v" id="aiIdCard">—</div></div>
-    <div class="ai-hint">用于平台持有方身份核对与争议处理。完整号仅本人与平台管理员（争议处理）可查看，查看会记录日志；其他角色仅见脱敏号。平台不展示手机号。</div>
-    <div id="aiIdBtnWrap"></div>
-    <div class="sheet-close" onclick="closeApplyInfo()">关闭</div>
-  </div>
-</div>
 <script>
 /* ---------- 独立页返回：默认回「我的」，可用 from 参数指定入口页 ---------- */
 var MQ = new URLSearchParams(location.search);
@@ -155,6 +144,11 @@ function canSeeMessage(m, me) {
     var to = Store.msgToUserId(m);
     var myId = me.id || Store.userIdByName(me.name);
     if (to && to !== myId) return false;
+  }
+  // 施工验证提醒（执行提交）定向工序确认人（targetConfirmers，姓名 / id 双兼容）
+  if (m.targetConfirmers && m.targetConfirmers.length) {
+    var myId2 = me.id || Store.userIdByName(me.name);
+    if (m.targetConfirmers.indexOf(me.name) === -1 && m.targetConfirmers.indexOf(myId2) === -1) return false;
   }
   return true;
 }
@@ -289,7 +283,10 @@ function acceptInvite(id) {
     // 项目邀请：同意后不再另发「加入审批提醒」消息——审批 Tab 的申请卡（含同意/驳回按钮）即唯一待办载体，
     // 避免同一操作产生「提醒消息 + 审批卡」两条重复记录；小程序直加（无审批环节）保留加入提醒作为留痕
     if (isApp) {
-      Store.addMessage('audit', '加入提醒', cur.targetName + ' 已同意加入小程序，已完成登记', null);
+      // 新口径：加入提醒定向平台管理员（接收人 = 管理员）
+      var adm = Store.all('users').filter(function (u) { return u.isAdmin; })[0];
+      Store.addMessage('audit', '加入提醒', cur.targetName + ' 已同意加入小程序，已完成登记',
+        adm ? { toUser: adm.name, toUserId: adm.id } : null);
     }
     render();
     Mix.toast(isApp ? '已加入小程序' : '已同意加入，等待项目审批人确认');
@@ -343,8 +340,7 @@ function renderJoinApprovals() {
         ? '邀请人：' + r.iv.from + ' · ' + r.iv.createdAt + ' · 对方已同意，等待你审批'
         : '邀请人：' + r.iv.from + ' · ' + r.iv.createdAt + ' · 审批已完成，记录留痕';
       var acts = pend
-        ? '<div class="acts"><button class="btn btn-plain btn-sm" onclick="openApplyInfo(\'' + r.iv.id + '\')">查看资料</button>' +
-          '<button class="btn btn-primary btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',true)">同意加入</button>' +
+        ? '<div class="acts"><button class="btn btn-primary btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',true)">同意加入</button>' +
           '<button class="btn btn-plain btn-sm" onclick="approveJoin(\'' + r.iv.id + '\',false)">驳回</button></div>'
         : '';
       return '<div class="inv' + (pend ? '' : ' done') + '"><div class="row"><div class="n">' + (r.iv.targetName || r.iv.target) + ' · 申请加入「' + r.p.name + '」</div>' + tag + '</div>' +
@@ -379,52 +375,10 @@ function approveJoin(id, yes) {
     }
     joined = true;
   }
-  // S2：结果消息定向给被邀请人（toUserId + toUser 姓名快照双写）
-  var resultText = yes
-    ? '你申请加入项目「' + proj.name + '」的结果：' + (joined ? '已通过，正式加入项目' : '已通过（未在人员库中找到该用户，未加入成员）')
-    : '你申请加入项目「' + proj.name + '」的结果：已驳回';
-  Store.addMessage('audit', '加入审批结果', resultText,
-    { projectId: proj.id, result: yes, toUserId: uid, toUser: iv.targetName });
+  // 新口径：审批出结果不再生成「加入审批结果」消息——结果在审批 Tab 原卡留痕（种子 m-1 为历史示例保留）
   Mix.toast(yes ? (joined ? '已同意加入' : '已通过，但用户未找到') : '已驳回');
   render();
 }
-/* ===== 加入审批：查看申请人资料（不展示手机号；身份证默认脱敏，仅本人/平台管理员争议处理可展开并记日志） ===== */
-var applyInfoUid = '', applyInfoFull = false, applyInfoProject = null;
-function openApplyInfo(id) {
-  var iv = Store.find('invites', id);
-  if (!iv) { Mix.toast('申请记录不存在'); return; }
-  var p = Store.find('projects', iv.projectId);
-  var uid = Store.inviteUserId(iv);
-  var u = uid ? Store.find('users', uid) : null;
-  applyInfoProject = p;
-  applyInfoUid = uid || '';
-  applyInfoFull = false;
-  document.getElementById('aiName').textContent = (u && u.name) || iv.targetName || iv.target || '—';
-  renderApplyInfoId();
-  var canViewFull = !!(u && String(u.idCard || '').trim() && p &&
-    Store.canViewFullRealName(p, Mix.currentUser(), demoOwnerView(), uid));
-  document.getElementById('aiIdBtnWrap').innerHTML = canViewFull
-    ? '<div class="ai-toggle" id="aiIdToggle" onclick="toggleApplyInfoId()">查看完整身份证号</div>' : '';
-  Mix.showSheet('applyInfoMask');
-}
-function renderApplyInfoId() {
-  var u = applyInfoUid ? Store.find('users', applyInfoUid) : null;
-  var idc = u && String(u.idCard || '').trim();
-  document.getElementById('aiIdCard').textContent = idc
-    ? (applyInfoFull ? idc : Store.maskIdCard(idc))
-    : (u ? '未填写（未采集）' : '未找到资料');
-}
-function toggleApplyInfoId() {
-  var u = applyInfoUid ? Store.find('users', applyInfoUid) : null;
-  if (!u || !String(u.idCard || '').trim() || !applyInfoProject) return;
-  if (!Store.canViewFullRealName(applyInfoProject, Mix.currentUser(), demoOwnerView(), u.id)) return;
-  if (!applyInfoFull) Store.logIdCardView(applyInfoProject, Mix.currentUser(), u, '加入审批-查看完整身份证号');
-  applyInfoFull = !applyInfoFull;
-  renderApplyInfoId();
-  var btn = document.getElementById('aiIdToggle');
-  if (btn) btn.textContent = applyInfoFull ? '收起' : '查看完整身份证号';
-}
-function closeApplyInfo() { applyInfoFull = false; Mix.hideSheet('applyInfoMask'); }
 function read(id) {
   Store.update('messages', id, { read: true });
   render();

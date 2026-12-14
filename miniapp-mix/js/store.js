@@ -23,7 +23,7 @@
     seedVersion: 'mix_seed_version',
     seedFp: 'mix_seed_fingerprint'
   };
-  var SEED_VER = 'v16-compliance';      // v16：种子补 nickname；身份证完整号仅本人/平台管理员争议处理可见；v15：确认记录加 result(pass/reject) + pr-21 预置驳回演示；v14：已完成工序补确认记录
+  var SEED_VER = 'v16-compliance';      // v17：取消昵称与「补同意/删除身份证号」操作（身份证号填写时单独同意，种子用户默认已同意）；身份证完整号仅本人/平台管理员争议处理可见；v15：确认记录加 result(pass/reject) + pr-21 预置驳回演示；v14：已完成工序补确认记录
   // 演示访客身份：仅用于「接受邀请」落地页演示好友视角（非项目成员）。
   // 该身份由演示开关按需写入 users 表，但不参与种子指纹（见 fpData.users），
   // 否则一旦写入就会改变内容指纹、触发整体重建并清空用户已做的演示操作。
@@ -104,12 +104,11 @@
   };
   // 人员种子（模块级）：seed() 落盘用，all('users') 读取时做旧备注 → 新备注的语义迁移
   var SEED_USERS = [
-    { id: 'u-admin', name: '陈庄', nickname: '陈庄', craft: '平台管理员，负责项目整体协调', phone: '13800138000', idCard: '', desc: '', avatar: '陈', isAdmin: true },
-    { id: 'u-wang',  name: '王强', nickname: '王强', craft: '水电施工主力，10 年经验', phone: '13912345678', idCard: '610101199003071234', desc: '从事水电施工 10 年', avatar: '王', isAdmin: false,
-      idCardConsent: true, idCardConsentAt: '2026-11-20 10:00', idCardConsentVersion: 'v1' },
-    // 李四保留「历史用户未补同意」演示态：平台管理员在争议处理中查看其完整身份证号前，需其本人在个人信息页补同意
-    { id: 'u-li',    name: '李四', nickname: '李四', craft: '瓦工，贴砖手艺好',     phone: '13756781234', idCard: '610101199204153321', desc: '瓦工 / 贴砖', avatar: '李', isAdmin: false },
-    { id: 'u-zhao',  name: '赵六', nickname: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
+    { id: 'u-admin', name: '陈庄', craft: '平台管理员，负责项目整体协调', phone: '13800138000', idCard: '', desc: '', avatar: '陈', isAdmin: true },
+    // 王强 / 李四：身份证号填写时已单独同意（无补同意流程），管理员争议处理可展开完整号
+    { id: 'u-wang',  name: '王强', craft: '水电施工主力，10 年经验', phone: '13912345678', idCard: '610101199003071234', idCardConsent: true, idCardConsentAt: '2026-12-01 10:00', idCardConsentVersion: 'v1', desc: '从事水电施工 10 年', avatar: '王', isAdmin: false },
+    { id: 'u-li',    name: '李四', craft: '瓦工，贴砖手艺好',     phone: '13756781234', idCard: '610101199204153321', idCardConsent: true, idCardConsentAt: '2026-12-01 10:05', idCardConsentVersion: 'v1', desc: '瓦工 / 贴砖', avatar: '李', isAdmin: false },
+    { id: 'u-zhao',  name: '赵六', craft: '油漆施工',             phone: '13690123456', idCard: '', desc: '', avatar: '赵', isAdmin: false }
   ];
 
   /* ---------- 用户身份解析（id 优先、姓名回落）----------
@@ -617,47 +616,62 @@
       { id: 'iv-3', userId: 'u-zhao', target: '小程序内用户', targetName: '赵六', projectId: 'p-2', projectName: '高新简美软装', status: 'invited', from: '李四', via: 'inapp', createdAt: '2026-12-02' }
     ];
     var messages = [
-      // 两类示例：m-1 审批结果（全员可见）；m-2 施工确认。项目邀请以 invites 为唯一数据源，不再生成重复通知。
-      // S2：审批结果定向给被邀请人（toUser/toUserId 双写），无关用户不可见；from 姓名快照保留在 text
-      { id: 'm-1', type: 'audit', title: '加入审批结果', text: '你申请加入项目「西安全屋整装」的申请已审批通过，正式加入项目', read: false, time: '2026-12-01 10:20', projectId: 'p-1', result: true, toUser: '赵六', toUserId: 'u-zhao' },
-      { id: 'm-2', type: 'verify', title: '施工验证提醒', text: '陈庄 已完成工序「穿线」', read: false, time: '2026-12-02 09:15',
-        userId: 'u-admin',
-        procDone: true, projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
-        itemId: 'it-1', itemName: '强弱电', procId: 'pr-6', procName: '穿线',
-        // 当前工序的执行影像与描述快照（动态为历史记录，不随工序后续编辑变化）
-        // P2-6 种子自洽：pr-6 为 noConfirm 工序（执行完成即完成），不应携带确认记录
-        execRec: {
-          by: '陈庄', time: '2026-12-02 09:10',
-          desc: '穿线完成：线管内导线无接头，强弱电分槽间距符合工艺要求，线头已做绝缘保护，现场影像已留档。',
-          media: [
-            { type: 'image', src: THUMB_BLUE, name: '穿线施工.jpg' },
-            { type: 'video', name: '穿线过程.mp4' },
-            { type: 'image', src: THUMB_TEAL, name: '线盒整理.jpg' }
-          ]
-        },
-        // 施工项工序清单快照（动态为历史记录，状态不随后续进度变化）
-        itemProcs: [
-          { id: 'pr-1', name: '交底', status: 'done', statusText: '已完成' },
-          { id: 'pr-2', name: '材料验收', status: 'done', statusText: '已完成' },
-          { id: 'pr-3', name: '放线', status: 'done', statusText: '已完成' },
-          { id: 'pr-4', name: '开槽', status: 'done', statusText: '已完成' },
-          { id: 'pr-5', name: '布线', status: 'done', statusText: '已完成' },
-          { id: 'pr-6', name: '穿线', status: 'done', statusText: '已完成' },
-          { id: 'pr-7', name: '出水口位置调整', status: 'todo', statusText: '待执行' },
-          { id: 'pr-8', name: '验收', status: 'todo', statusText: '待执行' }
-        ] },
-      // S5 施工完成提醒示例：it-2「给水」全部工序完成 → 相关成员可见（itemDone + 三级定位）；
-      // 字段/文案与运行时 notifyItemDone 产物一致，时间先于 m-3 评价提醒（完成通知先于评价提醒）
-      { id: 'm-4', type: 'verify', title: '施工完成提醒', text: '施工项「给水」全部工序已完成，可指定评价人', read: false, time: '2026-12-03 10:04',
-        itemDone: true,
+      // 消息示例与 PRD「消息触发总览」一一对应；项目邀请决策卡 / 加入审批待办卡由 invites 直读渲染（iv-1 / iv-2 / iv-3）
+      // m-7 施工验证提醒（执行提交 → 确认人）｜m-6 施工验收驳回（驳回 → 执行人）｜
+      // m-3 评价提醒（施工项完成 → 指定评价人）｜m-5 加入提醒（同意加入小程序 → 平台管理员）
+      // 执行提交示例：pr-21「闭水试验」王强提交 → 确认人陈庄（targetConfirmers 定向，与运行时 addDyn('submit') 产物一致）
+      { id: 'm-7', type: 'verify', title: '施工验证提醒', text: '王强 提交了工序「闭水试验」执行记录，请 陈庄 确认', read: false, time: '2026-12-05 10:31',
+        dyn: true, dynKind: 'submit', needConfirm: true, targetConfirmers: ['陈庄'], userId: 'u-wang',
         projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
-        itemId: 'it-2', itemName: '给水' },
-      // S6 评价提醒示例：it-2「给水」全部工序已完成、已指定陈庄为评价人、尚未评价 → 定向提醒
+        itemId: 'it-3', itemName: '排水', procId: 'pr-21', procName: '闭水试验',
+        execRec: {
+          by: '王强', time: '2026-12-05 10:30',
+          desc: '「闭水试验」按工艺标准施工完成，现场影像已留档，自检符合要求。',
+          media: [{ type: 'image', src: THUMB_BLUE, name: '施工记录.jpg' }]
+        },
+        itemProcs: [
+          { id: 'pr-16', name: '交底', status: 'done', statusText: '已完成' },
+          { id: 'pr-17', name: '材料验收', status: 'done', statusText: '已完成' },
+          { id: 'pr-18', name: '放线', status: 'done', statusText: '已完成' },
+          { id: 'pr-19', name: '开槽', status: 'done', statusText: '已完成' },
+          { id: 'pr-20', name: '布管', status: 'done', statusText: '已完成' },
+          { id: 'pr-21', name: '闭水试验', status: 'confirming', statusText: '确认中' },
+          { id: 'pr-22', name: '验收', status: 'todo', statusText: '待执行' }
+        ] },
+      // 施工验收驳回示例：pr-21「闭水试验」陈庄驳回（与种子驳回确认记录一致）→ 定向工序执行人王强
+      // 字段与运行时 addDyn('reject') 产物一致（rejected + 三级定位 + 执行/确认记录快照）；toUser 由下方回填 toUserId
+      { id: 'm-6', type: 'verify', title: '施工验收驳回', text: '陈庄 驳回了工序「闭水试验」：闭水试验蓄水时间不足 24 小时，且靠厨房侧墙面有轻微渗水痕迹，请补做闭水并重新提交核验，请整改后再次确认', read: false, time: '2026-12-06 09:12',
+        dyn: true, dynKind: 'reject', rejected: true, toUser: '王强', userId: 'u-admin',
+        projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
+        itemId: 'it-3', itemName: '排水', procId: 'pr-21', procName: '闭水试验',
+        execRec: {
+          by: '王强', time: '2026-12-05 10:30',
+          desc: '「闭水试验」按工艺标准施工完成，现场影像已留档，自检符合要求。',
+          media: [{ type: 'image', src: THUMB_BLUE, name: '施工记录.jpg' }]
+        },
+        confirmRecs: [{
+          by: '陈庄', byId: 'u-admin', time: '2026-12-06 09:12', result: 'reject',
+          desc: '闭水试验蓄水时间不足 24 小时，且靠厨房侧墙面有轻微渗水痕迹，请补做闭水并重新提交核验。',
+          media: [{ type: 'image', src: THUMB_BLUE, name: '渗水点.jpg' }]
+        }],
+        itemProcs: [
+          { id: 'pr-16', name: '交底', status: 'done', statusText: '已完成' },
+          { id: 'pr-17', name: '材料验收', status: 'done', statusText: '已完成' },
+          { id: 'pr-18', name: '放线', status: 'done', statusText: '已完成' },
+          { id: 'pr-19', name: '开槽', status: 'done', statusText: '已完成' },
+          { id: 'pr-20', name: '布管', status: 'done', statusText: '已完成' },
+          { id: 'pr-21', name: '闭水试验', status: 'confirming', statusText: '确认中' },
+          { id: 'pr-22', name: '验收', status: 'todo', statusText: '待执行' }
+        ] },
+      // 评价提醒示例：it-2「给水」全部工序已完成、已指定陈庄为评价人、尚未评价 → 定向提醒
       // 字段与运行时 notifyItemEval 产物一致（evalRemind + toUser 定向 + 三级定位）；toUser 由下方回填 toUserId
       { id: 'm-3', type: 'verify', title: '评价提醒', text: '您是施工项「给水」的评价人，该施工项全部工序已完成，点击前往评价', read: false, time: '2026-12-03 10:05',
         evalRemind: true, toUser: '陈庄',
         projectId: 'p-1', taskId: 'task-1', taskName: '水电施工阶段',
-        itemId: 'it-2', itemName: '给水' }
+        itemId: 'it-2', itemName: '给水' },
+      // 加入提醒示例：iv-0 赵六同意加入小程序（2026-12-02）→ 定向平台管理员陈庄
+      { id: 'm-5', type: 'audit', title: '加入提醒', text: '赵六 已同意加入小程序，已完成登记', read: false, time: '2026-12-02 08:40',
+        toUser: '陈庄', toUserId: 'u-admin' }
     ];
     // 消息侧 ID 回填：toUser → toUserId；confirmRecs[].by → byId（展示姓名保留）
     messages.forEach(function (m) {
@@ -902,22 +916,12 @@
     if (ps.some(function (p) { return p.status !== 'todo'; })) return 'doing';
     return 'todo';
   }
-  /* ---------- S5 施工项完成事件：末道工序完成即触发，同一施工项只发一次 ----------
-     与工序级「施工验证提醒」区分：这是施工项级提醒（itemDone 标记），按 taskId+itemId 去重，
-     重复确认 / 重复进入不重发。携带三级定位供消息卡片跳转阶段详情。
-     完成同时给指定评价人发一条「评价提醒」（evalRemind 标记，定向 toUser，已评价 / 已提醒不重发）。 */
+  /* ---------- S5 施工项完成事件：末道工序完成即触发（已不再生成「施工完成提醒」消息） ----------
+     新口径：施工项完成不产生消息（种子 m-4 为历史示例，保留仅作卡片样式演示）；
+     本函数保留作完成事件收口，负责触发评价提醒（S6）。 */
   function notifyItemDone(task, item) {
     if (!task || !item || !item.processes) return;
     if (itemStatus(item) !== 'done') return;
-    var dup = all('messages').some(function (m) {
-      return m.itemDone === true && m.taskId === task.id && m.itemId === item.id;
-    });
-    if (!dup) {
-      addMessage('verify', '施工完成提醒',
-        '施工项「' + item.name + '」全部工序已完成，可指定评价人',
-        { itemDone: true, projectId: task.projectId || '', taskId: task.id, itemId: item.id,
-          taskName: task.name, itemName: item.name });
-    }
     notifyItemEval(task, item);
   }
   /* ---------- S6 评价提醒：施工项全部工序完成 → 定向发给指定评价人 ----------
@@ -1194,7 +1198,7 @@
     if (found) return found;
     var name = profile.name || '微信用户';
     var u = {
-      id: uid('u'), name: name, nickname: '', craft: '', phone: profile.phone || '',
+      id: uid('u'), name: name, craft: '', phone: profile.phone || '',
       avatar: '', isAdmin: false, joinedAt: new Date().toISOString().slice(0, 10)
     };
     users.push(u);
@@ -1864,15 +1868,14 @@
 
   /* ---------- 实名资料（姓名、手机号必填；身份证号选填；描述选填） ---------- */
   function isProfileComplete(u) {
-    // 实名资料登记：姓名、手机号、昵称必填；头像与身份证号选填（头像未上传时以昵称首字展示）
-    // 昵称校验点在「创建项目 / 加入项目 / 执行确认 / 评价 / 邀请」等主要操作前，不在登录时强制
-    return !!(u && String(u.name || '').trim() && String(u.phone || '').trim() && String(u.nickname || '').trim());
+    // 实名资料登记：姓名、手机号必填；头像与身份证号选填（头像未上传时以姓名首字展示）
+    // 校验点在「创建项目 / 加入项目 / 执行确认 / 评价 / 邀请」等主要操作前，不在登录时强制
+    return !!(u && String(u.name || '').trim() && String(u.phone || '').trim());
   }
   function missingProfileFields(u) {
     var m = [];
     if (!u || !String(u.name || '').trim()) m.push('姓名');
     if (!u || !String(u.phone || '').trim()) m.push('手机号');
-    if (!u || !String(u.nickname || '').trim()) m.push('昵称');
     return m;
   }
   function maskPhone(v) {
@@ -1916,7 +1919,6 @@
       '<div class="sheet-title">完善个人资料</div>' +
       '<div class="pg-tip" id="pgTip"></div>' +
       '<div class="field"><div class="field-label">姓名 <span class="req">*</span></div><input class="field-input" id="pgName" data-fr="realName" placeholder="请输入姓名（2–20 字）"></div>' +
-      '<div class="field"><div class="field-label">昵称 <span class="req">*</span></div><input class="field-input" id="pgNickname" data-fr="nickname" placeholder="请输入昵称（2–20 字）"></div>' +
       '<div class="field"><div class="field-label">手机号 <span class="req">*</span></div><input class="field-input" id="pgPhone" data-fr="phone" placeholder="11 位手机号"></div>' +
       '<div class="field"><div class="field-label">身份证号（选填）</div><input class="field-input" id="pgIdCard" data-fr="idCardOptional" placeholder="18 位身份证号（可暂不提供）" oninput="ProfileGate.syncIdConsent()"></div>' +
       '<div class="field-hint" style="font-size:11px;color:#667085;line-height:1.7;padding:2px 2px 0">用于平台持有方身份核对与争议处理；完整号仅你本人与平台管理员（争议处理）可见，其他成员仅见脱敏号。暂不提供可由管理员线下核验。</div>' +
@@ -1934,20 +1936,26 @@
     frame.appendChild(mask);
     return mask;
   }
-  function gateRequire(actionName, onPass) {
+  /* gateRequire(actionName, onPass, opts)
+     - 默认：资料已齐（姓名+手机号）直接放行，不重复弹出；
+     - opts.force = true：跳过「已齐放行」，强制进入填写步骤（供邀请落地页「未加入小程序」的
+       首次注册被邀请人使用——无论演示记录里是否已有资料，同意后一律先填写再继续），
+       且表单按首次登记处理：不回填既有值，模拟未注册用户的空白填写。 */
+  function gateRequire(actionName, onPass, opts) {
     var u = null;
     try { u = JSON.parse(w.localStorage.getItem('mix_current_user') || 'null'); } catch (e) {}
     if (!u && w.Mix && w.Mix.currentUser) u = w.Mix.currentUser();
-    if (isProfileComplete(u)) { onPass(); return; }
+    var force = !!(opts && opts.force);
+    if (!force && isProfileComplete(u)) { onPass(); return; }
     var miss = missingProfileFields(u);
+    if (force) miss = ['姓名', '手机号'];
     ensureGateSheet();
     w.document.getElementById('pgTip').textContent = '进行「' + actionName + '」前需完善资料：' + miss.join('、') + '。头像、身份证号可选，暂不提供身份证号可由管理员线下核验。';
-    w.document.getElementById('pgName').value = u && u.name || '';
-    w.document.getElementById('pgNickname').value = u && u.nickname || '';
-    w.document.getElementById('pgPhone').value = u && u.phone || '';
-    w.document.getElementById('pgIdCard').value = u && u.idCard || '';
-    w.document.getElementById('pgDesc').value = u && u.desc || '';
-    w.document.getElementById('pgIdConsent').checked = !!(u && u.idCardConsent);
+    w.document.getElementById('pgName').value = force ? '' : (u && u.name || '');
+    w.document.getElementById('pgPhone').value = force ? '' : (u && u.phone || '');
+    w.document.getElementById('pgIdCard').value = force ? '' : (u && u.idCard || '');
+    w.document.getElementById('pgDesc').value = force ? '' : (u && u.desc || '');
+    w.document.getElementById('pgIdConsent').checked = force ? false : !!(u && u.idCardConsent);
     syncGateIdConsent();
     pendingAction = onPass;
     w.Mix.showSheet('profileGateMask');
@@ -1960,22 +1968,20 @@
   }
   function gateClose() { pendingAction = null; w.Mix.hideSheet('profileGateMask'); }
   function gateSave(ignoreTypedId) {
-    if (w.FormRules && !w.FormRules.validate(['pgName', 'pgNickname', 'pgPhone', 'pgDesc'])) return;
+    if (w.FormRules && !w.FormRules.validate(['pgName', 'pgPhone', 'pgDesc'])) return;
     var name = w.document.getElementById('pgName').value.trim();
-    var nickname = w.document.getElementById('pgNickname').value.trim();
     var phone = w.document.getElementById('pgPhone').value.trim();
     var typedId = w.document.getElementById('pgIdCard').value.trim();
     var idCard = ignoreTypedId ? '' : typedId;
     var desc = w.document.getElementById('pgDesc').value.trim();
     var consent = !!w.document.getElementById('pgIdConsent').checked;
     if (!name) { w.Mix.toast('请输入姓名'); return; }
-    if (!nickname) { w.Mix.toast('请输入昵称'); return; }
     if (!phone) { w.Mix.toast('请输入手机号'); return; }
     if (!/^1\d{10}$/.test(phone)) { w.Mix.toast('请输入 11 位手机号'); return; }
     if (idCard && !/^\d{17}[\dXx]$/.test(idCard)) { w.Mix.toast('请输入 18 位身份证号'); return; }
     if (idCard && !consent) { w.Mix.toast('请勾选身份证号单独同意，或点击下方“暂不提供身份证号，继续”'); return; }
     var curUser = w.Mix && w.Mix.currentUser ? w.Mix.currentUser() : null;
-    var patch = { name: name, nickname: nickname, phone: phone, desc: desc, avatar: (curUser && curUser.avatar) || nickname.slice(0, 1) };
+    var patch = { name: name, phone: phone, desc: desc, avatar: (curUser && curUser.avatar) || name.slice(0, 1) };
     if (idCard) {
       patch.idCard = idCard;
       patch.idCardConsent = true;

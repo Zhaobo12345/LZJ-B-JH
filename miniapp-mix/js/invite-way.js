@@ -312,8 +312,8 @@
       projectId: p.id, projectName: p.name, status: 'invited',
       createdAt: new Date().toISOString().slice(0, 10)
     });
-    Store.addMessage('join', '人员加入提醒',
-      '你邀请 ' + name + ' 加入项目「' + p.name + '」，对方同意后由项目审批人确认');
+    // 新口径：不再另发「人员加入提醒」消息——被邀请人的通知即「消息-项目邀请」Tab 的邀请决策卡
+    // （直读邀请数据渲染），避免同一邀请产生「提醒消息 + 决策卡」两条重复记录。
     Mix.toast('邀请已发出，等待对方同意');
     notifyChanged();
   }
